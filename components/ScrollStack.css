@@ -1,0 +1,70 @@
+/* React Bits ScrollStack (JS-CSS), restyled for this site (T3e): the card is the project card's
+   material (the .pcard tint, 1px deep-blue edge, --radius-card) kept opaque so a card pinned
+   behind it never shows through; the dim shade reads a token. Behaviour rules are unchanged. */
+.scroll-stack {
+  position: relative;
+  width: 100%;
+}
+
+.scroll-stack--contained {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.scroll-stack__inner {
+  position: relative;
+}
+
+.scroll-stack__slot {
+  position: sticky;
+}
+
+.scroll-stack-card {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 21rem;
+  padding: 2rem 2.25rem;
+  overflow: hidden;
+  border: var(--rule-hair) solid color-mix(in oklab, var(--color-deep) 45%, var(--color-rule));
+  border-radius: var(--radius-card);
+  background: color-mix(in oklab, var(--color-deep) 14%, var(--color-paper));
+  color: var(--color-ink);
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+
+.scroll-stack-card__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  background: var(--color-paper-3);
+  opacity: var(--scroll-stack-dim, 0);
+  pointer-events: none;
+}
+
+/* The logo mark: the SVG is only a mask over the ink token, so every mark reads as one family and
+   never in its brand colours. Decorative. It is the card's last row, right-aligned below the bullets
+   (and the client line), so it sits inside the card, is never cropped and never crosses text. */
+.estack-mark {
+  position: relative;
+  order: 1;
+  align-self: flex-end;
+  margin-top: auto;
+  width: min(var(--mark-w, 16rem), 100%);
+  aspect-ratio: var(--mark-ratio, 4 / 1);
+  background: var(--color-ink);
+  opacity: 0.1;
+  pointer-events: none;
+  -webkit-mask: var(--mark) no-repeat right center / contain;
+  mask: var(--mark) no-repeat right center / contain;
+}
+
+@media (max-width: 40rem) {
+  .scroll-stack-card { min-height: 0; padding: 1.25rem 1.125rem; }
+}

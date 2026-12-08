@@ -1,55 +1,46 @@
-import ChatWidget from "@/components/ChatWidget";
-import Hero from "@/components/Hero";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PROFILE } from "@/data/about";
+import ChatWidget from "@/components/site/ChatWidget";
+import SiteNav from "@/components/site/SiteNav";
+import SiteBackdrop from "@/components/site/SiteBackdrop";
+import Providers from "@/components/site/Providers";
+import Hero from "@/components/site/Hero";
+import { Contact, Education, Experience, Projects, Skills } from "@/components/site/HomeSections";
+import { Separator } from "@/components/ui/separator";
 
+function Rule() {
+  return (
+    <div className="container">
+      <Separator />
+    </div>
+  );
+}
+
+// T3d (owner picks 2026-11-16): the T3c page restyled to the blue family, with a GradientASCII
+// background, a PillNav, split-flap section titles and project cards with a README sheet.
+// T3e: Experience is a ScrollStack. T6a: the chat panel is an accessible dialog.
 export default function Home() {
   return (
-    <main>
-      <Hero />
-
-      <div className="mx-auto max-w-3xl px-6 py-20">
-        <h2 className="text-2xl font-semibold">Skills</h2>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {PROFILE.skills.map((s) => (
-            <span
-              key={s}
-              className="rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary transition-colors duration-150 hover:bg-primary/20"
-            >
-              {s}
-            </span>
-          ))}
-        </div>
-
-        <h2 className="mt-12 text-2xl font-semibold">Projects</h2>
-        <div className="mt-4 grid gap-4">
-          {PROFILE.projects.map((p) => (
-            <Card
-              key={p.name}
-              className="transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-black/30"
-            >
-              <CardHeader>
-                <CardTitle>{p.name}</CardTitle>
-              </CardHeader>
-              <CardContent className="text-muted-foreground">
-                <p>{p.description}</p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {p.stack.map((t) => (
-                    <span
-                      key={t}
-                      className="rounded-md bg-secondary px-2 py-0.5 text-xs text-secondary-foreground"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </div>
-
+    <Providers>
+      {/* Reveals start hidden for the animation, and the section titles are tile boards; show
+          plain content when scripting is off. */}
+      <noscript>
+        <style>{".reveal{opacity:1!important;transform:none!important;visibility:visible!important}.flap-board{display:none!important}.flap-plain{position:static!important;width:auto!important;height:auto!important;clip-path:none!important;overflow:visible!important;white-space:normal!important}"}</style>
+      </noscript>
+      <div id="top" />
+      <SiteBackdrop />
+      <SiteNav />
+      <main id="main">
+        <Hero />
+        <Experience />
+        <Rule />
+        <Projects />
+        <Rule />
+        <Skills />
+        <Rule />
+        <Education />
+        <Rule />
+        <Contact />
+      </main>
       <ChatWidget />
-    </main>
+    </Providers>
   );
 }

@@ -1,0 +1,54 @@
+# CLAUDE.md
+
+## What this is
+- Personal portfolio for Dhanush Anegondi, Senior Data Engineer. Next.js 14 (app router, JavaScript), Tailwind, a few React Bits pieces.
+- Its differentiator is a grounded chat assistant (`/api/chat`, Claude) that answers only about his profile.
+- Audience and tone: `PRODUCT.md`. Visual system: `DESIGN.md`. Build history: `docs/NOTES.md`. Spec of the 2026 redesign: `docs/redesign/`.
+
+## Commands
+- `npm ci` then `npm run dev` (http://localhost:3000). Node 22 (see `.nvmrc`).
+- `npm test`: all offline suites (`tests/chat`, `tests/evals`, `tests/kb`). No API calls, key not needed.
+- `npm run eval:offline`: eval self-check with scripted answers. `npm run eval:live` spends real money; only on the owner's go-ahead.
+- `npm run check:kb`: KB structure and banned-name check. `node scripts/build-kb.mjs` rebuilds `lib/kb.generated.js` after any edit in `kb/`.
+- `npm run build`: must exit 0 before a PR.
+
+## Layout
+- `app/`: page, layout, `/api/chat` route. `components/site/`: sections, terminal, chat widget. `components/`, `components/ui/`: React Bits and shadcn pieces on the site tokens.
+- `kb/`: ground truth. `content/`: site copy. `lib/chat/`: guards, rate limit, profile gate, prompt, claim check, 5-line cap.
+- `evals/`: chatbot eval set and graders. `tests/CATALOG.md`: every test and the defect it catches.
+- `results/` is a local, gitignored capture folder (mutation and eval runs write there); older captures are in the owner's local backup bundle, not on GitHub.
+
+## Content honesty
+- `kb/` is the ground truth for the site and the chatbot. Every fact on the site traces to it.
+- Never invent a metric, employer, tool, date or credential. A number not in `kb/` is absent, not estimated.
+- Experience canon is 4 roles. The current role is Talanton Technologies, on a Liberty Mutual engagement, since Sept 2025.
+- Names on the banned-name list in `lib/chat/banned.js` must never appear in plain text anywhere (site, kb, prompts, tests, docs). The list is stored encoded there; fixtures use `{{BANNED_n}}` placeholders.
+- Never copy `kb/NOTES.md` or `kb/PROVENANCE.md` content into public files; both are local-only.
+- Chat changes: run the claim check against the real built KB, not only fixtures. Exemptions cover exactly the span their pattern matched.
+
+## Which agent or skill
+- `content-curator` + skill `grounded-kb`: any fact in `kb/` or `content/`.
+- `ai-engineer` + `grounded-chat`: `/api/chat`, prompt, guards, claim check. `ai-reviewer`: adversarial review of that work.
+- `eval-engineer` + `chat-evals`: eval cases, graders, recorded runs.
+- `design-director` + `hallmark`: visual direction, DESIGN.md. `frontend-builder` + `portfolio-design`: sections and components to the locked tokens.
+- `motion-engineer` + `scroll-journey`: scroll and boot motion. `ui-inspector`: adversarial UI review of a finished change.
+- `scribe`: mechanical records. `verification-gate`, `apiv-method`: run before claiming done.
+- Other skills (impeccable, taste, vercel, mattpocock set) are optional helpers. Read `portfolio-design` before touching `app/` or `components/` CSS.
+
+## Branches and CI
+- `main` is the only working branch. Work on a short-lived branch and open a PR into `main`. Delete the branch after merge.
+- `rollback/site-8e131c8` is a read-only rollback point: the cleaned-up repo with the site exactly as of commit 8e131c8 (before the 2026-12-08 UI fixes). Never commit to it.
+- CI must pass before merge. Do not skip hooks or force-push `main`.
+
+## Secrets
+- `ANTHROPIC_API_KEY`, `ALLOWED_ORIGINS`, `UPSTASH_REDIS_REST_*` live only in `.env.local` (gitignored) or Vercel env. Server-side only.
+- Never prefix them with `NEXT_PUBLIC_`. Never print, log or commit a key. The key must be absent from `.next/static`.
+
+## Commits
+- Author is Dhanush. No Claude co-author trailer, no "generated with" line.
+- Commit only when asked. Stage explicit paths, never `git add -A` while agents run.
+
+## Testing rules
+- Tests first: see the test fail (RED), then pass (GREEN). One mutation check per suite.
+- False-positive evidence for a checker comes from strings its builder did not write.
+- Windows: verify mutation runs restored the source (`git diff --stat`). Never remove a worktree that holds a junction.
