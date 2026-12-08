@@ -16,7 +16,7 @@ export default function SectionTitle({ children: title, id }) {
   return (
     <h2 ref={ref} id={id} className="flap-title max-w-none">
       <span className="flap-plain sr-only">{title}</span>
-      <span aria-hidden="true" className="flap-board block">
+      <span aria-hidden="true" className="flap-board block" style={{ visibility: seen ? "visible" : "hidden" }}>
         <SplitFlapText
           text={seen ? title : ""}
           padTo={title.length}
