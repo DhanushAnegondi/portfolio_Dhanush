@@ -315,7 +315,7 @@ export default function Terminal({ data }) {
         )}
       </div>
 
-      <form onSubmit={onSubmit} className="flex min-h-11 items-center gap-2 border-t border-edge px-4">
+      <form onSubmit={onSubmit} className="flex min-h-11 items-center gap-2 border-t border-edge pl-4 pr-[4.5rem] [@media(min-width:40rem)]:pr-4">
         <label htmlFor={inputId} className="visually-hidden">
           Terminal command
         </label>

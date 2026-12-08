@@ -37,6 +37,7 @@ export default function HeroName() {
                 labels={false}
                 specks={10}
                 intro="assemble"
+                sweep={false}
               />
             </span>
           ))}
