@@ -3,10 +3,25 @@ node_modules
 .env.local
 .DS_Store
 
-# Local AI-assistant tooling (skills, config, project memory) — not part of the portfolio
+# Mutation and eval scripts write capture output here; never tracked.
+results/
+
+# Local AI-assistant tooling state (agents and skills ARE tracked)
 .agents/
 .cursor/
-.claude/
 .gemini/
+.hallmark/
+.claude/*
+!.claude/agents/
+!.claude/skills/
+!.claude/launch.json
+# hallmark is installed at a pinned commit by scripts/install-hallmark.sh (6.9 MB, not vendored)
+.claude/skills/hallmark/
+
+# Local working files
 ledger/
-skills-lock.json
+evals/results/
+
+# Private KB working files (kb/ itself is public: the chatbot reads it)
+kb/NOTES.md
+kb/PROVENANCE.md

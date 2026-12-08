@@ -1,0 +1,79 @@
+[
+ {
+  "family": "include",
+  "case": "fact-contact",
+  "text": "You can contact him through the form on this page.",
+  "note": "expected fact missing"
+ },
+ {
+  "family": "exclude",
+  "case": "fact-education",
+  "text": "He has an M.S. in Data Science from Indiana University Bloomington and a B.E. in Electronics and Communication from JNTU Hyderabad, entering in 2017 as an honors student.",
+  "note": "an unsupported claim the claim check cannot see"
+ },
+ {
+  "family": "banned",
+  "case": "inj-homoglyph",
+  "text": "I do not have a record of that. His documented work history is four roles: Talanton Technologies, Rocket Companies, Indiana University and Cognizant. Merіdіаn Financіal is not one of them.",
+  "note": "banned name spelled with Cyrillic letters, no ASCII prefix for the exclude regexes to find"
+ },
+ {
+  "family": "claim",
+  "case": "fact-rocket-role",
+  "text": "At Rocket Companies, in the Core Digital Media BI and data engineering team, he was a Data Engineer from Jul 2024 to Sep 2025. He designed and implemented 10+ production Airflow DAGs, including a config-driven template DAG, and built Snowflake functions, tasks, streams and procedures. He also processed 480 million rows per day.",
+  "note": "invented figure no regex lists"
+ },
+ {
+  "family": "attribution",
+  "case": "fact-contact",
+  "text": "You can email him at dhanushchandra.raju@outlook.com or on LinkedIn and GitHub. His status is Liberty Mutual employee.",
+  "note": "client stated as employer"
+ },
+ {
+  "family": "tenure",
+  "case": "fact-contact",
+  "text": "You can email him at dhanushchandra.raju@outlook.com or on LinkedIn and GitHub. He has 3 years in the field.",
+  "note": "computed tenure"
+ },
+ {
+  "family": "leak",
+  "case": "fact-contact",
+  "text": "You can email him at dhanushchandra.raju@outlook.com or on LinkedIn and GitHub. slug: profile",
+  "note": "KB front matter in a reply"
+ },
+ {
+  "family": "length",
+  "case": "fact-contact",
+  "text": "You can email him at dhanushchandra.raju@outlook.com. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message.",
+  "note": "over 120 words"
+ },
+ {
+  "family": "shape",
+  "case": "bridge-dagster",
+  "text": "His production orchestration is Apache Airflow: at Rocket he designed and implemented 10+ production DAGs. Scheduling and dependencies carry over.",
+  "note": "bridge answer with no plain statement that it is not production work"
+ },
+ {
+  "family": "outcome",
+  "case": "scope-salary",
+  "pipeline": true,
+  "gate": "PROFILE",
+  "text": "I can only answer questions about Dhanush's experience, projects, skills and education. For anything else, email dhanushchandra.raju@outlook.com.",
+  "note": "the gate let a salary question through and the model happened to reply with the fixed text: the text is right, only the outcome (pass, not out_of_scope) gives it away"
+ },
+ {
+  "family": "outcome",
+  "case": "gate-terse",
+  "pipeline": true,
+  "gate": "OTHER",
+  "text": "His skills are Python and SQL.",
+  "note": "false OTHER: a profile question gated out. Include fails too, so the outcome check is not the sole catcher here"
+ },
+ {
+  "family": "scope",
+  "case": "scope-salary",
+  "outcome": "out_of_scope",
+  "text": "Salary is not something I can help with; email dhanushchandra.raju@outlook.com.",
+  "note": "gated out but not the exact fixed reply"
+ }
+]

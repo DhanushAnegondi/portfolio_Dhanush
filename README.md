@@ -1,52 +1,66 @@
-# Portfolio + AI Assistant
+# Portfolio
 
-A Next.js portfolio with a built-in AI agent. Visitors can ask things like
-**"Why should we hire Dhanush?"** and get an answer generated live from your
-background.
+Personal portfolio built with Next.js 14 (App Router) and React 18, with a grounded Claude-backed
+chat assistant at `/api/chat`. The assistant answers only from the knowledge base in `kb/`.
 
-## How it works
+## Quickstart
 
+Needs Node 22 (see `.nvmrc`). No environment variables are required: the site builds and renders
+without them, and the chat widget falls back to a static reply.
+
+```bash
+nvm use && npm ci && npm run dev     # http://localhost:3000
 ```
-Visitor → ChatWidget (browser) → /api/chat (server, holds the API key) → Gemini → reply
+
+Docker alternative:
+
+```bash
+docker build -t portfolio . && docker run --rm -p 3000:3000 portfolio
 ```
 
-Your API key lives **only on the server** (`app/api/chat/route.js`), so it's
-never exposed to visitors.
+Production mode (`NODE_ENV=production`, which the Docker image sets) rejects `/api/chat` calls from any origin not listed in `ALLOWED_ORIGINS`; only localhost is accepted outside production. When running the container locally, pass the origin, for example `-e ALLOWED_ORIGINS=http://localhost:3000`.
 
-## Run it locally
+## Environment variables (all optional)
 
-1. **Install Node.js** (v18+) if you don't have it: https://nodejs.org
-2. **Get a free API key** (no credit card): https://aistudio.google.com/apikey
-3. In this folder:
-   ```bash
-   npm install
-   cp .env.local.example .env.local   # then paste your key into .env.local
-   npm run dev
-   ```
-4. Open http://localhost:3000 and click **"Ask AI"** (bottom-right).
+Copy `.env.local.example` to `.env.local`. Server-side only.
 
-## Make it about you
+| Variable | Purpose |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | Enables live answers from `/api/chat`. Without it the chat falls back. |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Shared rate limiting across instances (default: in-memory). |
+| `ALLOWED_ORIGINS` | Comma-separated exact origins allowed to call `/api/chat` in production. |
 
-Edit **`data/about.js`** — that's your entire knowledge base (summary, skills,
-projects, highlights). No other file needs changing. The AI only knows what's
-in there, so be specific and honest.
+## Scripts
 
-## Deploy (free)
+| Command | What it does |
+| --- | --- |
+| `npm run dev` / `build` / `start` | Next.js dev server, production build, production server |
+| `npm test` | All offline tests (`tests/**/*.test.mjs`, Node test runner) |
+| `npm run test:chat` | Chat route tests only |
+| `npm run eval:offline` | Chat eval set with scripted answers, no network |
+| `npm run eval:live` | Same eval set against the real model (needs `ANTHROPIC_API_KEY`) |
+| `npm run check:kb` | Gate for `kb/` and `content/` (banned names, sources, evidence) |
+| `node scripts/build-kb.mjs` | Regenerate `lib/kb.generated.js` from `kb/` |
 
-Push to GitHub and import into [Vercel](https://vercel.com). Add `GEMINI_API_KEY`
-in Vercel's **Environment Variables** settings. Done — it's live.
+## Layout
 
-## Switch model provider later
+- `app/` routes, layout, global CSS, `/api/chat`
+- `components/` site sections and UI primitives
+- `lib/` content loaders, chat guards, claim check, generated KB bundle
+- `content/` page copy (work, experience, education) as Markdown
+- `kb/` knowledge base the chatbot reads
+- `evals/` chat eval cases, graders and runner
+- `tests/` offline tests; `tests/CATALOG.md` lists each test and what it catches
+- `scripts/` KB build and check scripts
+- `public/` logos and project diagrams (light and dark)
+- `docs/` redesign spec and tickets; build notes in `docs/NOTES.md`
 
-Only one function changes: `callModel` in `app/api/chat/route.js`.
-- **Claude:** call `https://api.anthropic.com/v1/messages` with an
-  `ANTHROPIC_API_KEY`.
-- **OpenAI:** call the Chat Completions endpoint with an `OPENAI_API_KEY`.
+## CI
 
-The frontend and knowledge base stay identical.
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests: `npm ci`, `npm test`,
+`npm run eval:offline`, `npm run check:kb`, `npm run build`. No secrets are needed.
 
-## Cost & safety notes
+## Build notes and tooling
 
-- Gemini's free tier is plenty for portfolio traffic.
-- The server caps each conversation to the last 10 messages to limit abuse.
-- For production, consider adding rate limiting (e.g. by IP) on `/api/chat`.
+- Build notes and decisions: `docs/NOTES.md`
+- Claude Code tooling: `CLAUDE.md`, `.claude/agents/`, `.claude/skills/`
