@@ -9,10 +9,10 @@ description: "Usage rules for the v3 portfolio design system: the isolation rule
 
 ## Isolation rule
 
-- Isolation rule (D46, D54): v3 code never imports `components/ui/*` or v2 tokens or the v2 Tailwind config; tokens come from `app/(v3)/v3.css` through `tailwind.v3.config.js`. Copy a primitive into `components/home/ui/` instead.
+- Isolation rule (D46, D54): v3 code never imports `components/ui/*` or v2 tokens or the v2 Tailwind config; tokens come from `app/(v3)/v3.css` through `tailwind.config.js`. Copy a primitive into `components/home/ui/` instead.
 - Components in `components/home/`, sections in `components/home/sections/`, logic in `lib/<area>/`, routes in `app/(v3)/`.
 - Use roles only. No literal colour, no `font-family`, no radius, shadow, z-index or duration outside the token block. A missing token is a request to design-director, not an invention.
-- Tailwind names are whatever `tailwind.v3.config.js` defines. Read it; do not guess a class.
+- Tailwind names are whatever `tailwind.config.js` defines. Read it; do not guess a class.
 
 ## Before you build
 

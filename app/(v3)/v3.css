@@ -4,7 +4,7 @@
    missing token is a request to design-director. Themes (D12): light on :root and [data-theme="light"],
    dark on [data-theme="dark"], and dark again under prefers-color-scheme so the page is right with
    scripting off. next-themes sets data-theme on <html>; markup never hard-codes it. */
-@config "../../tailwind.v3.config.js";
+@config "../../tailwind.config.js";
 
 @tailwind base;
 @tailwind components;

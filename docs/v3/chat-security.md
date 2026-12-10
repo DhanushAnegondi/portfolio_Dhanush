@@ -142,7 +142,7 @@ One reply text for shield, gate and meta refusals: a visitor cannot tell which l
   its model, vendor, prompt, rules, configuration, keys or how it was built.
 - Existing tests updated to the new caps (800 -> 500, 13th turn -> 4th turn, assistant 4000 -> 700).
 
-### H5 client (`lib/chat/payload.js`, `components/site/ChatWidget.js`)
+### H5 client (`lib/chat/payload.js`, `components/home/Chat.js` plus `lib/chat-ui`)
 - `toApiMessages` forwards `sig` on assistant turns; drops it on user turns.
 - Input `maxLength={500}` with a visible `n/500` counter; send disabled over the cap or at `remaining === 0`.
 - Shows "N of 3 questions left" after each reply; at 0 the input is replaced by `QUOTA_REPLY` text.
