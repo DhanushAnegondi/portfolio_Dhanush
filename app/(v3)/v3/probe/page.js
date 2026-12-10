@@ -10,6 +10,8 @@ import DitherCharacter from "@/components/home/DitherCharacter";
 import OnRotation from "@/components/home/OnRotation";
 import ProjectCard from "@/components/home/ProjectCard";
 import CommandPalette from "@/components/home/CommandPalette";
+import Chat from "@/components/home/Chat";
+import Dock from "@/components/home/Dock";
 import { getProfileLinks, getProjects } from "@/lib/home/content";
 import { SECTIONS } from "@/lib/nav/sections";
 
@@ -93,6 +95,12 @@ export default async function ProbePage({ searchParams }) {
         <div aria-hidden="true" style={{ height: 1600 }} />
         <div id="contact" data-probe-palette-target="">Palette scroll target</div>
       </section>
+      {/* V22: the chat panel, mounted here until V23w places it on /v3. Only with ?chat=1 (closed) or ?chat=open, so the
+          other probe checks never see it; the cards' Ask buttons above open it. ?dock=1 adds the real dock, which tests/ui/V22 needs to
+          prove it hides while the chat input has focus at 390. */}
+      {params.chat === "1" || params.chat === "open" ? <Chat projects={paletteProjects} initialOpen={params.chat === "open"} /> : null}
+      {params.dock === "1" ? <Dock /> : null}
+
       <div aria-hidden="true" style={{ height: 2400 }} />
     </main>
   );
