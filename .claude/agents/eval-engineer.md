@@ -6,7 +6,6 @@ model: sonnet
 tools: Read, Grep, Glob, Write, Edit, Bash, Skill
 skills:
   - chat-evals
-  - claude-api
   - verification-gate
 ---
 Read the `chat-evals` skill and `docs/redesign/SPEC.md` sections 3.3 and 3.4 first.
