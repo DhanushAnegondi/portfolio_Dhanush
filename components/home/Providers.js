@@ -5,7 +5,6 @@
 // [data-theme="dark"] apply. LazyMotion keeps motion's bundle to domAnimation; use `m.`, never
 // `motion.`. Lenis and GSAP load by dynamic import after first paint, never under reduced motion.
 import { useEffect, useCallback } from "react";
-import { flushSync } from "react-dom";
 import { ThemeProvider, useTheme } from "next-themes";
 import { LazyMotion, domAnimation } from "motion/react";
 import { bootMotion } from "@/lib/motion/boot";
@@ -69,7 +68,6 @@ export function useThemeSwitch() {
     (theme) =>
       createThemeSwitch({
         document,
-        flushSync,
         setTheme,
         prefersReduced: () => prefersReducedMotion(window),
       })(theme),

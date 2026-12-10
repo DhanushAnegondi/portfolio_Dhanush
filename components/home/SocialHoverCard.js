@@ -16,6 +16,7 @@ import { useReducedMotion } from "motion/react";
 import { FluidHoverHighlight } from "@/components/home/ui/fluid-hover-highlight";
 import { createTooltipMachine, createTooltipGroup } from "@/lib/ui/tooltip-machine";
 import { cn } from "@/lib/ui/cn";
+import { edgeBounds, edgeShift } from "@/lib/ui/edge-fit";
 
 const EDGE = 16; // keep the card this far inside the viewport
 
@@ -47,24 +48,31 @@ function SocialHoverCard({ item, onHover, onFocusVisible }) {
     return () => document.removeEventListener("keydown", onKey);
   }, [machine]);
 
-  // Placement, measured before paint on open: above the trigger, below when there is no room; then shifted
-  // sideways so the box stays inside the viewport. No 100vw.
+  // Placement, measured before paint on open and again on resize while open: above the trigger, below when
+  // there is no room; then shifted sideways so the box stays inside main's box cut to the viewport
+  // (lib/ui/edge-fit; main clips overflow-x). No 100vw.
   useLayoutEffect(() => {
     const el = card.current;
     const host = cell.current;
-    if (!open || !el || !host) return;
-    // main clips overflow-x, so the bounds are main's box, cut to the viewport.
-    const m = host.closest("main")?.getBoundingClientRect();
-    const lo = Math.max(0, m ? m.left : 0) + EDGE;
-    const hi = Math.min(document.documentElement.clientWidth, m ? m.right : Infinity) - EDGE;
-    el.style.maxWidth = `${Math.min(320, hi - lo)}px`;
-    el.style.marginLeft = "0px";
-    const r = host.getBoundingClientRect();
-    setSide(r.top >= el.offsetHeight + EDGE ? "top" : "bottom");
-    const w = el.offsetWidth;
-    const left = r.left + r.width / 2 - w / 2;
-    const shift = Math.max(lo - left, Math.min(0, hi - (left + w)));
-    el.style.marginLeft = `${Math.round(shift)}px`;
+    if (!open || !el || !host) return undefined;
+    const measure = () => {
+      const m = host.closest("main")?.getBoundingClientRect();
+      const { lo, hi } = edgeBounds({
+        mainLeft: m ? m.left : 0,
+        mainRight: m ? m.right : Infinity,
+        clientWidth: document.documentElement.clientWidth,
+        edge: EDGE,
+      });
+      el.style.maxWidth = `${Math.min(320, hi - lo)}px`;
+      el.style.marginLeft = "0px";
+      const r = host.getBoundingClientRect();
+      setSide(r.top >= el.offsetHeight + EDGE ? "top" : "bottom");
+      const shift = edgeShift({ center: r.left + r.width / 2, width: el.offsetWidth, lo, hi });
+      el.style.marginLeft = `${Math.round(shift)}px`;
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
   }, [open]);
 
   return (
@@ -78,7 +86,7 @@ function SocialHoverCard({ item, onHover, onFocusVisible }) {
         href={href}
         data-social-link=""
         aria-describedby={cardId}
-        className="link flex min-h-10 items-center justify-center rounded-2 text-small [@media(pointer:coarse)]:min-h-11"
+        className="link flex min-h-10 items-center justify-start rounded-2 px-2 text-small [@media(pointer:coarse)]:min-h-11"
         onPointerEnter={(e) => machine.pointerEnterTrigger({ pointerType: e.pointerType })}
         onPointerLeave={() => machine.pointerLeaveTrigger()}
         onFocus={(e) => {
@@ -134,7 +142,7 @@ export function SocialLinks({ items }) {
   const reduced = !!useReducedMotion();
   const index = hover >= 0 ? hover : focus;
   return (
-    <div className="relative grid max-w-[24rem] grid-cols-3">
+    <div className="relative -ml-2 grid max-w-[24rem] grid-cols-3">
       <FluidHoverHighlight count={items.length} index={index} reduced={reduced} className="rounded-2 bg-surface" />
       {items.map((item, i) => (
         <SocialHoverCard

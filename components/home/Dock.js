@@ -6,8 +6,9 @@
 // instant under reduced motion). The current link carries aria-current="true", chosen by two
 // IntersectionObservers (a band across the viewport middle, and two probes at the page ends) feeding the
 // pure pickActive(); there is no scroll listener. The indicator and hover fill only move by translateX.
-// Hidden while the chat input has focus on phones (chat:focus). Never imports components/ui/*.
+// Hidden while the chat input has focus on phones (chat:focus) and while a modal is open (modal:open). Never imports components/ui/*.
 import { useCallback, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
 import { useReducedMotion } from "motion/react";
 import { Briefcase, Clock, FolderKanban, Layers, Mail, MessageCircle, Moon, Sun } from "lucide-react";
@@ -54,6 +55,7 @@ export default function Dock() {
   const [active, setActive] = useState(null);
   const [hover, setHover] = useState(-1);
   const [chatFocused, setChatFocused] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return undefined;
@@ -111,6 +113,19 @@ export default function Dock() {
     return () => window.removeEventListener(EVENTS.CHAT_FOCUS, onChat);
   }, []);
 
+  // Hidden under any modal (palette, README sheet) at every width. flushSync so the dock is back in layout (display, so no
+  // visibility transition can leave it unfocusable) before the modal returns focus to its opener, which may be a dock link.
+  useEffect(() => {
+    const onOpen = () => setModalOpen(true);
+    const onClose = () => flushSync(() => setModalOpen(false));
+    window.addEventListener(EVENTS.MODAL_OPEN, onOpen);
+    window.addEventListener(EVENTS.MODAL_CLOSE, onClose);
+    return () => {
+      window.removeEventListener(EVENTS.MODAL_OPEN, onOpen);
+      window.removeEventListener(EVENTS.MODAL_CLOSE, onClose);
+    };
+  }, []);
+
   const activeIndex = DOCK_SECTIONS.findIndex((s) => s.id === active);
   const hoverIndex = hover === activeIndex ? -1 : hover;
 
@@ -131,7 +146,8 @@ export default function Dock() {
   return (
     <div
       data-dock-wrap
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--dock-offset)+env(safe-area-inset-bottom,0px))] z-dock flex justify-center px-2"
+      data-modal={modalOpen ? "true" : "false"}
+      className="data-[modal=true]:hidden pointer-events-none fixed inset-x-0 bottom-[calc(var(--dock-offset)+env(safe-area-inset-bottom,0px))] z-dock flex justify-center px-2"
     >
       <nav
         data-dock

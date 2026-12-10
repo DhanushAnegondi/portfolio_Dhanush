@@ -10,7 +10,7 @@
 // restart Lenis. Focus is trapped, Escape closes, focus returns to the opener.
 // `initialOpen` and `initialQuery` exist for the dev probe (tests/ui/V21.checks.json), not for pages.
 // Never imports components/ui/*.
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowDown, ArrowUp, Briefcase, Clock, Folder, FolderKanban, House, Layers, Mail, MessageCircle, Search } from "lucide-react";
 import { siGithub } from "simple-icons";
@@ -88,7 +88,7 @@ function RowIcon({ row }) {
     // simple-icons no longer carries a LinkedIn mark, so this is the text tile the Stack grid uses for a
     // brand it has no mark for.
     return (
-      <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center rounded-1 border border-border bg-mark-tile text-caption font-medium text-fg-muted">
+      <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center rounded-1 border border-border-strong text-caption font-medium leading-none text-fg-muted">
         in
       </span>
     );
@@ -171,12 +171,15 @@ export default function CommandPalette({ sections = [], projects = [], links = [
     };
   }, [openPalette, slashEnabled]);
 
-  // Focus goes to the input on open. A pointer open starts at opacity 0; the forced style flush makes the
-  // transition run from there.
+  // Focus goes to the input in the commit that mounts the dialog (a layout effect runs before paint, so the
+  // dialog is never seen with focus elsewhere).
+  useLayoutEffect(() => {
+    if (open) inputRef.current?.focus({ preventScroll: true });
+  }, [open]);
+
+  // A pointer open starts at opacity 0; the forced style flush makes the transition run from there.
   useEffect(() => {
-    if (!open) return;
-    inputRef.current?.focus({ preventScroll: true });
-    if (shown) return undefined;
+    if (!open || shown) return undefined;
     dialogRef.current?.parentElement?.getBoundingClientRect();
     const id = requestAnimationFrame(() => setShown(true));
     return () => cancelAnimationFrame(id);
@@ -302,6 +305,7 @@ export default function CommandPalette({ sections = [], projects = [], links = [
           ref={listRef}
           id={listId}
           role="listbox"
+          tabIndex={-1}
           aria-label="Results"
           data-lenis-prevent=""
           onMouseDown={(e) => e.preventDefault()}

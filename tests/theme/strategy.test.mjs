@@ -1,13 +1,20 @@
-// V9a: theme switch strategy with fakes. Order of calls is the contract: flushSync(setTheme) must
-// run inside the view-transition callback, and theme-change fires after the DOM has the new theme.
+// V9a, reworked V27-C (V25-03): theme switch strategy with fakes. No flushSync: the new theme is written to
+// <html> directly inside the view-transition callback (the browser snapshots old and new), next-themes gets a
+// batched setTheme for storage and React state, and theme-change fires once the DOM holds the new theme.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createThemeSwitch } from "../../lib/theme/strategy.js";
 
 function rig({ vt = true, reduced = false, deferVt = false } = {}) {
   const log = [];
   const doc = new EventTarget();
   doc.addEventListener("theme-change", (e) => log.push("event:" + e.detail.theme));
+  const root = {
+    setAttribute: (n, v) => log.push(`attr:${n}=${v}`),
+    style: { set colorScheme(v) { log.push("scheme:" + v); } },
+  };
+  doc.documentElement = root;
   let pending = null;
   if (vt) {
     doc.startViewTransition = (cb) => {
@@ -17,26 +24,17 @@ function rig({ vt = true, reduced = false, deferVt = false } = {}) {
       return { finished: Promise.resolve() };
     };
   }
-  const flushSync = (fn) => {
-    log.push("flushSync:begin");
-    fn();
-    log.push("flushSync:end");
-  };
   const setTheme = (t) => log.push("setTheme:" + t);
-  const sw = createThemeSwitch({ document: doc, flushSync, setTheme, prefersReduced: () => reduced });
+  const sw = createThemeSwitch({ document: doc, setTheme, prefersReduced: () => reduced });
   return { sw, log, runPending: () => pending && pending() };
 }
 
-test("with view transitions: flushSync(setTheme) runs inside the callback, then theme-change", () => {
+const body = (t) => [`attr:data-theme=${t}`, `scheme:${t}`, `setTheme:${t}`, `event:${t}`];
+
+test("with view transitions: the DOM write, setTheme and theme-change all run inside the callback", () => {
   const r = rig();
   r.sw("dark");
-  assert.deepEqual(r.log, [
-    "vt:start",
-    "flushSync:begin",
-    "setTheme:dark",
-    "flushSync:end",
-    "event:dark",
-  ]);
+  assert.deepEqual(r.log, ["vt:start", ...body("dark")]);
 });
 
 test("with a deferred callback nothing changes until the browser runs it", () => {
@@ -44,32 +42,33 @@ test("with a deferred callback nothing changes until the browser runs it", () =>
   r.sw("light");
   assert.deepEqual(r.log, ["vt:start"]);
   r.runPending();
-  assert.deepEqual(r.log.slice(1), ["flushSync:begin", "setTheme:light", "flushSync:end", "event:light"]);
+  assert.deepEqual(r.log.slice(1), body("light"));
 });
 
 test("without startViewTransition: direct switch, event still fires", () => {
   const r = rig({ vt: false });
   r.sw("dark");
-  assert.deepEqual(r.log, ["flushSync:begin", "setTheme:dark", "flushSync:end", "event:dark"]);
+  assert.deepEqual(r.log, body("dark"));
 });
 
 test("reduced motion: no view transition even when supported", () => {
   const r = rig({ reduced: true });
   r.sw("light");
   assert.ok(!r.log.includes("vt:start"));
-  assert.deepEqual(r.log, ["flushSync:begin", "setTheme:light", "flushSync:end", "event:light"]);
+  assert.deepEqual(r.log, body("light"));
+});
+
+test("no synchronous React flush is requested (flushSync is gone from the contract)", () => {
+  const src = readFileSync(new URL("../../lib/theme/strategy.js", import.meta.url), "utf8");
+  assert.ok(!/flushSync/.test(src));
 });
 
 test("theme-change bubbles", () => {
   const doc = new EventTarget();
+  doc.documentElement = { setAttribute() {}, style: {} };
   let ev;
   doc.addEventListener("theme-change", (e) => (ev = e));
-  createThemeSwitch({
-    document: doc,
-    flushSync: (f) => f(),
-    setTheme: () => {},
-    prefersReduced: () => true,
-  })("dark");
+  createThemeSwitch({ document: doc, setTheme: () => {}, prefersReduced: () => true })("dark");
   assert.equal(ev.bubbles, true);
   assert.deepEqual(ev.detail, { theme: "dark" });
 });

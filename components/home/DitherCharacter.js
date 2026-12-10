@@ -185,9 +185,17 @@ export default function DitherCharacter({ target = "[data-gaze-target]", size, c
     const onFocus = () => { let v = false; try { v = btn.matches(":focus-visible"); } catch { /* old engine */ } ch.setFocus(v); };
     const onBlur = () => ch.setFocus(false);
 
-    const onTheme = () => { readPalette(); repaint(); };
-    // Lenis and the modal scroll lock toggle classes on <html> all the time; only a real palette change repaints.
-    const onHtmlMutation = () => { if (readPalette()) repaint(); };
+    // The palette is read once per theme: the colours come from data-theme (v3.css), so a read happens when the
+    // theme-change event fires or data-theme takes a new value, never on a class toggle (Lenis, scroll lock) and
+    // never twice for one switch (the toggle already read it; next-themes then re-writes the same value).
+    let seenTheme = document.documentElement.getAttribute("data-theme");
+    const onTheme = () => { seenTheme = document.documentElement.getAttribute("data-theme"); readPalette(); repaint(); };
+    const onHtmlMutation = () => {
+      const t = document.documentElement.getAttribute("data-theme");
+      if (t === seenTheme) return;
+      seenTheme = t;
+      if (readPalette()) repaint();
+    };
     const onResize = () => { if (fit()) repaint(); };
     const onMotion = () => {
       reduced = rm.matches;
@@ -222,11 +230,11 @@ export default function DitherCharacter({ target = "[data-gaze-target]", size, c
     rm.addEventListener("change", onMotion);
     forcedMq.addEventListener("change", onTheme);
     // theme-change is not fired for a system colour-scheme flip with no explicit choice. The scheme query and the
-    // data-theme / class mutations on <html> cover every other path, so the paper always matches --bg.
+    // data-theme mutations on <html> cover every other path, so the paper always matches --bg.
     const schemeMq = window.matchMedia("(prefers-color-scheme: dark)");
     schemeMq.addEventListener("change", onTheme);
     const mo = typeof MutationObserver === "function" ? new MutationObserver(onHtmlMutation) : null;
-    if (mo) mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
+    if (mo) mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
     return () => {
       if (raf) cancelAnimationFrame(raf);

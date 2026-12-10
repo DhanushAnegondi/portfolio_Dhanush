@@ -1,0 +1,13 @@
+{
+  "ticket": "V27-B",
+  "route": "/probe?palette=open&dock=1",
+  "states": ["d1440-light", "d1440-dark", "m390-light", "m390-dark"],
+  "checks": [
+    { "id": "palette-open", "kind": "count", "selector": "[role=\"dialog\"][aria-label=\"Command palette\"]", "op": "==", "value": 1 },
+    { "id": "linkedin-row-present", "kind": "count", "selector": "[data-row=\"link:linkedin\"]", "op": "==", "value": 1 },
+    { "id": "linkedin-tile-no-fill", "kind": "style", "selector": "[data-row=\"link:linkedin\"] span[aria-hidden=\"true\"]", "prop": "background-color", "matches": "^rgba\\(0, 0, 0, 0\\)$|^transparent$" },
+    { "id": "dock-hidden-while-palette-open", "kind": "style", "selector": "[data-dock-wrap]", "prop": "display", "equals": "none" },
+    { "id": "listbox-not-a-tab-stop", "kind": "attr", "selector": "[role=\"listbox\"]", "name": "tabindex", "equals": "-1" },
+    { "id": "axe-palette-open", "kind": "axe", "max": 0 }
+  ]
+}
