@@ -1,8 +1,8 @@
-// v3 root layout (sibling route group to app/(site)). Face: Google Sans Flex, self-hosted at build
-// by next/font (DESIGN.md, "Type"). Preview only: noindex until the swap (V24).
+// v3 root layout (sibling route group to app/(site)). Faces: Google Sans Flex and Google Sans Code (mono),
+// self-hosted at build by next/font (DESIGN.md, "Type"). Preview only: noindex until the swap (V24).
 // next-themes writes data-theme on <html> after hydration, so the markup carries none (D12) and
 // <html> suppresses the one expected attribute mismatch.
-import { Google_Sans_Flex } from "next/font/google";
+import { Google_Sans_Code, Google_Sans_Flex } from "next/font/google";
 import Providers from "@/components/home/Providers";
 import "./v3.css";
 import "./shell.css";
@@ -11,6 +11,20 @@ const sans = Google_Sans_Flex({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-sans",
+  // Next has no metric table for this face (build warns), so its generated fallback is off and ours,
+  // declared in v3.css from the real font metrics, leads the list (G2-F, CLS 0.02).
+  adjustFontFallback: false,
+  fallback: ["Google Sans Flex Fallback", "system-ui", "sans-serif"],
+});
+
+// Mono face for dates, paths and year pills (Type). v3.css reads it as --font-code through --font-mono.
+const mono = Google_Sans_Code({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-mono",
+  weight: "variable",
+  adjustFontFallback: false,
+  fallback: ["Google Sans Code Fallback", "ui-monospace", "monospace"],
 });
 
 export const metadata = {
@@ -26,7 +40,7 @@ export const viewport = {
 
 export default function V3Layout({ children }) {
   return (
-    <html lang="en" className={sans.variable} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         {/* Reveals only hide after hydration; with scripts off nothing is ever hidden. Belt and braces. */}
         <noscript>

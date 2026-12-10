@@ -4,8 +4,9 @@
 // word rises 6px and loses an 8px blur, staggered so the last word finishes at --dur-5 (1100ms) from the first
 // word's start. Web Animations on transform, opacity and filter only, no state, cancelled on unmount.
 // Reduced motion: plain text, no animation (data-state="plain").
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment, useLayoutEffect, useRef } from "react";
 import { prefersReducedMotion } from "@/lib/motion/reduced";
+import { toMs } from "@/lib/motion/duration";
 
 const RISE_PX = 6;
 const BLUR_PX = 8;
@@ -14,7 +15,8 @@ export default function BlurReveal({ text, as: Tag = "p", className }) {
   const ref = useRef(null);
   const words = text ? text.split(/\s+/).filter(Boolean) : [];
 
-  useEffect(() => {
+  // Layout effect: the from-state (fill backwards) lands in the same frame as hydration, before the next paint.
+  useLayoutEffect(() => {
     const root = ref.current;
     if (!root) return undefined;
     const spans = Array.from(root.querySelectorAll("[data-blur-word]"));
@@ -23,8 +25,8 @@ export default function BlurReveal({ text, as: Tag = "p", className }) {
       return undefined;
     }
     const cs = getComputedStyle(document.documentElement);
-    const total = parseFloat(cs.getPropertyValue("--dur-5")) || 1100;
-    const each = parseFloat(cs.getPropertyValue("--dur-4")) || 560;
+    const total = toMs(cs.getPropertyValue("--dur-5"), 1100) || 1100;
+    const each = toMs(cs.getPropertyValue("--dur-4"), 560) || 560;
     const easing = cs.getPropertyValue("--ease-out").trim() || "ease-out";
     const step = spans.length > 1 ? Math.max(0, (total - each) / (spans.length - 1)) : 0;
     let left = spans.length;

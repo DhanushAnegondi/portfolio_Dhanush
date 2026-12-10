@@ -6,6 +6,7 @@
 // Never wrap the h1, the dock or anything above the fold.
 import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "@/lib/motion/reduced";
+import { toMs } from "@/lib/motion/duration";
 
 const RISE_PX = 12;
 const START = "top 88%";
@@ -25,7 +26,7 @@ export default function Reveal({ as: Tag = "div", className, children, ...rest }
         if (dead || !ref.current) return;
         gsap.registerPlugin(ScrollTrigger, CustomEase);
         const ease = CustomEase.get("v3out") || CustomEase.create("v3out", "0.23,1,0.32,1");
-        const dur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dur-4")) / 1000 || 0.56;
+        const dur = toMs(getComputedStyle(document.documentElement).getPropertyValue("--dur-4"), 560) / 1000;
         ctx = gsap.context(() => {
           const target = ref.current;
           if (!target) return;

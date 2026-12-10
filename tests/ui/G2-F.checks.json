@@ -1,0 +1,14 @@
+{
+  "ticket": "G2-F",
+  "route": "/v3",
+  "states": [
+    { "name": "m390-light", "viewport": [390, 844], "theme": "light" },
+    { "name": "d1440-light", "viewport": [1440, 900], "theme": "light" }
+  ],
+  "checks": [
+    { "id": "body-stack-names-sans-fallback", "kind": "style", "selector": "body", "prop": "font-family", "matches": "Google Sans Flex Fallback" },
+    { "id": "html-font-sans-names-fallback", "kind": "style", "selector": "html", "prop": "--font-sans", "matches": "Google Sans Flex Fallback" },
+    { "id": "html-font-mono-names-fallback", "kind": "style", "selector": "html", "prop": "--font-mono", "matches": "Google Sans Code Fallback" },
+    { "id": "no-h-scroll-390", "state": "m390-light", "kind": "box", "selector": "html", "prop": "w", "op": "<=", "value": 390 }
+  ]
+}

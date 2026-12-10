@@ -30,7 +30,7 @@ function Track({ row }) {
             href={row.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-small text-fg underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent"
+            className="text-small text-fg underline decoration-1 decoration-border-strong underline-offset-[3px] transition-colors duration-1 ease-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-accent"
           >
             Open on Spotify
           </a>
@@ -50,7 +50,7 @@ function Sizer() {
       <div className="min-w-0">
         <p className="truncate text-body">Title</p>
         <p className="truncate text-small">Artist</p>
-        <span className="text-small underline underline-offset-4">Open on Spotify</span>
+        <span className="text-small underline underline-offset-[3px]">Open on Spotify</span>
       </div>
     </div>
   );

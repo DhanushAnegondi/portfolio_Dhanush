@@ -1,0 +1,16 @@
+{
+  "flex": {
+    "family": "Google Sans Flex Fallback",
+    "sizeAdjust": 101.48,
+    "ascent": 95.19,
+    "descent": 28.18,
+    "lineGap": 0
+  },
+  "code": {
+    "family": "Google Sans Code Fallback",
+    "sizeAdjust": 99.98,
+    "ascent": 96.62,
+    "descent": 28.6,
+    "lineGap": 0
+  }
+}
