@@ -16,12 +16,12 @@ choice went through antialgorithm and is logged with its rejected default in
 - Register: a quiet document page, Notion-level clean (owner). The surface reads at a glance; detail
   sits one hover, focus or disclosure away.
 - One page, six sections in PLAN s3 order: Hero, Experience, Projects, Stack, Contact, Now. No top
-  nav; one floating dock (D08). Route `/v3` until the swap, then `/`.
+  nav; one floating dock (D08). The site is at `/` (since the V24a swap, W15).
 - Material, real only: name and facts from `kb/`, company marks from `public/logos/` (D14), repo trees
   from `content/trees/` (D23), the owner's own repo diagrams in `public/work/` where they exist, live
   GitHub data (D20). Absent: photographs of the owner, quotes, logo walls, any number beyond D49.
 - Signature: the dither character (D06), drawn in the same 17 ink levels as every neutral on the page.
-- Files: tokens in `app/(v3)/v3.css`, Tailwind names in `tailwind.v3.config.js` loaded through
+- Files: tokens in `app/(v3)/v3.css`, Tailwind names in `tailwind.config.js` loaded through
   `@config` (D54), components in `components/home/`, primitives in `components/home/ui/` (D46).
   Builders' usage rules live in the `portfolio-design` skill, rewritten from this file in W5.
 

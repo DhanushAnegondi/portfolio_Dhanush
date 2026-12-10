@@ -1,6 +1,6 @@
 # Portfolio
 
-Personal portfolio built with Next.js 14 (App Router) and React 18, with a grounded Claude-backed
+Personal portfolio built with Next.js 16 (App Router) and React 19, with a grounded Claude-backed
 chat assistant at `/api/chat`. The assistant answers only from the knowledge base in `kb/`.
 
 ## Quickstart
@@ -44,8 +44,8 @@ Copy `.env.local.example` to `.env.local`. Server-side only.
 
 ## Layout
 
-- `app/` routes, layout, global CSS, `/api/chat`
-- `components/` site sections and UI primitives
+- `app/(v3)/` home page (`/`), layout, CSS, dev-only `/probe`; `app/api/chat/` for `/api/chat`; `app/robots.js` and `app/sitemap.js`
+- `components/home/` site sections, dock, chat and UI primitives (`components/home/ui/`)
 - `lib/` content loaders, chat guards, claim check, generated KB bundle
 - `content/` page copy (work, experience, education) as Markdown
 - `kb/` knowledge base the chatbot reads
