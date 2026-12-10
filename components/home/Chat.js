@@ -64,8 +64,8 @@ export default function Chat({ projects = [], initialOpen = false }) {
     if (!openRef.current) return;
     openRef.current = false;
     setPhase("exit");
+    // openerRef stays set until the panel has unmounted, so a reopen during the fade keeps this opener.
     const el = openerRef.current;
-    openerRef.current = null;
     // Un-hide the dock first: on phones it is visibility:hidden while the input has focus, and a hidden
     // element cannot take focus. Try now (openers that are always visible), then once per frame until the
     // dock's state update has painted.
@@ -74,6 +74,11 @@ export default function Chat({ projects = [], initialOpen = false }) {
     let tries = 0;
     const restore = () => {
       if (!el.isConnected) return;
+      // V25-08: stop when the chat was opened again, or when focus is somewhere other than the closing panel
+      // (or nowhere, body): the visitor moved on, and the opener must not pull it back.
+      if (openRef.current) return;
+      const a = document.activeElement;
+      if (a !== document.body && !panelRef.current?.contains(a)) return;
       el.focus({ preventScroll: true });
       if (document.activeElement !== el && ++tries < 10) requestAnimationFrame(restore);
     };
@@ -99,10 +104,17 @@ export default function Chat({ projects = [], initialOpen = false }) {
       return;
     }
     openRef.current = true;
-    openerRef.current = document.activeElement;
+    // Keep the earlier opener when focus is still inside the closing panel (or nowhere): that element is about
+    // to unmount and must not become the restore target.
+    const a = document.activeElement;
+    if (!openerRef.current || !(a === document.body || panelRef.current?.contains(a))) openerRef.current = a;
     setPhase((p) => (p === "exit" ? "open" : "enter"));
-    if (panelRef.current) focusInput(); // reopened while still fading out
-  }, [focusInput]);
+    if (panelRef.current) {
+      // reopened while still fading out: the input may already hold focus, so no focus event will follow
+      focusInput();
+      if (document.activeElement === inputRef.current) emitFocus(true);
+    }
+  }, [focusInput, emitFocus]);
 
   useEffect(() => {
     const onOpen = (e) => {
@@ -137,7 +149,10 @@ export default function Chat({ projects = [], initialOpen = false }) {
       return () => cancelAnimationFrame(id);
     }
     if (phase === "exit") {
-      const t = setTimeout(() => setPhase("closed"), exitMs());
+      const t = setTimeout(() => {
+        openerRef.current = null;
+        setPhase("closed");
+      }, exitMs());
       return () => clearTimeout(t);
     }
     return undefined;

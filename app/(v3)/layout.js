@@ -4,6 +4,7 @@
 // <html> suppresses the one expected attribute mismatch.
 import { Google_Sans_Code, Google_Sans_Flex } from "next/font/google";
 import Providers from "@/components/home/Providers";
+import { siteUrl } from "@/lib/seo/policy";
 import "./v3.css";
 import "./shell.css";
 
@@ -28,10 +29,19 @@ const mono = Google_Sans_Code({
   fallback: ["Google Sans Code Fallback", "ui-monospace", "monospace"],
 });
 
+const TITLE = "Dhanush Anegondi, Senior Data Engineer";
+const DESCRIPTION =
+  "Senior Data Engineer in Los Angeles, building batch and streaming pipelines. Ask the assistant about his work.";
+
+// Share and search metadata (D73): the production URL comes from the host's env (lib/seo/policy.js); no OG image,
+// so the card is the text-only "summary".
 export const metadata = {
-  title: "Dhanush Anegondi, Senior Data Engineer",
-  description:
-    "Senior Data Engineer in Los Angeles, building batch and streaming pipelines. Ask the assistant about his work.",
+  metadataBase: new URL(siteUrl()),
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", url: "/", siteName: "Dhanush Anegondi", title: TITLE, description: DESCRIPTION },
+  twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
 };
 
 export const viewport = {

@@ -168,3 +168,41 @@ test("a prefill sets the draft, capped at 500, and never sends", () => {
   assert.equal(s.loading, false);
   assert.equal(s.messages.length, 1);
 });
+
+// V25-07: a failed turn must not eat what the visitor typed.
+const typedSend = (text) => run(initialState(), { type: "input", value: text }, { type: "send" });
+
+test("a failed send (server error or network) puts the question back in the empty box", () => {
+  const a = reduce(typedSend("what does he build"), { type: "receive", status: 503, data: { error: "Unavailable." } });
+  assert.equal(a.input, "what does he build");
+  const b = reduce(typedSend("what does he build"), { type: "network" });
+  assert.equal(b.input, "what does he build");
+});
+
+test("a failed send never overwrites a draft typed while the question was in flight", () => {
+  const inflight = run(typedSend("first"), { type: "input", value: "second, half typed" });
+  const s = reduce(inflight, { type: "network" });
+  assert.equal(s.input, "second, half typed");
+});
+
+test("a failed suggestion send restores its text into the empty box; a draft is kept", () => {
+  const empty = reduce(sent("Which tools?"), { type: "network" });
+  assert.equal(empty.input, "Which tools?");
+  const drafted = run(initialState(), { type: "input", value: "draft" }, { type: "send", text: "Which tools?" }, { type: "network" });
+  assert.equal(drafted.input, "draft");
+});
+
+test("a successful reply and a quota lock leave the box empty", () => {
+  assert.equal(reply(typedSend("one")).input, "");
+  assert.equal(reduce(typedSend("one"), { type: "receive", status: 429, data: { remaining: 0 } }).input, "");
+});
+
+test("retry does not leave the restored question sitting in the box", () => {
+  const failed = reduce(typedSend("one"), { type: "network" });
+  assert.equal(failed.input, "one");
+  const s = reduce(failed, { type: "retry" });
+  assert.equal(s.loading, true);
+  assert.equal(s.input, "");
+  const kept = reduce(run(failed, { type: "input", value: "other" }), { type: "retry" });
+  assert.equal(kept.input, "other");
+});

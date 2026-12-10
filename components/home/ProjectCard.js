@@ -19,8 +19,6 @@ import FileTree from "./FileTree";
 // The README sheet (V15b) listens for this on document; the payload names the project.
 export const README_OPEN = "readme:open";
 
-const HOVER = "[@media(hover:hover)_and_(pointer:fine)]";
-
 // Open triggers, written out whole for Tailwind: tab pressed, keyboard focus inside, fine-pointer hover.
 // Focus uses :focus-visible so a mouse or touch tap on a button never pins the card open.
 const SHEET_OPEN = [
@@ -36,8 +34,14 @@ const FLAP_OPEN = [
   "motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover/card:[transform:rotateX(10deg)]",
 ].join(" ");
 
-function Cover({ title, image }) {
-  if (!image) {
+// The cover is the card-size derivative of the first diagram (scripts/make-covers.mjs, 960x256: full width, top rows,
+// 3.75:1 for the narrowest 240x64 slot), never the full PNG. The slot has a fixed height, so the image can load
+// late without a shift. Both themes load eagerly at low priority: the server cannot tell which is hidden, and a
+// lazy image in a display:none element is never fetched, so the first theme toggle would show an empty slot.
+const COVER_SIZE = { width: 960, height: 256 };
+
+function Cover({ title, cover, coverDark }) {
+  if (!cover) {
     return (
       <div data-cover="type" aria-hidden="true" className="grid h-16 place-items-center rounded-2 bg-bg text-h2 text-fg-muted">
         {monogram(title)}
@@ -49,14 +53,24 @@ function Cover({ title, image }) {
       {/* Decorative: the project's title is the h3 below. */}
       {/* eslint-disable @next/next/no-img-element */}
       <img
-        src={image.src}
+        src={cover}
         alt=""
-        loading="lazy"
+        {...COVER_SIZE}
+        loading="eager"
+        fetchPriority="low"
         decoding="async"
-        className={cn("absolute inset-0 size-full object-cover object-left-top", image.dark && "dark:hidden")}
+        className={cn("absolute inset-0 size-full object-cover object-left-top", coverDark && "dark:hidden")}
       />
-      {image.dark && (
-        <img src={image.dark} alt="" loading="lazy" decoding="async" className="absolute inset-0 hidden size-full object-cover object-left-top dark:block" />
+      {coverDark && (
+        <img
+          src={coverDark}
+          alt=""
+          {...COVER_SIZE}
+          loading="eager"
+          fetchPriority="low"
+          decoding="async"
+          className="absolute inset-0 hidden size-full object-cover object-left-top dark:block"
+        />
       )}
       {/* eslint-enable @next/next/no-img-element */}
     </div>
@@ -76,10 +90,11 @@ export default function ProjectCard({ project }) {
 
   return (
     <article
+      id={`project-${project.slug}`}
       data-project-card=""
       data-slug={project.slug}
       data-open={open ? "true" : "false"}
-      className="group/card relative flex h-full flex-col pt-8 [@media(pointer:coarse)]:pt-11"
+      className="group/card relative flex h-full scroll-mt-4 flex-col pt-8 [@media(pointer:coarse)]:pt-11"
     >
       <button
         type="button"
@@ -90,7 +105,7 @@ export default function ProjectCard({ project }) {
         className={cn(
           "absolute left-0 top-0 inline-flex h-8 items-center rounded-t-3 bg-surface px-3 text-small text-fg-muted",
           "transition-colors duration-1 ease-out [@media(pointer:coarse)]:h-11",
-          `${HOVER}:hover:text-fg`,
+          "[@media(hover:hover)_and_(pointer:fine)]:hover:text-fg",
           "aria-expanded:text-fg",
         )}
       >
@@ -116,7 +131,7 @@ export default function ProjectCard({ project }) {
               FLAP_OPEN,
             )}
           >
-            <Cover title={project.title} image={project.images && project.images[0]} />
+            <Cover title={project.title} cover={project.cover} coverDark={project.coverDark} />
             <div>
               <h3 className="text-h3 text-fg">{project.title}</h3>
               {project.kind && (
@@ -153,7 +168,7 @@ export default function ProjectCard({ project }) {
                 data-action="private"
                 aria-disabled="true"
                 onClick={(e) => e.preventDefault()}
-                className={`cursor-not-allowed opacity-60 ${HOVER}:hover:bg-transparent`}
+                className="cursor-not-allowed opacity-60 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-transparent"
               >
                 Private
               </Button>
