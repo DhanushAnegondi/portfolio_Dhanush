@@ -167,7 +167,7 @@ test("expandWhere: a made-up cell shows only the names in it, in order, once, wh
 });
 
 // ---- island boundary ------------------------------------------------------------------------------
-test("Stack.js is a server component; the tooltip and roving-group are the only client files it imports", () => {
+test("Stack.js is a server component; Reveal (V23-1: wraps its content, not the section), the tooltip and roving-group are the only client files it imports", () => {
   const src = read("components/home/sections/Stack.js");
   assert.ok(!/["']use client["']/.test(src), "Stack.js must not be a client component");
   const imports = [...src.matchAll(/from\s+["']([^"']+)["']/g)].map((m) => m[1]);
@@ -179,7 +179,7 @@ test("Stack.js is a server component; the tooltip and roving-group are the only 
     .map((p) => `${p}.js`)
     .filter((p) => { try { return /^"use client"/.test(read(p)); } catch { return false; } })
     .sort();
-  assert.deepEqual(client, ["components/home/ui/roving-group.js", "components/home/ui/tooltip.js"]);
+  assert.deepEqual(client, ["components/home/Reveal.js", "components/home/ui/roving-group.js", "components/home/ui/tooltip.js"]);
 });
 
 test("roving-group.js is a client file that handles the arrow, Home, End and Escape keys and never imports components/ui", () => {

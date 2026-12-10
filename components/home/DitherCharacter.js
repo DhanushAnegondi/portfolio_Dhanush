@@ -17,6 +17,7 @@ import {
 } from "@/lib/dither";
 import { EVENTS } from "@/lib/nav/events";
 import { prefersReducedMotion } from "@/lib/motion/reduced";
+import { bytesEqual } from "@/lib/motion/bytes-equal";
 
 const POSTER = (size) => posterSVG(drawFrame(createFrame(), restPose()), { size });
 
@@ -89,9 +90,13 @@ export default function DitherCharacter({ target = "[data-gaze-target]", size, c
     let sayTimer = 0;
     let clearTimer = 0;
 
+    // Re-reads the palette; true when the resolved colours differ from the last read (a first read always does).
     const readPalette = () => {
       const cs = getComputedStyle(btn);
-      palette = resolvePalette(paletteSources(forcedMq.matches, (n) => cs.getPropertyValue(n)), probe);
+      const next = resolvePalette(paletteSources(forcedMq.matches, (n) => cs.getPropertyValue(n)), probe);
+      const changed = !palette || !bytesEqual(palette.bytes, next.bytes);
+      palette = next;
+      return changed;
     };
 
     const fit = () => {
@@ -181,6 +186,8 @@ export default function DitherCharacter({ target = "[data-gaze-target]", size, c
     const onBlur = () => ch.setFocus(false);
 
     const onTheme = () => { readPalette(); repaint(); };
+    // Lenis and the modal scroll lock toggle classes on <html> all the time; only a real palette change repaints.
+    const onHtmlMutation = () => { if (readPalette()) repaint(); };
     const onResize = () => { if (fit()) repaint(); };
     const onMotion = () => {
       reduced = rm.matches;
@@ -218,7 +225,7 @@ export default function DitherCharacter({ target = "[data-gaze-target]", size, c
     // data-theme / class mutations on <html> cover every other path, so the paper always matches --bg.
     const schemeMq = window.matchMedia("(prefers-color-scheme: dark)");
     schemeMq.addEventListener("change", onTheme);
-    const mo = typeof MutationObserver === "function" ? new MutationObserver(onTheme) : null;
+    const mo = typeof MutationObserver === "function" ? new MutationObserver(onHtmlMutation) : null;
     if (mo) mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
 
     return () => {

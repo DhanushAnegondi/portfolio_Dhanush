@@ -8,7 +8,6 @@ import Contact from "@/components/home/sections/Contact";
 import Now from "@/components/home/sections/Now";
 import Dock from "@/components/home/Dock";
 import Islands from "@/components/home/Islands";
-import Reveal from "@/components/home/Reveal";
 import { getProfileLinks, getProjects } from "@/lib/home/content";
 import { treeRows } from "@/lib/home/tree";
 import { SECTIONS } from "@/lib/nav/sections";
@@ -35,9 +34,7 @@ export default function V3Page() {
       <Hero />
       <Experience />
       <Projects />
-      <Reveal>
-        <Stack />
-      </Reveal>
+      <Stack />
       <Contact />
       <Now />
       <Dock />
