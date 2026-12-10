@@ -3,7 +3,7 @@
 ## What this is
 - Personal portfolio for Dhanush Anegondi, Senior Data Engineer. Next.js 16 + React 19 (app router, JavaScript, Turbopack), Tailwind 3.4, a few React Bits pieces. v3 redesign plan: `docs/v3/PLAN.md`.
 - Its differentiator is a grounded chat assistant (`/api/chat`, Claude) that answers only about his profile.
-- Audience and tone: `PRODUCT.md`. Visual system: `DESIGN.md`. Build history: `docs/NOTES.md`. Spec of the 2026 redesign: `docs/redesign/`.
+- Audience and tone: `PRODUCT.md`. Visual system: `DESIGN.md` (the v3 system; tokens in `app/(v3)/v3.css`, v3 code in `components/home/`, `lib/<area>/`, `app/(v3)/`, never importing `components/ui/*` or Console tokens, D46/D54). Build history: `docs/NOTES.md`. Spec of the 2026 redesign: `docs/redesign/`.
 
 ## Commands
 - `npm ci` then `npm run dev` (http://localhost:3000). Node 22 (see `.nvmrc`).
@@ -27,13 +27,14 @@
 - Chat changes: run the claim check against the real built KB, not only fixtures. Exemptions cover exactly the span their pattern matched.
 
 ## Which agent or skill
-- `content-curator` + skill `grounded-kb`: any fact in `kb/` or `content/`.
-- `ai-engineer` + `grounded-chat`: `/api/chat`, prompt, guards, claim check. `ai-reviewer`: adversarial review of that work.
-- `eval-engineer` + `chat-evals`: eval cases, graders, recorded runs.
-- `design-director` + `hallmark`: visual direction, DESIGN.md. `frontend-builder` + `portfolio-design`: sections and components to the locked tokens.
-- `motion-engineer` + `scroll-journey`: scroll and boot motion. `ui-inspector`: adversarial UI review of a finished change.
-- `scribe`: mechanical records. `verification-gate`, `apiv-method`: run before claiming done.
-- Other skills (taste, mattpocock set) are optional helpers; the skills set is pinned by `skills-lock.json` and checked by `tests/tooling/skills.test.mjs`. Read `portfolio-design` before touching `app/` or `components/` CSS.
+Agents in `.claude/agents/`; roster and models in `docs/v3/PLAN.md` section 5. Sonnet builds, Opus specs and gates, Haiku records.
+- `content-curator` + `grounded-kb`: any fact in `kb/` or `content/`.
+- `ai-engineer` + `grounded-chat`: `/api/chat`, prompt, guards, claim check. `ai-reviewer`: adversarial review of that work. `eval-engineer` + `chat-evals`: eval cases, graders, recorded runs.
+- `design-director` (Opus, spec only) + `hallmark`, `antialgorithm`: direction and `DESIGN.md`. `frontend-builder` + `portfolio-design`: sections and components. `motion-engineer` + `scroll-journey`: Lenis, GSAP, dither character.
+- `toolsmith`: scripts and checkers, each with RED and mutation proof. `ui-inspector`: adversarial UI review with `agent-browser` + `verify-ui`.
+- `griller` / `answerer` (read-only): D39 grill rounds, protocol in `docs/v3/grill-protocol.md`. `gate-reviewer` (Opus, read-only): G1-G4. `scribe`: mechanical records.
+- Workers edit only their ticket's files, never stage, commit, install or start servers (the lead runs the dev server on port 3100). `verification-gate`, `apiv-method`: run before claiming done.
+- Other skills are optional helpers; the set is pinned by `skills-lock.json` and checked by `tests/tooling/skills.test.mjs`. Read `portfolio-design` before touching `app/` or `components/` CSS.
 
 ## Branches and CI
 - `main` is the only working branch. Work on a short-lived branch and open a PR into `main`. Delete the branch after merge.

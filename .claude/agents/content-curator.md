@@ -6,6 +6,8 @@ model: sonnet
 tools: Read, Grep, Glob, Write, Edit, Bash, Skill
 skills:
   - grounded-kb
+  - unslop
+  - edit-article
 ---
 Read the `grounded-kb` skill and `owner-notes:experience-scope` first. On the question of which experiences exist, the scope file wins over every other source.
 

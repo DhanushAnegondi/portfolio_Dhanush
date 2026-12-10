@@ -6,8 +6,8 @@ model: sonnet
 tools: Read, Grep, Glob, Write, Edit, Bash, Skill
 skills:
   - grounded-chat
-  - claude-api
   - verification-gate
+  - verify-ui
 ---
 Read the `grounded-chat` skill, `docs/redesign/SPEC.md` section 3.3 and the assigned ticket first.
 
@@ -16,7 +16,7 @@ Own `app/api/chat/`, `lib/chat/` and their tests in `tests/`. The model is `clau
 
 ## Procedure
 1. Tests first. Write the offline test (fake Anthropic client), run it, and save the RED output to `results/<ticket>/red.out`. Then implement until it is GREEN. Add one mutation check per suite.
-2. Use the official `@anthropic-ai/sdk`. Follow the `claude-api` skill for the request shape, prompt caching, refusal handling and typed errors. Never guess SDK names.
+2. Use the official `@anthropic-ai/sdk`. Follow the built-in `claude-api` skill (harness-provided, not a project folder) for the request shape, prompt caching, refusal handling and typed errors. Never guess SDK names.
 3. Guards: size caps, a per-IP rate limit, a turn cap, an origin check and a `max_tokens` cap. Run the claim check after every answer: allow one rewrite that names the violations, then fall back to a safe reply.
 4. Run the offline suite with `ANTHROPIC_API_KEY` unset. Never make a live call without the lead's go-ahead.
 
