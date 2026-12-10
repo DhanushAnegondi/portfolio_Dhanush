@@ -1,0 +1,48 @@
+{
+ "ticket": "V27-A",
+ "route": "/",
+ "states": [
+  "d1440-light",
+  "m390-light"
+ ],
+ "checks": [
+  {
+   "id": "social-links-3",
+   "kind": "count",
+   "selector": "#contact a[data-social-link]",
+   "op": "==",
+   "value": 3
+  },
+  {
+   "id": "link-left-aligned",
+   "kind": "style",
+   "selector": "#contact a[data-social-link]",
+   "prop": "justify-content",
+   "matches": "^(flex|flow)-start$"
+  },
+  {
+   "id": "link-inset-8",
+   "kind": "style",
+   "selector": "#contact a[data-social-link]",
+   "prop": "padding-left",
+   "equals": "8px"
+  },
+  {
+   "id": "hit-height",
+   "kind": "box",
+   "selector": "#contact a[data-social-link]",
+   "prop": "h",
+   "op": ">=",
+   "value": 40
+  },
+  {
+   "id": "no-hscroll-390",
+   "state": "m390-light",
+   "kind": "box",
+   "selector": "#contact",
+   "prop": "right",
+   "op": "<=",
+   "value": 390
+  }
+ ]
+}

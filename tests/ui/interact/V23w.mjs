@@ -81,7 +81,7 @@ function entryPoints(state, viewport, theme) {
 
   fresh(state, viewport, theme, "no-preference");
   ab(session, ["press", "Control+k"]);
-  s = settle((x) => x.palette);
+  s = settle((x) => x.palette && x.paletteFocusInput);
   check(state, "first-ctrl-k-opens-palette", s.palette && s.paletteFocusInput, s);
   ab(session, ["keyboard", "type", "zzzqx unmatched"]);
   wait(120);

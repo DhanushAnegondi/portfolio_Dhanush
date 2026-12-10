@@ -9,7 +9,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createTooltipMachine, createTooltipGroup } from "@/lib/ui/tooltip-machine";
 import { cn } from "@/lib/ui/cn";
+import { edgeBounds, edgeShift } from "@/lib/ui/edge-fit";
 
+const EDGE = 16; // keep the tooltip this far inside main and the viewport
 const group = createTooltipGroup();
 
 // `children` is the one trigger element; after mount its aria-describedby gets the tooltip id (set on
@@ -47,21 +49,30 @@ export function Tooltip({ label, children, id, className }) {
     return () => document.removeEventListener("keydown", onKey);
   }, [machine]);
 
-  // Edge handling: cap the width to the viewport less 1rem each side, then shift sideways so the
-  // box stays inside it. Measured on open from unscaled sizes; no new deps, no 100vw.
+  // Edge handling: `main` clips overflow-x, so the bounds are main's box cut to the viewport less 16px
+  // (lib/ui/edge-fit). Cap the width to them, then shift sideways to stay inside. Measured on open from
+  // unscaled sizes and again on resize while open (text zoom, rotate); no new deps, no 100vw.
   useEffect(() => {
     const el = tip.current;
     const host = wrap.current;
-    if (!open || !el || !host) return;
-    const edge = 16;
-    const cw = document.documentElement.clientWidth;
-    el.style.maxWidth = `${Math.min(256, cw - 2 * edge)}px`;
-    el.style.marginLeft = "0px";
-    const r = host.getBoundingClientRect();
-    const w = el.offsetWidth;
-    const left = r.left + r.width / 2 - w / 2;
-    const shift = Math.max(edge - left, Math.min(0, cw - edge - (left + w)));
-    el.style.marginLeft = `${Math.round(shift)}px`;
+    if (!open || !el || !host) return undefined;
+    const measure = () => {
+      const m = host.closest("main")?.getBoundingClientRect();
+      const { lo, hi } = edgeBounds({
+        mainLeft: m ? m.left : 0,
+        mainRight: m ? m.right : Infinity,
+        clientWidth: document.documentElement.clientWidth,
+        edge: EDGE,
+      });
+      el.style.maxWidth = `${Math.min(256, hi - lo)}px`;
+      el.style.marginLeft = "0px";
+      const r = host.getBoundingClientRect();
+      const shift = edgeShift({ center: r.left + r.width / 2, width: el.offsetWidth, lo, hi });
+      el.style.marginLeft = `${Math.round(shift)}px`;
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
   }, [open]);
 
   return (
