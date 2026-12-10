@@ -1,130 +1,131 @@
 ---
 name: portfolio-design
-description: "The locked visual system for this portfolio (Console theme, blue family): colour tokens for the dark and light colourways, type, how each React Bits piece is tuned (GradientASCII backdrop, PillNav, TechText, SplitFlapText, ScrollStack, PaperCrumple), project cards, the hero Terminal, the chat launcher and panel, motion and accessibility rules, and what is banned (invented metrics, eyebrows, the evidence table). Use before writing or reviewing any page, component or CSS in app/ or components/."
+description: "Usage rules for the v3 portfolio design system: the isolation rule (no components/ui, no v2 tokens), colour roles in light and dark, the surface, border, radius, elevation and space grammar, the Banned list, the G1 character pick (Form B pipe mouth, Composition B gaze) and an index into DESIGN.md. Use when writing or reviewing any v3 page, component or CSS in app/(v3)/, components/home/ or lib/<area>/."
 ---
 
-# Portfolio design
+# Portfolio design (v3)
 
-`DESIGN.md` at the repo root is the rule and this skill is how to apply it. If they disagree,
-DESIGN.md wins: fix this file. Tokens live in `app/globals.css` and Tailwind names in
-`tailwind.config.js`. Never add a colour, font, radius, shadow or z-index that is not there.
-Amend DESIGN.md first.
+`DESIGN.md` at the repo root is the rule; this skill is how to apply it. If they disagree, DESIGN.md wins: fix this file. Change a token, role or rule in DESIGN.md first (design-director), never here. Values below are copied from it and `results/V8/check.mjs` compares them.
+
+## Isolation rule
+
+- Isolation rule (D46, D54): v3 code never imports `components/ui/*` or v2 tokens or the v2 Tailwind config; tokens come from `app/(v3)/v3.css` through `tailwind.v3.config.js`. Copy a primitive into `components/home/ui/` instead.
+- Components in `components/home/`, sections in `components/home/sections/`, logic in `lib/<area>/`, routes in `app/(v3)/`.
+- Use roles only. No literal colour, no `font-family`, no radius, shadow, z-index or duration outside the token block. A missing token is a request to design-director, not an invention.
+- Tailwind names are whatever `tailwind.v3.config.js` defines. Read it; do not guess a class.
 
 ## Before you build
 
-- Read DESIGN.md: the sections your component touches, plus Banned and Accessibility.
-- Content comes from `content/` and `kb/` (through `lib/content`). Copy every fact exactly. If a
-  fact is missing, leave it out and tell the lead. Never write a placeholder figure.
-- Interactive behaviour comes from shadcn (`.claude/skills/shadcn-usage`); effects come from React
-  Bits, vendored in `components/`. Edit vendored CSS and JS to read tokens, never to add hues.
-- Scroll motion follows `.claude/skills/scroll-journey` where it applies.
+- Read the DESIGN.md sections your component touches (index below), plus Banned and Accessibility.
+- Content comes from `kb/` and `content/` through `lib/home/`. Copy every fact exactly. A number not in `kb/` is absent, never estimated. If a fact is missing, leave it out and tell the lead.
+- JavaScript, the `@/` alias, server components by default, `"use client"` only where state or effects need it.
+- Floor: `:focus-visible` on every control, a reduced-motion path for every effect, no horizontal scroll at 320 or any width in DESIGN.md Accessibility, no eyebrows, no invented numbers.
+- Motion behaviour belongs to motion-engineer (`scroll-journey`); take durations and easings from DESIGN.md Motion.
 
-## The page
+## Grammar
 
-One route, `/`: Hero, Experience, Projects, Skills, Education, Contact. No case-study route, no
-lineage route, no evidence table. Education stays a plain list.
+DESIGN.md Grammar, stated once. Entries in Anatomy cite it.
 
-## Tokens to Tailwind
+Surface ladder:
+- Ground: `--bg`, no edge, no shadow: the page.
+- Surface: `--surface`, optional hairline, no shadow: in-flow containers.
+- Raised: `--bg`, hairline `--border`, `--elev`: floating layers only (dock, tooltip, hover card, palette, chat panel, toast).
+- A surface never holds another surface (no card in a card); inside one, the only fill is a step back to `--bg`.
+- Hover: on ground an interactive row takes `--surface`; on a surface it takes `--surface-hover`. Edges never change on hover.
 
-| Need | Class | Never |
-|---|---|---|
-| Ground / panel / deepest well | `bg-paper` / `bg-paper-2` / `bg-paper-3` | `bg-white`, `bg-black`, `bg-[#...]` |
-| Heads, values / lead, chat answers / prose, labels | `text-ink` / `text-ink-2` / `text-muted-foreground` (a `p` is muted by default) | `text-gray-*`, `text-white` |
-| Hairline / selected edge / control edge | `border-rule` / `border-rule-2` / `border-edge` | `border-gray-*` |
-| Primary control, current role | `bg-signal text-signal-ink`, `bg-signal-soft`, `text-signal` (the accent: sky blue in dark, deep blue in light; not amber) | any literal hue |
-| Instrument: dates, command names | `text-cool`, `bg-cool-soft` | cool as a fill |
-| Status only | `text-ok bg-ok-soft`, `text-bad bg-bad-soft` | decoration |
-| Faces | `font-sans`, `font-mono` (terminal, code, paths, dates) | mono on a label, head or button |
-| Sizes | `text-section`, `text-title`, `text-lead`, `text-base`, `text-sm` | raw px, `text-7xl` |
-| Radius | `rounded-card` 10, `rounded-control` 6, `rounded-chip` 4 | `rounded-2xl` |
-| Width | `.container` | `max-w-7xl`, `w-screen`, `100vw` |
-| Motion | `transition-colors duration-micro ease-out` | `transition-all`, animating width, height, top, left |
-| Layers | `z-raised`, `z-dropdown`, `z-sticky`, `z-nav`, `z-modal`, `z-toast`, `z-tooltip` | `z-50`, `z-[999]` |
-| Focus | the global 2px outline; on a primitive `focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus` | `outline-none`, ring replacements |
+Border rule:
+- Hairline: 1px `--border`. Divides and edges containers. Decorative.
+- Control edge: 1px `--border-strong`. Inputs, secondary buttons, toggles. The only edge that must reach 3:1.
+- Two 2px exceptions, both semantic: the `--focus` outline and the current-role tick.
 
-Other tokens: `--color-deep` (fills, card tint), `--color-sheet*` (README paper),
-`--ascii-1..4` (backdrop palette). Weights: `font-normal` and `font-medium` only. No shadows.
+Radius: `--r-1` 4, `--r-2` 8, `--r-3` 12, `--r-4` 16, `--r-full` 9999 (year pills only). Outer = inner + padding when the inner sits 8px or less from the edge.
 
-Palette, dark: ground `#060a18`, ink `#f6f8ff`, accent `#38bdf8`, cool `#a5ecff`. Light: ground
-`#f6f8ff`, ink `#0a1230`, accent `#1e3fd8`, cool `#0a6490`. Full table in DESIGN.md. Backdrop colours
-are the owner's four: `#1e3fd8 #f6f8ff #a5ecff #38bdf8`.
+Elevation, raised layers only:
+- Light: `--elev: 0 1px 2px oklch(0.22 0.014 250 / 0.08), 0 12px 32px -12px oklch(0.22 0.014 250 / 0.24)`
+- Dark: `--elev: 0 0 0 1px oklch(0.95 0.004 250 / 0.06), 0 16px 40px -12px oklch(0 0 0 / 0.72)`
 
-## Components and how React Bits is tuned
+Space: 4px base: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128. Component padding uses 8, 12, 16, 24 only. Section gap 128 desktop, 96 phone. Container 60rem, prose measure 36rem.
 
-- **Backdrop (GradientASCII, `SiteBackdrop`):** one fixed instance, palette `--ascii-1..4`, horizon,
-  cellSize 18, density 0.8, dpr 1, `lightMode` in the light colourway. Scrim in `paper` from 0.42 to
-  0.86 over 640px of scroll. Idle off screen; one still frame under reduced motion. Do not add a
-  second full-screen effect.
-- **Nav (PillNav, `SiteNav`):** five sections, Email, Theme. `--pn-*` mapped to tokens. Scroll spy
-  marks the section. `.nav-band` (92% paper, hairline edge) backs the whole strip. Anchored sections keep `scroll-mt` clear of the nav.
-- **Name (TechText):** two stacked lines on canvas; the h1 keeps the real text.
-- **Section titles (SplitFlapText):** blank until in view, flips once; `.flap-title` sets face and
-  tokens; `.flap-plain` keeps real text for AT and no-JS.
-- **Hero Terminal:** the only window chrome on the site: title bar "~/dhanush", scrollback, input.
-  Mono; accent prompt, cool command names; answers from `kb/` and `content/` only. Caret blink is
-  the one allowed CSS loop. The chat panel is not a terminal.
-- **Experience (ScrollStack, `ExperienceStack`):** useWindowScroll, smoothScroll off, itemDistance
-  120, itemStackDistance 22, stackPosition 112 (132 under 64rem, below the strip), itemScale 0.04, baseScale 0.85,
-  dimAmount 0.28, no blur, tilt or rotation, holdDistance 160, snap off. Cards use `.pcard`
-  material, opaque, equal height. Logos in `public/logos` are masks over `--color-ink` at opacity
-  0.1, as the card's last row below the bullets (inside the card, never cropped, never behind text). Rail 01 to 04 from 64rem; below it a strip with its own row above the pin line.
-  Reduced motion: plain list, no rail.
-- **Projects (`.pcard`, `ProjectCard`):** title, kind, one-line summary, at most four badges, bar of
-  GitHub (disabled "Private" for private repos), README, Ask. README is a PaperCrumple sheet
-  (Escape, Close and hold-release close it; focus returns). Show summary, three highlights and
-  stack; never claim, measured, proof. Grid 3 / 2 / 1 columns at 64rem / 40rem.
-- **Skills and Education:** `Badge` chips under `Separator`; Education a plain list.
-- **Chat: floating launcher plus side panel dialog.** Fixed bottom-right, safe-area aware, 44px
-  minimum, icon only under 40rem, "Ask my AI" above. The panel is a non-modal dialog
-  (`aria-modal="false"`: label, focus moves in on open, Escape closes, focus returns; no focus trap).
-  The input takes `border-muted-foreground` (the tinted panel puts `border-edge` under 3:1 in light). Visitor turns `bg-paper-3`, answers `text-ink-2`, a static "Answering"
-  label, errors with words and Retry. Never styled as a terminal.
-- **Buttons, inputs, chips:** start from `components/ui/button.jsx`, `input.jsx`, `badge.jsx`. All
-  controls 44px. Label above inputs, error text below plus `aria-invalid`. Chips carry state or
-  category only; anything clickable is a button. Links: base style, no glued arrow.
-- **Headings and labels:** one weight and colour, no italic or coloured word, no eyebrow. Labels
-  are sentence case, untracked, `text-sm`. No `uppercase`, no `tracking-*`, no middle-dot strings.
+## Colour roles
 
-## Motion
+Two themes, light and dark, one set of role names. Themes (D12): next-themes, `data-theme` on `<html>`, default system; no hard-coded `data-theme` in markup. Values live in `app/(v3)/v3.css`; contrast in DESIGN.md Colour.
 
-- `motion/react` only. `MotionConfig reducedMotion="user"`. Reveals: `whileInView`, `once`, short,
-  staggered on card grids, visible by default.
-- Scroll progress through `useScroll` and motion values. No `scroll` listeners, no per-frame React
-  state.
-- Animate transform and opacity only. Reduced motion is static everywhere, including JS-driven
-  pieces.
+| Role | Job |
+|---|---|
+| `--bg` | ground, raised fills, the character's paper |
+| `--surface` | in-flow containers, hover on ground |
+| `--surface-hover` | hover on a surface, phone dock active fill |
+| `--border` | hairlines, spine, ticks |
+| `--border-strong` | control edges, link underline |
+| `--fg` | heads, body, primary button fill, the character's ink |
+| `--fg-muted` | secondary lines, captions, inactive dock labels |
+| `--fg-subtle` | icons only, never text |
+| `--accent` | focus, link hover, active dock item, current-role tick: those four jobs only |
+| `--accent-fg` | text on an accent fill, if one is ever needed |
+| `--focus` | the 2px focus outline (= accent) |
+| `--ok` | success text, always with a word |
+| `--bad` | error text and error edges, always with a word |
+| `--elev` | raised layers |
+| `--mark-tile` | fill behind company marks (D14) |
 
-## Accessibility
+- ok and bad are status only; colour never carries meaning alone.
+- Brand colour appears only inside a mark from `public/logos/` or `simple-icons`.
 
-- Text 4.5:1, control edges 3:1, measured on the rendered page over the backdrop and watermarks in
-  both colourways, not from tokens alone. Worst nodes may only be occluded by fixed chrome.
-- Real text stays in the DOM under canvas or tile renderings.
-- Skip link, visible focus, 44px targets, no horizontal scroll at 320, 375, 768, 1280, 1440.
+## Character and Hero (G1 pick, D59)
 
-## Floor additions
+- Built: Form B, the pipe mouth, in Composition B, the gaze. Coordinates, shading, eye offsets, bubble and polarity: DESIGN.md Character. Layout, gaze target and reduced motion: DESIGN.md Hero.
+- Form A (the tile) is not built, a record only. Composition A (the page icon) is not built, a record only. No ticket builds either.
+- Never re-derive a coordinate here; read DESIGN.md Character.
 
-1. Every fact comes from `content/` and `kb/PROVENANCE.md`, copied exactly. No invented metric,
-   logo, quote or count.
-2. No evidence table, stat block or big-number row.
-3. Accent marks the primary control and the current role; cool marks instruments; ok and bad are
-   status only. No amber.
-4. Mono only in the terminal, code, paths and dates.
-5. Logos only from `public/logos` (see `SOURCES.md`); no others.
-6. No name on the banned-name list in `lib/chat/banned.js` appears anywhere in the UI.
-7. No GitHub link or "view code" for a private repo.
-8. No em dash in design-authored copy.
-9. Check every screen in both colourways and under reduced motion.
-10. No window chrome outside the hero Terminal, no decorative status dot, no eyebrow.
+## Index into DESIGN.md
+
+| Section | Read it when |
+|---|---|
+| System | scope, material, files |
+| Grammar | any container, edge, radius, shadow, spacing |
+| Colour | any colour, contrast, theme wiring |
+| Type | any text, link or label |
+| Layers and scroll | z order, sticky, scroll padding, overflow |
+| Motion | any transition, reveal or reduced-motion path |
+| Character | the dither character canvas |
+| Hero | the first screen |
+| Anatomy | one entry per component, below |
+| Accessibility | before every handback |
+| Banned | before every handback |
+| Floor and checks | budgets, sloplint, checks.json |
+
+Anatomy entries: Dock, Project card: the folder card, Experience timeline, Stack grid, Now and contributions, Hover card, Command palette, Chat panel (visual shell only), Contact, Controls: buttons, inputs, tooltips, kbd.
+
+## Banned
+
+Copied from DESIGN.md Banned.
+
+- Invented metrics, quotes, testimonials, logo walls or counts; any number beyond D49 (one sourced,
+  rounded number per role or project, never in the hero).
+- Eyebrows, tracked capitals, small caps; middle-dot meta strings; arrows glued to link text;
+  decorative status dots.
+- v2 leftovers: the ASCII gradient backdrop and its scroll scrim, canvas-drawn name, split-flap section
+  titles, the pill nav, the pinned role stack and its 01 to 04 rail, the blurred card ring, the crumpled
+  README sheet, the hero terminal and any terminal or OS window chrome, amber, the v2 token names
+  (`--color-paper`, `--color-ink` and the rest), and any import of `components/ui/*` or the v2 Tailwind
+  config (D46, D54).
+- Top navigation, full-page backdrops, wave grids, rotating hero copy, stat blocks, gradient text,
+  purple-to-blue gradients, glows, glassmorphism, a card inside a card, emoji as icons.
+- A second accent hue; accent on anything beyond its four jobs; brand colour outside a mark; literal
+  colours or `font-family` outside the token block.
+- Shadows on in-flow content; borders thicker than 1px except focus and the current-role tick.
+- `transition: all`; animating width, height, top, left or grid rows; `overflow-x: hidden`; `100vw`;
+  `100vh` heroes; animation on keyboard-opened UI; scroll event listeners.
+- Mono for heads, buttons or labels; Inter or any third family; an italic word in a roman head.
+- Placeholder as label; scroll cues; locale, clock or weather strips; version footers.
+- "Listening now" or any live-audio claim; the Spotify API; audio.
+- Em dashes in design-authored copy.
+- A name on the banned-name list in `lib/chat/banned.js`, anywhere.
 
 ## Verify before handback
 
-- No other `next build` or `next start` is running. `npm run build` passes; the console is clean on
-  each route you touched.
-- Screens at 375, 768, 1280x800, 1440 and 1920, both colourways. Look at them.
-- With the page running:
-  `node .claude/skills/hallmark/scripts/sloplint.mjs <changed files> --genre modern-minimal --render --url http://localhost:<port>/`.
-  Set `CHROME_PATH="C:/Program Files/Google/Chrome/Application/chrome.exe"` if needed. Fix every
-  FAIL; waive a REFLEX only with a reason in the stamp.
-- grep your diff for `uppercase`, `tracking-`, `shadow-`, `font-bold`, `font-semibold`,
-  `transition-all`, `outline-none`, `#[0-9a-f]{3,6}`, `·`, em dashes and the banned names.
-- Stop any server you started. You never mark your own work passed; `ui-inspector` reviews it.
+- The lead owns the dev server (port 3100) and builds; never start one.
+- Write `tests/ui/<ticket>.checks.json`, run it red first (`verify-ui`), then green. Look at every shot, both themes, 390 and 1440, plus reduced motion.
+- `node .claude/skills/hallmark/scripts/sloplint.mjs <changed files> --genre modern-minimal --render --url http://localhost:3100/v3`. Fix every FAIL; waive a REFLEX only with a reason in the stamp.
+- Grep your diff for `uppercase`, `tracking-`, `shadow-`, `font-bold`, `transition-all`, `outline-none`, `100vw`, `100vh`, `overflow-x: hidden`, hex colours, middle dots, em dashes and banned names.
+- You never mark your own work passed; `ui-inspector` reviews it.
