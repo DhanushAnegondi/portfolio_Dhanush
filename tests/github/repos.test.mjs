@@ -289,3 +289,30 @@ test('single letters that do not spell a short blocked name, and two-char tokens
     assert.equal(isBannedText([...n.slice(0, -1)].join('.')), false, 'one letter short');
   }
 });
+
+// ---- dev and non-production (V18-1, D20: "at build or outside production it returns the D21 fallback") ----
+const DEV = { NODE_ENV: 'development' };
+
+test('V18-1 dev + GITHUB_DATA=fail returns the recent-work fallback and does not throw', async () => {
+  const never = async () => assert.fail('fetched');
+  const out = await run(never, { ...DEV, GITHUB_DATA: 'fail' });
+  assert.equal(out.ok, false);
+  assert.equal(out.fallback, 'recent-work');
+});
+
+test('V18-1 no NODE_ENV at all counts as outside production: fallback, no throw', async () => {
+  const out = await run(async () => res(500, {}), { GITHUB_DATA: 'fail' });
+  assert.equal(out.fallback, 'recent-work');
+});
+
+test('V18-1 dev + a failing fetch returns the fallback; production runtime with the same fetch still throws', async () => {
+  const bad = async () => res(500, {});
+  assert.equal((await run(bad, DEV)).fallback, 'recent-work');
+  await assert.rejects(run(bad, PROD), /GitHub repos unavailable/);
+});
+
+test('V18-1 buildNowData in dev with GITHUB_DATA=fail gives both fallbacks, no throw', async () => {
+  const d = await buildNowData({ user: 'u', env: { ...DEV, GITHUB_DATA: 'fail' }, now: () => NOW });
+  assert.equal(d.calendar.ok, false);
+  assert.equal(d.repos.fallback, 'recent-work');
+});

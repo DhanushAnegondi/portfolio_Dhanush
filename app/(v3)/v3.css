@@ -10,17 +10,44 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Metric-adjusted fallbacks (DESIGN.md Type, G2-F). Next's capsize table has no entry for Google Sans Flex or
-   Code, so layout.js sets adjustFontFallback false and lists these as the first fallback. Numbers come from
-   scripts/font-metrics.mjs (font-file hhea/OS2/head and a measured width ratio over the hero sentence);
-   tests/design/font-fallback.test.mjs holds the CSS to them. The Arial and Courier New faces are the ones
-   measured; Helvetica and Liberation share their advance widths. Roboto (Android) is not covered. */
+/* Metric-adjusted fallbacks (DESIGN.md Type, G2-F, G2-G, G2-H, D71). Next's capsize table has no entry for Google Sans Flex
+   or Code, so layout.js sets adjustFontFallback false and lists these as the first fallback; both fonts load with
+   display optional, so a visitor whose connection misses the font's first-paint window keeps this fallback for the
+   page and nothing swaps. This block is generated: `node scripts/font-metrics.mjs --css` (font-file hhea/OS2/head
+   plus widths measured on a multi-paragraph sample per band), and tests/design/font-fallback.test.mjs holds it to
+   tests/design/font-fallback.metrics.json. Real Flex is wider than Arial by an amount that grows with weight, so
+   the sans fallback is one plain face per weight band: 100 to 450 (body, title line), 451 to 530 (h2, h3, buttons)
+   over Arial, 531 to 1000 (the 560 h1) over Arial Bold, because a local() regular face whose range reaches 600 is
+   not emboldened. One size-adjust per face, no glyph-class faces (they met CLS but rendered letters at
+   mixed sizes). ascent, descent and line-gap are metric / size-adjust. Helvetica and Liberation share Arial's
+   advance widths. Roboto (Android) is not covered. */
 @font-face {
   font-family: "Google Sans Flex Fallback";
   src: local("Arial"), local("Helvetica"), local("Liberation Sans");
-  size-adjust: 101.48%;
-  ascent-override: 95.19%;
-  descent-override: 28.18%;
+  font-weight: 100 450;
+  size-adjust: 101.13%;
+  ascent-override: 95.52%;
+  descent-override: 28.28%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Google Sans Flex Fallback";
+  src: local("Arial"), local("Helvetica"), local("Liberation Sans");
+  font-weight: 451 530;
+  size-adjust: 103.71%;
+  ascent-override: 93.14%;
+  descent-override: 27.58%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Google Sans Flex Fallback";
+  src: local("Arial Bold"), local("Helvetica Bold"), local("Liberation Sans Bold"), local("Arial");
+  font-weight: 531 1000;
+  size-adjust: 97.53%;
+  ascent-override: 99.05%;
+  descent-override: 29.32%;
   line-gap-override: 0%;
 }
 

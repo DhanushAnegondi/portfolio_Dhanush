@@ -368,7 +368,7 @@ V16 Stack logos (V10, V6c)
 - Sonnet, frontend-builder; tdd, verify-ui.
 - Files: `sections/Stack.js`, `lib/logos.js`, `tests/logos/**`, `tests/ui/V16.checks.json`.
 - RED: every `kb/skills.md` skill maps to an icon or a text tile; brand hex only when >= 3:1 on each theme ground; DOM: "where used" tooltip hoverable, persistent, Escape-dismissible. Mutation: threshold 3 to 2, test fails.
-- Done: GREEN; only the tooltip island ships client JS.
+- Done: GREEN; only the tooltip and roving-group islands ship client JS (D70).
 
 V18 Now section (V17b, V9b)
 - Sonnet, frontend-builder; portfolio-design, verify-ui.

@@ -8,6 +8,8 @@ import { Separator } from "@/components/home/ui/separator";
 import { Tooltip } from "@/components/home/ui/tooltip";
 import DitherCharacter from "@/components/home/DitherCharacter";
 import OnRotation from "@/components/home/OnRotation";
+import ProjectCard from "@/components/home/ProjectCard";
+import { getProjects } from "@/lib/home/content";
 
 export const metadata = { title: "Primitives probe" };
 
@@ -30,6 +32,13 @@ export default function ProbePage() {
       {/* V19: On rotation, mounted here until V23w places it in Now. Renders placeholders outside production. */}
       <section data-probe-rotation="">
         <OnRotation />
+      </section>
+
+      {/* V15a: the six folder cards, mounted here until V15b places them in the Projects section. */}
+      <section data-probe-cards="" className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {getProjects().map((p) => (
+          <ProjectCard key={p.slug} project={p} />
+        ))}
       </section>
 
       <div className="flex flex-wrap items-center gap-4">

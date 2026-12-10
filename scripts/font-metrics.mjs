@@ -1,13 +1,26 @@
-// Derives the metric overrides for the two local fallback faces in app/(v3)/v3.css (G2-F, DESIGN.md "Type").
-//   node scripts/font-metrics.mjs [--base http://localhost:3100] [--write]
-// Method (one per number, nothing guessed):
+// Derives the metric overrides for the two local fallback faces in app/(v3)/v3.css (G2-F, G2-G, G2-H, DESIGN.md "Type").
+//   node scripts/font-metrics.mjs [--base http://localhost:3100] [--write] [--css] [--table]
+//   --css prints the @font-face blocks for app/(v3)/v3.css; --write saves tests/design/font-fallback.metrics.json;
+//   --table prints, per band, the live fallback family's width over the real face's on the band's sample (needs the
+//   generated block already in v3.css).
+// Method (D71: display optional, a plain fallback, no glyph classes, no kerning scale):
 //   - ascent, descent, lineGap, unitsPerEm: read from the real font files' hhea, OS/2 and head tables. The
 //     woff2 files are the ones the page itself loads (found through the resource timing list), fetched from
 //     the lead's dev server. WOFF2 keeps head, hhea, OS/2 and name untransformed inside one brotli stream.
-//   - size-adjust: width of the hero sentence (content/home.md) with the real face over the local fallback
-//     face, canvas measureText at one size, real face loaded (document.fonts.load).
+//   - size-adjust, sans: one fallback face per weight band (100-450, 451-530, 531-1000), each fitted on a
+//     representative multi-paragraph sample at its own weight, not on a few words (a 2-word sample over-fitted):
+//       100-450 at 400: the hero title line and intro (read from the page) plus the summary of every
+//         content/work/*.md and every bullet of content/experience.md.
+//       451-530: every distinct h2 (24px, 520), h3 (17px, 500) and button or link label (500) on the page; the
+//         headings dominate the sum, the labels (Ask, Email, Highlights) are a few characters each.
+//       531-1000: the h1 name at 560, plus any h2 that renders at 531 or above.
+//     Width = canvas measureText at 100px, summed per item at the item's own weight, the real face loaded at that
+//     weight over a test face built from the same local() source the CSS uses. Real Flex grows with weight
+//     (about 1.5% over Arial at 400, 6% at 560). Both Arial and Arial Bold are measured per band for the record; the face is fixed per band (the two
+//     lighter bands over Arial, the heavy one over Arial Bold, because Chrome adds no bold to a local() regular face
+//     whose descriptor range reaches 600).
+//   - size-adjust, mono: width of the hero sentence at weight 400, one band.
 //   - override = metric / unitsPerEm / sizeAdjust, the formula Next uses for its own generated fallbacks.
-// --write saves tests/design/font-fallback.metrics.json, the numbers the offline test compares v3.css to.
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
@@ -97,16 +110,133 @@ export function overrides(font, sizeAdjust) {
   };
 }
 
-const FACES = [
-  { key: "flex", real: "Google Sans Flex", fallback: "Google Sans Flex Fallback", local: ["Arial", "Helvetica", "Liberation Sans"], measureAgainst: "Arial" },
-  { key: "code", real: "Google Sans Code", fallback: "Google Sans Code Fallback", local: ["Courier New", "Liberation Mono"], measureAgainst: "Courier New" },
+// Pure: weight band descriptors for the distinct weights in use. Band edges sit at the integer midpoint between
+// neighbouring weights; the first band starts at 100 and the last ends at 1000, so every weight has a face.
+export function bandRanges(weights) {
+  const w = [...new Set(weights)].sort((a, b) => a - b);
+  return w.map((x, i) => {
+    const lo = i === 0 ? 100 : Math.floor((w[i - 1] + x) / 2) + 1;
+    const hi = i === w.length - 1 ? 1000 : Math.floor((x + w[i + 1]) / 2);
+    return { weight: x, range: `${lo} ${hi}` };
+  });
+}
+
+const SANS_SRC = {
+  regular: ["Arial", "Helvetica", "Liberation Sans"],
+  // The heavy band falls back to regular Arial last (D71), after the Bold files.
+  bold: ["Arial Bold", "Helvetica Bold", "Liberation Sans Bold", "Arial"],
+};
+const MONO_SRC = ["Courier New", "Liberation Mono"];
+const BANDS = [
+  { range: "100 450", face: "regular", test: (w) => w <= 450 },
+  { range: "451 530", face: "regular", test: (w) => w > 450 && w <= 530 },
+  { range: "531 1000", face: "bold", test: (w) => w > 530 },
 ];
+
+// Pure: markdown inline marks off a line of content text.
+export const plain = (t) => t.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`]+/g, "").replace(/\s+/g, " ").trim();
+
+// Reads the 400-band text that is not on the page above the fold: work summaries and experience bullets.
+function contentTexts() {
+  const out = [];
+  const dir = path.join(root, "content", "work");
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".md")).sort()) {
+    const m = fs.readFileSync(path.join(dir, f), "utf8").match(/^summary:\s*(.+)$/m);
+    if (m) out.push(plain(m[1].replace(/^["']|["']$/g, "")));
+  }
+  for (const line of fs.readFileSync(path.join(root, "content", "experience.md"), "utf8").split(/\r?\n/)) {
+    if (/^- /.test(line)) out.push(plain(line.slice(2)));
+  }
+  return out;
+}
+
+// In the page: the text and computed weight of the hero title and intro, and of every heading and control label
+// at weight 451 or more. Distinct (text, weight) pairs only.
+function pageItems() {
+  const txt = (e) => e.textContent.replace(/\s+/g, " ").trim();
+  const items = [];
+  for (const sel of ["#top h1 + p", "#top [data-blur-reveal]"]) {
+    const e = document.querySelector(sel);
+    items.push({ text: txt(e), weight: parseFloat(getComputedStyle(e).fontWeight), body: true });
+  }
+  const seen = new Set();
+  for (const e of document.querySelectorAll("h1,h2,h3,button,a[href^='mailto:'],[data-hero-ask]")) {
+    const t = txt(e);
+    const w = parseFloat(getComputedStyle(e).fontWeight);
+    const k = t + "|" + w;
+    if (!t || w <= 450 || seen.has(k)) continue;
+    seen.add(k);
+    items.push({ text: t, weight: w, tag: e.tagName });
+  }
+  return JSON.stringify(items);
+}
+
+// In the page: per band, the summed canvas widths at 100px of the real face and of a test face built from the same
+// local() source the CSS uses, over the band's items, each at its own weight.
+async function inPage({ bands, src }) {
+  const c = document.createElement("canvas").getContext("2d");
+  const out = [];
+  let n = 0;
+  const width = (fam, weight, t) => { c.font = weight + ' 100px "' + fam + '"'; return c.measureText(t).width; };
+  for (const b of bands) {
+    const cand = {};
+    for (const [name, list] of Object.entries(src)) {
+      const fam = "g2h-test-" + n++;
+      const f = new FontFace(fam, list.map((x) => 'local("' + x + '")').join(","), { weight: b.range });
+      await f.load();
+      document.fonts.add(f);
+      cand[name] = { fam, sum: 0 };
+    }
+    let real = 0;
+    for (const it of b.items) {
+      await document.fonts.load(it.weight + ' 100px "Google Sans Flex"', it.text);
+      if (!document.fonts.check(it.weight + ' 100px "Google Sans Flex"', it.text)) throw new Error("Google Sans Flex not loaded at weight " + it.weight);
+      real += width("Google Sans Flex", it.weight, it.text);
+      for (const v of Object.values(cand)) v.sum += width(v.fam, it.weight, it.text);
+    }
+    out.push({ real, cand: Object.fromEntries(Object.entries(cand).map(([k, v]) => [k, v.sum])) });
+  }
+  return JSON.stringify(out);
+}
+
+// In the page: per band, the width of the sample set in the live fallback family over the real face's, each item at
+// its own weight. The fallback family is whatever v3.css declares.
+async function liveRatio({ bands, family }) {
+  const c = document.createElement("canvas").getContext("2d");
+  const width = (fam, weight, t) => { c.font = weight + ' 100px "' + fam + '"'; return c.measureText(t).width; };
+  const out = [];
+  for (const b of bands) {
+    let real = 0;
+    let fb = 0;
+    const each = [];
+    for (const it of b.items) {
+      await document.fonts.load(it.weight + ' 100px "Google Sans Flex"', it.text);
+      await document.fonts.load(it.weight + ' 100px "' + family + '"', it.text);
+      const r = width("Google Sans Flex", it.weight, it.text);
+      const f = width(family, it.weight, it.text);
+      real += r;
+      fb += f;
+      each.push(f / r);
+    }
+    out.push({ real, fb, min: Math.min(...each), max: Math.max(...each) });
+  }
+  return JSON.stringify(out);
+}
+
+const cssNum = (n) => `${n}%`;
+// Pure: the @font-face block of one band, as written into app/(v3)/v3.css. band: { weight?, local, sizeAdjust, ascent, descent, lineGap }.
+export function faceCss(family, band) {
+  const lines = [`  font-family: "${family}";`, `  src: ${band.local.map((x) => `local("${x}")`).join(", ")};`];
+  if (band.weight) lines.push(`  font-weight: ${band.weight};`);
+  lines.push(`  size-adjust: ${cssNum(band.sizeAdjust)};`, `  ascent-override: ${cssNum(band.ascent)};`, `  descent-override: ${cssNum(band.descent)};`, `  line-gap-override: ${cssNum(band.lineGap)};`);
+  return `@font-face {\n${lines.join("\n")}\n}`;
+}
 
 async function main() {
   const argv = process.argv.slice(2);
   const base = (argv.includes("--base") ? argv[argv.indexOf("--base") + 1] : "http://localhost:3100").replace(/\/$/, "");
-  const session = "g2f-metrics";
-  const sample = heroSentence();
+  const session = "g2h-metrics";
+  const sentence = heroSentence();
   const run = (src) => { const d = ab(session, ["eval", "--stdin"], src); return typeof d.result === "string" ? JSON.parse(d.result) : d.result; };
   try {
     try { ab(session, ["open", `${base}/v3`]); } catch { ab(session, ["open", `${base}/v3`]); }
@@ -118,26 +248,55 @@ async function main() {
       const f = readWoff2(Buffer.from(await (await fetch(u)).arrayBuffer()));
       fonts[f.family] = f;
     }
-    const widths = run(`(async()=>{const s=${JSON.stringify(sample)};const out={};` +
-      `for(const [real,fb] of ${JSON.stringify(FACES.map((f) => [f.real, f.measureAgainst]))}){` +
-      `await document.fonts.load('400 100px "'+real+'"', s);await document.fonts.ready;` +
-      `const c=document.createElement("canvas").getContext("2d");` +
-      `c.font='400 100px "'+real+'"';const a=c.measureText(s).width;` +
-      `c.font='400 100px "'+fb+'"';const b=c.measureText(s).width;` +
-      `out[real]={real:a,fallback:b,loaded:document.fonts.check('400 100px "'+real+'"')}}return JSON.stringify(out)})()`);
-    const result = { sample, faces: {} };
-    for (const f of FACES) {
-      const font = Object.entries(fonts).find(([n]) => n.startsWith(f.real))?.[1];
-      if (!font) throw new Error(`no woff2 for ${f.real} among ${urls.join(", ")}`);
-      const w = widths[f.real];
-      if (!w.loaded) throw new Error(`${f.real} not loaded in the page`);
-      const o = overrides(font, w.real / w.fallback);
-      result.faces[f.key] = { family: f.fallback, local: f.local, measuredAgainst: f.measureAgainst, unitsPerEm: font.unitsPerEm, hhea: font.hhea, typo: font.typo, win: font.win, useTypoMetrics: font.useTypo, widthReal100px: w.real, widthFallback100px: w.fallback, ...o };
+    const fontOf = (real) => {
+      const font = Object.entries(fonts).find(([n]) => n.startsWith(real))?.[1];
+      if (!font) throw new Error(`no woff2 for ${real} among ${urls.join(", ")}`);
+      return font;
+    };
+
+    // Samples per band: page items plus, for the body band, the content files at weight 400.
+    const items = run(`(${pageItems.toString()})()`);
+    const bands = BANDS.map((b) => ({ range: b.range, face: b.face, items: items.filter((i) => b.test(i.weight)) }));
+    bands[0].items.push(...contentTexts().map((text) => ({ text, weight: 400 })));
+    if (argv.includes("--table")) {
+      const live = run(`(${liveRatio.toString()})(${JSON.stringify({ bands, family: "Google Sans Flex Fallback" })})`);
+      console.log("band | items | chars | real 100px | fallback 100px | fallback / real | worst single item (min, max)");
+      bands.forEach((b, i) => {
+        const chars = b.items.reduce((a, x) => a + [...x.text].length, 0);
+        console.log(`${b.range} | ${b.items.length} | ${chars} | ${live[i].real.toFixed(1)} | ${live[i].fb.toFixed(1)} | ${(live[i].fb / live[i].real * 100).toFixed(2)}% | ${(live[i].min * 100).toFixed(2)}%, ${(live[i].max * 100).toFixed(2)}%`);
+      });
+      return;
+    }
+    const measured = run(`(${inPage.toString()})(${JSON.stringify({ bands, src: SANS_SRC })})`);
+    const flexFont = fontOf("Google Sans Flex");
+    const flexBands = bands.map((b, i) => {
+      const m = measured[i];
+      const ratios = Object.fromEntries(Object.entries(m.cand).map(([k, v]) => [k, m.real / v]));
+      const face = b.face; // D71: fixed per band; 100-450 and 451-530 over Arial, 531-1000 over Arial Bold
+      return { weight: b.range, face, local: SANS_SRC[face], items: b.items.length, chars: b.items.reduce((a, x) => a + [...x.text].length, 0), ratios, ...overrides(flexFont, ratios[face]) };
+    });
+
+    // Mono: the hero sentence at 400, one band, as in G2-F.
+    const mw = run(`(async()=>{const s=${JSON.stringify(sentence)};await document.fonts.load('400 100px "Google Sans Code"',s);await document.fonts.ready;` +
+      `const c=document.createElement("canvas").getContext("2d");c.font='400 100px "Google Sans Code"';const a=c.measureText(s).width;` +
+      `c.font='400 100px "Courier New"';const b=c.measureText(s).width;` +
+      `return JSON.stringify({real:a,fallback:b,loaded:document.fonts.check('400 100px "Google Sans Code"')})})()`);
+    if (!mw.loaded) throw new Error("Google Sans Code not loaded in the page");
+    const codeFont = fontOf("Google Sans Code");
+    const result = {
+      flex: { family: "Google Sans Flex Fallback", unitsPerEm: flexFont.unitsPerEm, hhea: flexFont.hhea, typo: flexFont.typo, useTypoMetrics: flexFont.useTypo, bands: flexBands },
+      code: { family: "Google Sans Code Fallback", unitsPerEm: codeFont.unitsPerEm, hhea: codeFont.hhea, typo: codeFont.typo, useTypoMetrics: codeFont.useTypo, bands: [{ weight: null, face: "regular", local: MONO_SRC, ...overrides(codeFont, mw.real / mw.fallback) }] },
+    };
+    if (argv.includes("--css")) {
+      console.log([...result.flex.bands.map((b) => faceCss(result.flex.family, b)), ...result.code.bands.map((b) => faceCss(result.code.family, b))].join("\n\n"));
+      return;
     }
     console.log(JSON.stringify(result, null, 2));
     if (argv.includes("--write")) {
       const slim = {};
-      for (const [k, v] of Object.entries(result.faces)) slim[k] = { family: v.family, sizeAdjust: v.sizeAdjust, ascent: v.ascent, descent: v.descent, lineGap: v.lineGap };
+      for (const [k, v] of Object.entries(result)) {
+        slim[k] = { family: v.family, bands: v.bands.map((b) => ({ weight: b.weight, face: b.face, sizeAdjust: b.sizeAdjust, ascent: b.ascent, descent: b.descent, lineGap: b.lineGap })) };
+      }
       fs.writeFileSync(path.join(root, "tests", "design", "font-fallback.metrics.json"), JSON.stringify(slim, null, 2) + "\n");
       console.log("wrote tests/design/font-fallback.metrics.json");
     }

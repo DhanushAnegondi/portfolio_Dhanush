@@ -1,0 +1,447 @@
+{
+  "ticket": "V15a",
+  "route": "/v3/probe",
+  "states": [
+    "d1440-light",
+    "d1440-dark",
+    "m390-light",
+    "m390-dark",
+    "d1440-light-reduced"
+  ],
+  "checks": [
+    {
+      "id": "cards-6",
+      "kind": "count",
+      "selector": "[data-probe-cards] [data-project-card]",
+      "op": "==",
+      "value": 6
+    },
+    {
+      "id": "h3-per-card",
+      "kind": "count",
+      "selector": "[data-probe-cards] [data-project-card] h3",
+      "op": "==",
+      "value": 6
+    },
+    {
+      "id": "first-card-title",
+      "kind": "text",
+      "selector": "[data-probe-cards] [data-project-card] h3",
+      "equals": "Streaming platform"
+    },
+    {
+      "id": "tabs-6",
+      "kind": "count",
+      "selector": "[data-probe-cards] [data-project-card] button[aria-expanded]",
+      "op": "==",
+      "value": 6
+    },
+    {
+      "id": "tab-collapsed-at-rest",
+      "kind": "attr",
+      "selector": "[data-probe-cards] [data-project-card] button[aria-expanded]",
+      "name": "aria-expanded",
+      "equals": "false"
+    },
+    {
+      "id": "tab-controls",
+      "kind": "attr",
+      "selector": "[data-probe-cards] [data-project-card] button[aria-expanded]",
+      "name": "aria-controls",
+      "present": true
+    },
+    {
+      "id": "tab-type-button",
+      "kind": "attr",
+      "selector": "[data-probe-cards] [data-project-card] button[aria-expanded]",
+      "name": "type",
+      "equals": "button"
+    },
+    {
+      "id": "tab-name-project-and-files",
+      "kind": "attr",
+      "selector": "[data-probe-cards] [data-project-card] button[aria-expanded]",
+      "name": "aria-label",
+      "equals": "Streaming platform files"
+    },
+    {
+      "id": "tab-target-24-min",
+      "kind": "box",
+      "selector": "[data-probe-cards] [data-project-card] button[aria-expanded]",
+      "prop": "h",
+      "op": ">=",
+      "value": 24
+    },
+    {
+      "id": "trees-6",
+      "kind": "count",
+      "selector": "[data-probe-cards] [data-project-card] [data-tree]",
+      "op": "==",
+      "value": 6
+    },
+    {
+      "id": "tree-aria-hidden-at-rest",
+      "kind": "attr",
+      "selector": "[data-probe-cards] [data-project-card] [data-tree]",
+      "name": "aria-hidden",
+      "equals": "true"
+    },
+    {
+      "id": "tree-no-focusables",
+      "kind": "count",
+      "selector": "[data-probe-cards] [data-project-card] [data-tree] :is(a, button, input, select, textarea, summary, [tabindex], [contenteditable])",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "tree-not-display-none",
+      "kind": "style",
+      "selector": "[data-probe-cards] [data-project-card] [data-tree]",
+      "prop": "display",
+      "matches": "^(block|grid|flex)$"
+    },
+    {
+      "id": "tree-invisible-at-rest",
+      "kind": "style",
+      "selector": "[data-probe-cards] [data-project-card] [data-tree]",
+      "prop": "opacity",
+      "equals": "0"
+    },
+    {
+      "id": "tree-rows-78",
+      "kind": "count",
+      "selector": "[data-probe-cards] [data-project-card] [data-tree] [data-tree-row]",
+      "op": "==",
+      "value": 78
+    },
+    {
+      "id": "tree-is-real-text-more-row",
+      "kind": "text",
+      "selector": "[data-probe-cards] [data-project-card] [data-tree] [data-tree-more]",
+      "equals": "and 135 more"
+    },
+    {
+      "id": "tree-more-rows-6",
+      "kind": "count",
+      "selector": "[data-probe-cards] [data-project-card] [data-tree] [data-tree-more]",
+      "op": "==",
+      "value": 6
+    },
+    {
+      "id": "tree-mono-font",
+      "kind": "style",
+      "selector": "[data-probe-cards] [data-project-card] [data-tree]",
+      "prop": "font-family",
+      "matches": "Google Sans Code"
+    },
+    {
+      "id": "tree-13px",
+      "kind": "style",
+      "selector": "[data-probe-cards] [data-project-card] [data-tree]",
+      "prop": "font-size",
+      "equals": "13px"
+    },
+    {
+      "id": "private-actions-4",
+      "kind": "count",
+      "selector": "[data-probe-cards] [data-project-card] [data-action=\"private\"]",
+      "op": "==",
+      "value": 4
+    },
+    {
+      "id": "private-reads-private",
+      "kind": "text",
+      "selector": "[data-probe-cards] [data-project-card] [data-action=\"private\"]",
+      "equals": "Private"
+    },
+    {
+      "id": "private-aria-disabled",
+      "kind": "attr",
+      "selector": "[data-probe-cards] [data-project-card] [data-action=\"private\"]",
+      "name": "aria-disabled",
+      "equals": "true"
+    },
+    {
+      "id": "private-not-a-link",
+      "kind": "count",
+      "selector": "[data-probe-cards] [data-project-card] a[data-action=\"private\"]",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "private-has-tooltip-link",
+      "kind": "attr",
+      "selector": "[data-probe-cards] [data-project-card] [data-action=\"private\"]",
+      "name": "aria-describedby",
+      "present": true
+    },
+    {
+      "id": "tooltips-4",
+      "kind": "count",
+      "selector": "[data-probe-cards] [data-project-card] [role=\"tooltip\"]",
+      "op": "==",
+      "value": 4
+    },
+    {
+      "id": "tooltip-says-private",
+      "kind": "text",
+      "selector": "[data-probe-cards] [data-project-card] [role=\"tooltip\"]",
+      "contains": "private"
+    },
+    {
+      "id": "tooltip-closed-at-rest",
+      "kind": "attr",
+      "selector": "[data-probe-cards] [data-project-card] [role=\"tooltip\"]",
+      "name": "data-state",
+      "equals": "closed"
+    },
+    {
+      "id": "github-links-2",
+      "kind": "count",
+      "selector": "[data-probe-cards] [data-project-card] a[data-action=\"github\"]",
+      "op": "==",
+      "value": 2
+    },
+    {
+      "id": "github-weatherwise-href",
+      "kind": "attr",
+      "selector": "[data-probe-cards] [data-project-card] a[data-action=\"github\"]",
+      "index": 0,
+      "name": "href",
+      "equals": "https://github.com/DhanushAnegondi/RAG_Learning/tree/add/weather-prediction/weather-prediction"
+    },
+    {
+      "id": "github-f1-href",
+      "kind": "attr",
+      "selector": "[data-probe-cards] [data-project-card] a[data-action=\"github\"]",
+      "index": 1,
+      "name": "href",
+      "equals": "https://github.com/DhanushAnegondi/F1_Prediction_pipeline"
+    },
+    {
+      "id": "github-rel",
+      "kind": "attr",
+      "selector": "[data-probe-cards] [data-project-card] a[data-action=\"github\"]",
+      "name": "rel",
+      "contains": "noopener"
+    },
+    {
+      "id": "readme-buttons-6",
+      "kind": "count",
+      "selector": "[data-probe-cards] [data-project-card] button[data-action=\"readme\"]",
+      "op": "==",
+      "value": 6
+    },
+    {
+      "id": "ask-buttons-6",
+      "kind": "count",
+      "selector": "[data-probe-cards] [data-project-card] button[data-action=\"ask\"]",
+      "op": "==",
+      "value": 6
+    },
+    {
+      "id": "cover-image-4",
+      "kind": "count",
+      "selector": "[data-probe-cards] [data-project-card] [data-cover=\"image\"]",
+      "op": "==",
+      "value": 4
+    },
+    {
+      "id": "cover-type-2-no-image",
+      "kind": "count",
+      "selector": "[data-probe-cards] [data-project-card] [data-cover=\"type\"]",
+      "op": "==",
+      "value": 2
+    },
+    {
+      "id": "cover-type-has-no-img",
+      "kind": "count",
+      "selector": "[data-probe-cards] [data-project-card] [data-cover=\"type\"] img",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "cover-type-letter",
+      "kind": "text",
+      "selector": "[data-probe-cards] [data-project-card] [data-cover=\"type\"]",
+      "index": 0,
+      "equals": "F"
+    },
+    {
+      "id": "flap-transition-has-transform",
+      "state": "d1440-dark",
+      "kind": "style",
+      "selector": "[data-probe-cards] [data-project-card] [data-flap]",
+      "prop": "transition-property",
+      "matches": "transform"
+    },
+    {
+      "id": "flap-reduced-opacity-only",
+      "state": "d1440-light-reduced",
+      "kind": "style",
+      "selector": "[data-probe-cards] [data-project-card] [data-flap]",
+      "prop": "transition-property",
+      "equals": "opacity"
+    },
+    {
+      "id": "sheet-reduced-opacity-only",
+      "state": "d1440-light-reduced",
+      "kind": "style",
+      "selector": "[data-probe-cards] [data-project-card] [data-tree]",
+      "prop": "transition-property",
+      "equals": "opacity"
+    },
+    {
+      "id": "flap-origin-bottom",
+      "state": "d1440-dark",
+      "kind": "style",
+      "selector": "[data-probe-cards] [data-project-card] [data-flap]",
+      "prop": "transform-origin",
+      "matches": "^[\\d.]+px 100%$|^[\\d.]+px [\\d.]+px$"
+    },
+    {
+      "id": "stage-perspective-800",
+      "state": "d1440-dark",
+      "kind": "style",
+      "selector": "[data-probe-cards] [data-project-card] [data-stage]",
+      "prop": "perspective",
+      "equals": "800px"
+    },
+    {
+      "id": "two-columns-1440-x",
+      "state": "d1440-light",
+      "kind": "box",
+      "selector": "[data-probe-cards] [data-project-card]",
+      "index": 1,
+      "prop": "x",
+      "op": ">",
+      "of": {
+        "selector": "[data-probe-cards] [data-project-card]",
+        "index": 0,
+        "prop": "right"
+      }
+    },
+    {
+      "id": "row-equal-height-1440-a",
+      "state": "d1440-light",
+      "kind": "box",
+      "selector": "[data-probe-cards] [data-project-card]",
+      "index": 1,
+      "prop": "h",
+      "op": "==",
+      "of": {
+        "selector": "[data-probe-cards] [data-project-card]",
+        "index": 0,
+        "prop": "h"
+      }
+    },
+    {
+      "id": "row-equal-height-1440-b",
+      "state": "d1440-dark",
+      "kind": "box",
+      "selector": "[data-probe-cards] [data-project-card]",
+      "index": 3,
+      "prop": "h",
+      "op": "==",
+      "of": {
+        "selector": "[data-probe-cards] [data-project-card]",
+        "index": 2,
+        "prop": "h"
+      }
+    },
+    {
+      "id": "one-column-390",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "[data-probe-cards] [data-project-card]",
+      "index": 1,
+      "prop": "x",
+      "op": "==",
+      "of": {
+        "selector": "[data-probe-cards] [data-project-card]",
+        "index": 0,
+        "prop": "x"
+      }
+    },
+    {
+      "id": "no-h-scroll-390",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "html",
+      "prop": "w",
+      "op": "<=",
+      "value": 390
+    },
+    {
+      "id": "no-h-scroll-390-dark",
+      "state": "m390-dark",
+      "kind": "box",
+      "selector": "html",
+      "prop": "w",
+      "op": "<=",
+      "value": 390
+    },
+    {
+      "id": "card-radius-16",
+      "kind": "style",
+      "selector": "[data-probe-cards] [data-project-card] [data-card-body]",
+      "prop": "border-bottom-right-radius",
+      "equals": "16px"
+    },
+    {
+      "id": "card-tab-corner-square",
+      "kind": "style",
+      "selector": "[data-probe-cards] [data-project-card] [data-card-body]",
+      "prop": "border-top-left-radius",
+      "equals": "0px"
+    },
+    {
+      "id": "card-no-shadow",
+      "kind": "style",
+      "selector": "[data-probe-cards] [data-project-card] [data-card-body]",
+      "prop": "box-shadow",
+      "equals": "none"
+    },
+    {
+      "id": "sheet-radius-8",
+      "kind": "style",
+      "selector": "[data-probe-cards] [data-project-card] [data-tree]",
+      "prop": "border-top-left-radius",
+      "equals": "8px"
+    },
+    {
+      "id": "card-surface-light",
+      "state": "d1440-light",
+      "kind": "style",
+      "selector": "[data-probe-cards] [data-project-card] [data-card-body]",
+      "prop": "background-color",
+      "matches": "^rgb"
+    },
+    {
+      "id": "kind-line",
+      "kind": "text",
+      "selector": "[data-probe-cards] [data-project-card] [data-kind]",
+      "index": 0,
+      "equals": "Personal learning project"
+    },
+    {
+      "id": "summary-streaming",
+      "kind": "text",
+      "selector": "[data-probe-cards] [data-project-card] [data-summary]",
+      "index": 0,
+      "contains": "Live Coinbase trades through Kafka"
+    },
+    {
+      "id": "stack-max-4",
+      "kind": "count",
+      "selector": "[data-probe-cards] [data-project-card]:first-child [data-stack] li",
+      "op": "==",
+      "value": 4
+    },
+    {
+      "id": "axe",
+      "kind": "axe",
+      "max": 0
+    }
+  ]
+}
