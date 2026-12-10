@@ -6,7 +6,8 @@ import { createRateLimiter } from "../../lib/chat/rateLimit.js";
 import { createClient, setClientFactory, MissingKeyError } from "../../lib/chat/client.js";
 import { loadKb } from "../../lib/chat/kb.js";
 import { SAFE_FALLBACK } from "../../lib/chat/prompt.js";
-import { MAX_USER_CHARS, MAX_TURNS } from "../../lib/chat/config.js";
+import { MAX_USER_CHARS, MAX_TURNS, QUOTA_REPLY } from "../../lib/chat/config.js";
+import { signingKey, signTranscript } from "../../lib/chat/integrity.js";
 import { FAKE_KEY, makeFakeClient, makeRequest, kbLoader, textReply, refusalReply } from "../fixtures/fakeClient.mjs";
 
 const GOOD = "At Fabrikam Analytics he built a Kafka streaming pipeline that handled 18,500 events per second.";
@@ -65,15 +66,17 @@ test("invalid JSON is 400", async () => {
   assert.equal(res.status, 400);
 });
 
-test("the 13th turn is rejected 429 and never reaches the model", async () => {
+test("the 4th turn is rejected 429 with the quota reply and never reaches the model", async () => {
   const { handler, client } = setup();
+  const key = signingKey({ ANTHROPIC_API_KEY: FAKE_KEY });
   const messages = [];
   for (let i = 0; i < MAX_TURNS + 1; i++) {
     messages.push({ role: "user", content: `q${i}` });
-    if (i < MAX_TURNS) messages.push({ role: "assistant", content: `a${i}` });
+    if (i < MAX_TURNS) messages.push({ role: "assistant", content: `a${i}`, sig: signTranscript(key, [...messages, { role: "assistant", content: `a${i}` }]) });
   }
   const res = await handler(makeRequest({ messages }));
   assert.equal(res.status, 429);
+  assert.deepEqual(await res.json(), { error: QUOTA_REPLY, remaining: 0 });
   assert.equal(client.requests.length, 0);
 });
 

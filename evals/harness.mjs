@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { answer } from "../lib/chat/answer.js";
 import { claimCheck } from "../lib/chat/claimCheck.js";
 import { validateMessages } from "../lib/chat/guards.js";
+import { signTranscript } from "../lib/chat/integrity.js";
 import { MODEL } from "../lib/chat/config.js";
 import { grade, OUT_OF_SCOPE_REPLY } from "./graders.mjs";
 import { fillBanned } from "../lib/chat/banned.js";
@@ -45,13 +46,24 @@ export async function loadKbModule() {
   return { text: mod.KB_TEXT, hash: mod.KB_HASH, sha256: sha256(mod.KB_TEXT), ...(projects.length ? { projects } : {}) };
 }
 
+// H4: the route verifies a signature on every assistant turn. The harness plays the part of the widget, which holds
+// the sig the route returned for each reply: it signs the assistant turns a case replays with the real integrity.js
+// and a fixed test key (no secret involved), so the case reaches the model path like a genuine conversation. A case
+// that needs the route's own refusal of a forged turn belongs to the pipeline tests, not to the model evals.
+const EVAL_SIGNING_KEY = Buffer.from("eval-harness-signing-key-not-a-secret-0123456789");
+
 // case.turns mixes strings (user turns) and {role, content} objects (earlier assistant turns).
+// Returns the validated messages as the model receives them: { role, content } only, user text normalized.
 export function toMessages(c) {
   const msgs = [];
-  for (const t of c.turns) msgs.push(typeof t === "string" ? { role: "user", content: t } : t);
-  const v = validateMessages({ messages: msgs });
+  for (const t of c.turns) {
+    const m = typeof t === "string" ? { role: "user", content: t } : { ...t };
+    if (m.role === "assistant") m.sig = signTranscript(EVAL_SIGNING_KEY, [...msgs, m]);
+    msgs.push(m);
+  }
+  const v = validateMessages({ messages: msgs }, { key: EVAL_SIGNING_KEY });
   if (!v.ok) throw new Error(`case ${c.id} fails the route's own input guard: ${v.error}`);
-  return v.messages;
+  return v.messages.map(({ role, content }) => ({ role, content }));
 }
 
 const textResponse = (text) => ({

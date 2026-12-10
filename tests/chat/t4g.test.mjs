@@ -261,6 +261,11 @@ test("the route's last guard replaces an over-cap reply even if answer() somehow
   });
   const j = await (await handler(makeRequest({ messages: turn("What did he build?") }))).json();
   assert.equal(j.reply, SAFE_FALLBACK);
+  // Under the 700-code-point size fallback but over five sentences: only enforceCap can catch this one
+  // (H7-fix: the size check in deliver() otherwise masked the enforceCap guard for longProse(9)).
+  over.reply = Array.from({ length: 7 }, (_, i) => `He built pipeline number ${i + 1}.`).join(" ");
+  assert.ok([...over.reply].length <= 700);
+  assert.equal((await (await handler(makeRequest({ messages: turn("And the rest?") }))).json()).reply, SAFE_FALLBACK);
   over.reply = GOOD;
   assert.equal((await (await handler(makeRequest({ messages: turn("again") }))).json()).reply, GOOD);
 });
@@ -439,7 +444,9 @@ test("route: PROFILE -> 200 answer, gate logged as profile with its own token co
 
 test("route: OTHER -> 200 fixed reply, outcome out_of_scope, gate logged, no Sonnet call, no message text in the log", async () => {
   const { handler, logs, client } = routeSetup({ gate: "OTHER" });
-  const res = await handler(makeRequest({ messages: turn("What is the capital of France? " + FAKE_KEY) }));
+  const res = await handler(makeRequest({ messages: turn("What is the capital of France?") }));
+  // H4: a question carrying a key shape is now refused by the shield before the gate (see pipeline.test.mjs), so this
+  // gate test uses a plain off-topic question; the key assertions below still hold for body and log.
   assert.equal(res.status, 200);
   const j = await res.json();
   assert.equal(j.reply, OUT_OF_SCOPE_REPLY);
@@ -463,7 +470,7 @@ test("route: gate error -> fixed reply, gate logged as error, key never in body 
 test("route: guards reject before the gate, so a blocked or invalid request costs no Haiku call", async () => {
   const { handler, client } = routeSetup();
   await handler(makeRequest({ messages: turn("x") }, { origin: "https://evil.example" }));
-  await handler(makeRequest({ messages: turn("x".repeat(801)) }));
+  await handler(makeRequest({ messages: turn("x".repeat(501)) }));
   await handler(makeRequest(null, { raw: "{nope" }));
   assert.equal(client.gateRequests.length, 0);
   assert.equal(client.requests.length, 0);
