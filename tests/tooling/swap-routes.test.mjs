@@ -11,7 +11,7 @@ const read = (p) => readFileSync(path.join(root, p), 'utf8');
 test('budget.json: no "/v3" route row, "/" keeps its cap, islands.routes is exactly ["/"]', () => {
   const budget = JSON.parse(read('scripts/budget.json'));
   assert.equal(Object.hasOwn(budget.routes, '/v3'), false);
-  assert.equal(budget.routes['/'], 230145);
+  assert.equal(budget.routes['/'], 229064);
   assert.deepEqual(budget.islands.routes, ['/']);
 });
 
