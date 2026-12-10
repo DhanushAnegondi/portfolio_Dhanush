@@ -228,7 +228,7 @@ test("reduced motion: theme and durations collapse", () => {
 // ---- tailwind wiring and isolation --------------------------------------------------------------
 test("css: the v3 Tailwind config is loaded through @config as the first statement", () => {
   const stripped = CSS.replace(/\/\*[\s\S]*?\*\//g, "").trim();
-  assert.ok(stripped.startsWith('@config "../../tailwind.v3.config.js";'), "v3.css must start with @config");
+  assert.ok(stripped.startsWith('@config "../../tailwind.config.js";'), "v3.css must start with @config");
   assert.match(CSS, /@tailwind base;[\s\S]*@tailwind components;[\s\S]*@tailwind utilities;/);
 });
 test("css: no literal colours or font-family outside the token blocks", () => {
@@ -238,8 +238,8 @@ test("css: no literal colours or font-family outside the token blocks", () => {
   assert.doesNotMatch(outside, /oklch\(/);
 });
 const require = createRequire(import.meta.url);
-const cfg = require("../../tailwind.v3.config.js");
-test("tailwind.v3.config: content covers the v3 dirs only", () => {
+const cfg = require("../../tailwind.config.js");
+test("tailwind.config: content covers the v3 dirs only", () => {
   const joined = cfg.content.join("|");
   assert.match(joined, /v3/);
   assert.match(joined, /components\/home/);
@@ -247,10 +247,10 @@ test("tailwind.v3.config: content covers the v3 dirs only", () => {
   assert.doesNotMatch(joined, /components\/ui|components\/site|\(site\)|data\//);
   assert.ok(!cfg.content.includes("./app/**/*.{js,jsx}"), "app/** would pull in the old site");
 });
-test("tailwind.v3.config: dark mode follows data-theme", () => {
+test("tailwind.config: dark mode follows data-theme", () => {
   assert.deepEqual(cfg.darkMode, ["selector", '[data-theme="dark"]']);
 });
-test("tailwind.v3.config: colours are roles only, no literals, no Console names", () => {
+test("tailwind.config: colours are roles only, no literals, no Console names", () => {
   const colors = cfg.theme.colors;
   for (const role of ["bg", "surface", "surface-hover", "border", "border-strong", "fg", "fg-muted", "fg-subtle", "accent", "accent-fg", "focus", "ok", "bad", "mark-tile"]) {
     assert.equal(colors[role], `var(--${role})`, role);

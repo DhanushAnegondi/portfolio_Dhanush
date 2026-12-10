@@ -19,7 +19,7 @@ Build the ticket's components in `components/home/` (sections in `components/hom
 
 ## Procedure
 1. Match the surrounding idioms: JS, the `@/` alias, server components by default, `"use client"` only where needed.
-2. Roles only: v3 tokens come from `app/(v3)/v3.css` via `tailwind.v3.config.js`. No literal colours or font families.
+2. Roles only: v3 tokens come from `app/(v3)/v3.css` via `tailwind.config.js`. No literal colours or font families.
 3. Never import `components/ui/*` or Console tokens into v3 code (D46, D54). Copy a primitive into `components/home/ui/` instead.
 4. Meet the DESIGN.md floor: focus-visible, reduced-motion path, no horizontal scroll at 390, no eyebrows, no invented numbers.
 5. Check the route against the lead's dev server (port 3100) with `agent-browser` and `verify-ui`; report what you checked and what you did not.
