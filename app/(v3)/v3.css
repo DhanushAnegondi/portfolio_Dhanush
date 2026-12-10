@@ -1,7 +1,203 @@
-/* v3 token block: minimal until V6b lands the DESIGN.md tokens. */
-html {
-  color-scheme: dark light;
+/* Hallmark · shape: single-page portfolio (Hero, Experience, Projects, Stack, Contact, Now) · genre: modern-minimal · theme: v3 ink on paper, one blue accent · redesign: full · job: hire
+ * axes: light and dark, one set of roles · posture: restrained · contrast: pass (tests/design/contrast.test.mjs parses this file, both themes) · v3.0.0 */
+/* Token block. DESIGN.md is the rule: Colour, Grammar, Type, Layers, Motion. Components use roles only; a
+   missing token is a request to design-director. Themes (D12): light on :root and [data-theme="light"],
+   dark on [data-theme="dark"], and dark again under prefers-color-scheme so the page is right with
+   scripting off. next-themes sets data-theme on <html>; markup never hard-codes it. */
+@config "../../tailwind.v3.config.js";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Light (default) */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #fafbfc;
+  --surface: #eaebed;
+  --surface-hover: #dadbde;
+  --border: #caccce;
+  --border-strong: #7e8286;
+  --fg: #161b21;
+  --fg-muted: #54595e;
+  --fg-subtle: #7e8286;
+  --accent: #0063bd;
+  --accent-fg: #fafbfc;
+  --focus: var(--accent);
+  --ok: #21763c;
+  --bad: #be2323;
+  --mark-tile: #fafbfc;
+  --elev: 0 1px 2px oklch(0.22 0.014 250 / 0.08), 0 12px 32px -12px oklch(0.22 0.014 250 / 0.24);
 }
-body {
-  margin: 0;
+
+/* Dark */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1013;
+  --surface: #181b1e;
+  --surface-hover: #232629;
+  --border: #2f3235;
+  --border-strong: #727578;
+  --fg: #eceff1;
+  --fg-muted: #9ea1a3;
+  --fg-subtle: #727578;
+  --accent: #6fb8f5;
+  --accent-fg: #0d1013;
+  --focus: var(--accent);
+  --ok: #6fd087;
+  --bad: #f87e77;
+  --mark-tile: #e6e8ea;
+  --elev: 0 0 0 1px oklch(0.95 0.004 250 / 0.06), 0 16px 40px -12px oklch(0 0 0 / 0.72);
+}
+
+/* Dark with no data-theme (system preference, scripting off). Same values as the block above. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #0d1013;
+    --surface: #181b1e;
+    --surface-hover: #232629;
+    --border: #2f3235;
+    --border-strong: #727578;
+    --fg: #eceff1;
+    --fg-muted: #9ea1a3;
+    --fg-subtle: #727578;
+    --accent: #6fb8f5;
+    --accent-fg: #0d1013;
+    --focus: var(--accent);
+    --ok: #6fd087;
+    --bad: #f87e77;
+    --mark-tile: #e6e8ea;
+    --elev: 0 0 0 1px oklch(0.95 0.004 250 / 0.06), 0 16px 40px -12px oklch(0 0 0 / 0.72);
+  }
+}
+
+/* Theme-independent tokens */
+:root {
+  /* Radius (Grammar) */
+  --r-1: 4px;
+  --r-2: 8px;
+  --r-3: 12px;
+  --r-4: 16px;
+  --r-full: 9999px;
+
+  /* Layout (Grammar, Space) */
+  --container: 60rem;
+  --measure: 36rem;
+  --gutter: 1rem;
+  --gap: 1rem;
+  --section-gap: 6rem;
+
+  /* Faces (Type). --font-sans and --font-mono are set on <html> by next/font in the layout. */
+  --font-ui: var(--font-sans, system-ui), system-ui, sans-serif;
+  --font-code: var(--font-mono, ui-monospace), ui-monospace, monospace;
+
+  /* Type scale (Type). Display is 36 here and 48 from 768px. */
+  --text-display: 2.25rem;
+  --text-h2: 1.5rem;
+  --text-h3: 1.0625rem;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-caption: 0.8125rem;
+  --text-mono: 0.8125rem;
+
+  /* Layers (Layers and scroll) */
+  --z-pills: 10;
+  --z-dock: 50;
+  --z-tooltip: 60;
+  --z-chat: 70;
+  --z-palette: 80;
+  --z-skip: 90;
+
+  /* Motion (Motion) */
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+  --dur-4: 560ms;
+  --dur-5: 1100ms;
+  --dur-theme: 240ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --text-display: 3rem;
+    --gutter: 1.5rem;
+    --gap: 1.5rem;
+    --section-gap: 8rem;
+  }
+}
+
+/* Reduced motion: every duration collapses; effects that need more are handled where they live. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+    --dur-4: 0ms;
+    --dur-5: 0ms;
+    --dur-theme: 0ms;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-ui);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--surface-hover);
+    color: var(--fg);
+  }
+
+  /* Focus (Accessibility): 2px --focus, 2px offset, instant. Never removed without a replacement. */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}
+
+@layer components {
+  /* Links (Type): fg text, 1px strong underline at 3px offset; hover turns both accent. */
+  .link {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition-property: color, text-decoration-color;
+    transition-duration: var(--dur-1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .link:hover {
+      color: var(--accent);
+      text-decoration-color: var(--accent);
+    }
+  }
 }
