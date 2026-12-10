@@ -28,3 +28,9 @@ jobs:
       - run: npm run eval:offline
       - run: npm run check:kb
       - run: npm run build
+        env:
+          GITHUB_DATA: fixture
+      - run: npm run lint
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run check:bundle
+      - run: npm run check:secrets

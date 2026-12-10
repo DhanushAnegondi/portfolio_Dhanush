@@ -11,7 +11,9 @@
     "eval:offline": "node --no-warnings evals/run.mjs",
     "eval:live": "node --no-warnings evals/run.mjs --live",
     "check:kb": "node --no-warnings scripts/check-kb.mjs",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "check:secrets": "node scripts/check-static-secrets.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.8.0",

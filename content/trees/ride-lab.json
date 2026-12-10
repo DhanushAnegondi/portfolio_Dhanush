@@ -1,0 +1,87 @@
+{
+  "slug": "ride-lab",
+  "repo": "uber_data_model",
+  "private": true,
+  "rows": [
+    {
+      "name": ".github",
+      "path": ".github",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "ci",
+      "path": "ci",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "docker",
+      "path": "docker",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "docs",
+      "path": "docs",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "evidence",
+      "path": "evidence",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "ledger",
+      "path": "ledger",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "migrations",
+      "path": "migrations",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "scripts",
+      "path": "scripts",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "seed",
+      "path": "seed",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "sprints",
+      "path": "sprints",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "sql",
+      "path": "sql",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "src",
+      "path": "src",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "type": "more",
+      "name": "+87 more",
+      "hidden": 87,
+      "depth": 1,
+      "path": null
+    }
+  ],
+  "generatedAt": "2026-12-10T03:56:23.193Z"
+}

@@ -1,0 +1,87 @@
+{
+  "slug": "minilake",
+  "repo": "minilake",
+  "private": true,
+  "rows": [
+    {
+      "name": "docker",
+      "path": "docker",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "docs",
+      "path": "docs",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "tests",
+      "path": "tests",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "compose.yaml",
+      "path": "compose.yaml",
+      "depth": 1,
+      "type": "file"
+    },
+    {
+      "name": "demo.py",
+      "path": "demo.py",
+      "depth": 1,
+      "type": "file"
+    },
+    {
+      "name": "demo_lakehouse.py",
+      "path": "demo_lakehouse.py",
+      "depth": 1,
+      "type": "file"
+    },
+    {
+      "name": "done.md",
+      "path": "done.md",
+      "depth": 1,
+      "type": "file"
+    },
+    {
+      "name": "Makefile",
+      "path": "Makefile",
+      "depth": 1,
+      "type": "file"
+    },
+    {
+      "name": "minilake.py",
+      "path": "minilake.py",
+      "depth": 1,
+      "type": "file"
+    },
+    {
+      "name": "pyproject.toml",
+      "path": "pyproject.toml",
+      "depth": 1,
+      "type": "file"
+    },
+    {
+      "name": "README.md",
+      "path": "README.md",
+      "depth": 1,
+      "type": "file"
+    },
+    {
+      "name": "STATE.md",
+      "path": "STATE.md",
+      "depth": 1,
+      "type": "file"
+    },
+    {
+      "type": "more",
+      "name": "+12 more",
+      "hidden": 12,
+      "depth": 1,
+      "path": null
+    }
+  ],
+  "generatedAt": "2026-12-10T03:56:23.193Z"
+}
