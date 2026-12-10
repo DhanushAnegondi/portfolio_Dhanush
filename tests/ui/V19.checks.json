@@ -1,0 +1,131 @@
+{
+  "ticket": "V19",
+  "route": "/v3/probe",
+  "states": [
+    "d1440-dark",
+    "d1440-light",
+    "m390-light",
+    "d1440-light-reduced"
+  ],
+  "checks": [
+    {
+      "id": "card-exists",
+      "kind": "count",
+      "selector": "[data-on-rotation]",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "label",
+      "kind": "text",
+      "selector": "[data-on-rotation] h3",
+      "equals": "On rotation"
+    },
+    {
+      "id": "mounted-shows-a-track",
+      "kind": "count",
+      "selector": "[data-on-rotation] [data-rotation-title]",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "title-placeholder",
+      "kind": "text",
+      "selector": "[data-rotation-title]",
+      "matches": "^Placeholder track [123]$"
+    },
+    {
+      "id": "cover-48-w",
+      "kind": "box",
+      "selector": "[data-rotation-cover]",
+      "prop": "w",
+      "op": "==",
+      "value": 48
+    },
+    {
+      "id": "cover-48-h",
+      "kind": "box",
+      "selector": "[data-rotation-cover]",
+      "prop": "h",
+      "op": "==",
+      "value": 48
+    },
+    {
+      "id": "cover-radius-8",
+      "kind": "style",
+      "selector": "[data-rotation-cover]",
+      "prop": "border-top-left-radius",
+      "equals": "8px"
+    },
+    {
+      "id": "no-audio",
+      "kind": "count",
+      "selector": "audio",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "card-text-no-listening",
+      "kind": "text",
+      "selector": "[data-on-rotation]",
+      "matches": "^(?![\\s\\S]*(?:[Ll]istening|[Nn]ow playing))[\\s\\S]*$"
+    },
+    {
+      "id": "fade-on-in-full-motion",
+      "state": "d1440-dark",
+      "kind": "attr",
+      "selector": "[data-fade-through]",
+      "name": "data-motion",
+      "equals": "full"
+    },
+    {
+      "id": "fade-off-when-reduced",
+      "state": "d1440-light-reduced",
+      "kind": "attr",
+      "selector": "[data-fade-through]",
+      "name": "data-motion",
+      "equals": "reduced"
+    },
+    {
+      "id": "no-running-animation-reduced",
+      "state": "d1440-light-reduced",
+      "kind": "attr",
+      "selector": "[data-fade-through]",
+      "name": "data-animating",
+      "equals": "0"
+    },
+    {
+      "id": "no-h-scroll-390",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "html",
+      "prop": "w",
+      "op": "<=",
+      "value": 390
+    },
+    {
+      "id": "axe",
+      "kind": "axe",
+      "max": 0
+    },
+    {
+      "id": "sizer-fits-link-row",
+      "kind": "box",
+      "selector": "[data-rotation-sizer]",
+      "prop": "h",
+      "op": ">=",
+      "value": 64
+    },
+    {
+      "id": "card-height-equals-sizer-no-cls",
+      "kind": "box",
+      "selector": "[data-fade-through]",
+      "prop": "h",
+      "op": "==",
+      "of": {
+        "selector": "[data-rotation-sizer]",
+        "prop": "h"
+      }
+    }
+  ]
+}

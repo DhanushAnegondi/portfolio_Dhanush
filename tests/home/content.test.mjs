@@ -234,6 +234,13 @@ test("getHero: name and title from kb/profile.md, intro is the Hero sentence in 
   assert.match(h.intro, /Liberty Mutual/);
 });
 
+test("getHero: location equals the Location line of kb/profile.md", async () => {
+  const h = (await home()).getHero();
+  const loc = read("kb/profile.md").match(/^- Location: (.+)\.$/m)[1];
+  assert.equal(h.location, loc);
+  assert.equal(h.location, "Los Angeles, CA");
+});
+
 // ---------- cross-cutting ----------
 
 const allOutput = async () => {

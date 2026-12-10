@@ -6,8 +6,7 @@ import { Children, cloneElement, isValidElement } from "react";
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/ui/cn";
 
-const HOVER = "[@media(hover:hover)_and_(pointer:fine)]:hover:";
-
+// Class names are written out whole: Tailwind scans source text, so a name built with a template is never generated.
 export const buttonVariants = cva(
   [
     "inline-flex shrink-0 items-center justify-center gap-2 rounded-2 text-small font-medium",
@@ -17,9 +16,9 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: `bg-fg text-bg ${HOVER}bg-[color-mix(in_oklab,var(--fg),var(--bg)_12%)]`,
-        secondary: `border border-border-strong bg-transparent text-fg ${HOVER}bg-surface`,
-        icon: `bg-transparent text-fg-muted ${HOVER}bg-surface ${HOVER}text-fg`,
+        primary: "bg-fg text-bg [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[color-mix(in_oklab,var(--fg),var(--bg)_12%)]",
+        secondary: "border border-border-strong bg-transparent text-fg [@media(hover:hover)_and_(pointer:fine)]:hover:bg-surface",
+        icon: "bg-transparent text-fg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-surface [@media(hover:hover)_and_(pointer:fine)]:hover:text-fg",
       },
       size: {
         default: "h-10 px-4 [@media(pointer:coarse)]:h-11",

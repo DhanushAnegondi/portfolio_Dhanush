@@ -23,9 +23,17 @@ const res = (status, body, headers = {}) => ({
   text: async () => (typeof body === 'string' ? body : JSON.stringify(body)),
   json: async () => (typeof body === 'string' ? JSON.parse(body) : body),
 });
-// Never answers until the injected AbortSignal fires, like a hung socket.
+// Never answers until the injected AbortSignal fires, like a hung socket. A real hung socket keeps
+// the event loop alive; AbortSignal.timeout's own timer is unref'd, so the fake holds a ref'd guard
+// until abort. Without it Node 22 sees an empty loop and cancels the test ("Promise resolution is
+// still pending but the event loop has already resolved"), taking every later test in the file with it.
 const hang = (init) =>
-  new Promise((_, rej) => init.signal.addEventListener('abort', () => rej(init.signal.reason)));
+  new Promise((_, rej) => {
+    const guard = setInterval(() => {}, 1000);
+    const done = () => { clearInterval(guard); rej(init.signal.reason); };
+    if (init.signal.aborted) return done();
+    init.signal.addEventListener('abort', done, { once: true });
+  });
 function router(handlers) {
   const calls = [];
   const f = async (url, init = {}) => {

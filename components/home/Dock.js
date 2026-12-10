@@ -47,8 +47,6 @@ function bandVisible(el) {
   return Math.max(0, Math.min(r.bottom, band[1]) - Math.max(r.top, band[0]));
 }
 
-const HOVER_OK = "[@media(hover:hover)_and_(pointer:fine)]:hover:";
-
 export default function Dock() {
   const reduced = !!useReducedMotion();
   const { resolvedTheme } = useTheme();
@@ -169,7 +167,7 @@ export default function Dock() {
                   "relative flex h-11 w-11 min-w-0 shrink items-center justify-center rounded-2 text-small font-medium text-fg-muted sm:h-9 sm:w-24",
                   "transition-[color,transform] duration-1 ease-out active:scale-[0.97]",
                   "aria-[current=true]:text-accent sm:aria-[current=true]:text-fg",
-                  `${HOVER_OK}text-fg`,
+                  "[@media(hover:hover)_and_(pointer:fine)]:hover:text-fg",
                 )}
               >
                 <Icon aria-hidden="true" size={20} className="sm:hidden" />
