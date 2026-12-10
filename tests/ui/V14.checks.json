@@ -399,6 +399,20 @@
       "equals": "Experience"
     },
     {
+      "id": "year-pill-font-google-sans-code",
+      "kind": "style",
+      "selector": "#experience [data-year-pill]",
+      "prop": "font-family",
+      "matches": "Google Sans Code"
+    },
+    {
+      "id": "dates-font-google-sans-code",
+      "kind": "style",
+      "selector": "#experience [data-entry] [data-dates]",
+      "prop": "font-family",
+      "matches": "Google Sans Code"
+    },
+    {
       "id": "axe",
       "kind": "axe",
       "max": 0

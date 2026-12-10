@@ -6,14 +6,14 @@
 // content; children change under the same id swap in place. Server renders the content as is.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { prefersReducedMotion } from "@/lib/motion/reduced";
+import { toMs } from "@/lib/motion/duration";
 
 const EASE = "cubic-bezier(0.23, 1, 0.32, 1)";
 const HIDDEN = { opacity: 0, filter: "blur(4px)" };
 const SHOWN = { opacity: 1, filter: "blur(0px)" };
 
 function tokenMs(name, fallback) {
-  const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
-  return Number.isFinite(v) ? v : fallback;
+  return toMs(getComputedStyle(document.documentElement).getPropertyValue(name), fallback);
 }
 
 export default function FadeThrough({ id, children, className }) {

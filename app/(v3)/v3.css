@@ -10,6 +10,29 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Metric-adjusted fallbacks (DESIGN.md Type, G2-F). Next's capsize table has no entry for Google Sans Flex or
+   Code, so layout.js sets adjustFontFallback false and lists these as the first fallback. Numbers come from
+   scripts/font-metrics.mjs (font-file hhea/OS2/head and a measured width ratio over the hero sentence);
+   tests/design/font-fallback.test.mjs holds the CSS to them. The Arial and Courier New faces are the ones
+   measured; Helvetica and Liberation share their advance widths. Roboto (Android) is not covered. */
+@font-face {
+  font-family: "Google Sans Flex Fallback";
+  src: local("Arial"), local("Helvetica"), local("Liberation Sans");
+  size-adjust: 101.48%;
+  ascent-override: 95.19%;
+  descent-override: 28.18%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Google Sans Code Fallback";
+  src: local("Courier New"), local("Liberation Mono");
+  size-adjust: 99.98%;
+  ascent-override: 96.62%;
+  descent-override: 28.6%;
+  line-gap-override: 0%;
+}
+
 /* Light (default) */
 :root,
 [data-theme="light"] {

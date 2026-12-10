@@ -9,6 +9,8 @@
     { "id": "robots-noindex", "kind": "attr", "selector": "meta[name=\"robots\"]", "name": "content", "contains": "noindex" },
     { "id": "viewport-fit-cover", "kind": "attr", "selector": "meta[name=\"viewport\"]", "name": "content", "contains": "viewport-fit=cover" },
     { "id": "body-font-google-sans-flex", "kind": "style", "selector": "body", "prop": "font-family", "matches": "Google.Sans.Flex" },
+    { "id": "mono-element-uses-google-sans-code", "kind": "style", "selector": "[data-dates]", "prop": "font-family", "matches": "Google.Sans.Code" },
+    { "id": "html-font-mono-resolves", "kind": "style", "selector": "html", "prop": "--font-mono", "matches": "Google Sans Code" },
     { "id": "no-old-nav", "kind": "count", "selector": "nav[aria-label=\"Primary\"]", "op": "==", "value": 0 },
     { "id": "no-h-scroll-390", "state": "m390-light", "kind": "box", "selector": "html", "prop": "w", "op": "<=", "value": 390 }
   ]

@@ -8,6 +8,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/ui/cn";
 import { prefersReducedMotion } from "@/lib/motion/reduced";
+import { toMs } from "@/lib/motion/duration";
 import { monogram } from "@/lib/home/timeline";
 import { Button } from "./ui/button";
 
@@ -76,7 +77,7 @@ function Highlights({ bullets }) {
   useEffect(() => {
     const el = bodyRef.current;
     if (!open || !animateRef.current || !el || prefersReducedMotion(window)) return;
-    const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dur-2")) || 0;
+    const ms = toMs(getComputedStyle(document.documentElement).getPropertyValue("--dur-2"), 200);
     if (!ms) return;
     el.animate(
       [

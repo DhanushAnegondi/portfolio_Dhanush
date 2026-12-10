@@ -66,17 +66,19 @@ export default function HeroShell({ children }) {
   }, []);
 
   return (
-    // Hero top padding is 48 on a phone: main already gives 96, so pull the section up 48 there.
+    // Hero top padding is 48 on a phone and 96 from md; main already gives 96 (phone) and 128 (md), so pull the
+    // section up 48 and 32. The character comes first in the DOM so Tab order matches the phone's visual order;
+    // from md the grid places it on columns 9 to 12.
     <section
       ref={secRef}
       id="top"
       aria-labelledby="top-title"
-      className="-mt-12 flex flex-col md:mt-0 md:grid md:grid-cols-12 md:items-center md:gap-x-6"
+      className="-mt-12 flex flex-col md:-mt-8 md:grid md:grid-cols-12 md:items-center md:gap-x-6"
     >
-      {children}
-      <div className="order-first mb-6 self-end md:order-none md:col-span-4 md:col-start-9 md:row-start-1 md:mb-0 md:justify-self-center">
+      <div className="mb-6 self-end md:col-span-4 md:col-start-9 md:row-start-1 md:mb-0 md:justify-self-center">
         <DitherCharacter target={target} />
       </div>
+      {children}
     </section>
   );
 }

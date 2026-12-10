@@ -160,8 +160,10 @@ From `results/V3/contrast.out`, all 21 checks per theme pass.
 ## Type
 
 - Faces: Google Sans Flex for everything a person reads; Google Sans Code for mono. Two families, two
-  preloaded files (D31). Self-hosted; fallback `system-ui` with metric overrides so the swap stays under
-  CLS 0.02.
+  preloaded files (D31). Self-hosted, `display: swap` (D02). Fallbacks are metric-adjusted local faces
+  (`Google Sans Flex Fallback` over Arial, `Google Sans Code Fallback` over Courier New; numbers from
+  `scripts/font-metrics.mjs`), then `system-ui`, so the swap stays under CLS 0.02. Android has no Arial
+  and falls to `system-ui` unadjusted (open risk, measure on a device before G4).
 - Sentence case everywhere. Heads one weight and one colour; no italic or coloured word inside a head.
 - Labels, captions, table heads, tags and dock labels are the body face a step smaller, untracked.
 - Mono: dates, paths, repo names, trees, fetch times, kbd. Never a head, a button or a label.
@@ -415,7 +417,7 @@ Rules
 - Contents: the h1 name, one title line (title and location in words, for example the role and city
   from `kb/profile.md`, no middle dot), the intro line from `content/home.md` (blur-reveal, D17), and two
   actions: Ask (primary, ink fill, opens the chat panel) and Email (secondary). The character.
-- The h1 renders in SSR as plain, visible text at full opacity; it is the LCP node (D17). Only the intro
+- The h1 renders in SSR as plain, visible text at full opacity (D17). The intro also paints visible in SSR; at 390 it is the larger paint and the measured LCP node (G2: 60-336ms at 4x CPU), so neither the h1 nor the intro may start hidden in SSR. Only the intro
   line blur-reveals.
 - No eyebrow, no rotating copy, no stat, no scroll cue, no backdrop. About 40 words on the first screen.
 - At 1280 x 800 the name, the intro and both actions are visible above the dock without scrolling.
