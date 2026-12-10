@@ -7,6 +7,7 @@ import { Badge } from "@/components/home/ui/badge";
 import { Separator } from "@/components/home/ui/separator";
 import { Tooltip } from "@/components/home/ui/tooltip";
 import DitherCharacter from "@/components/home/DitherCharacter";
+import OnRotation from "@/components/home/OnRotation";
 
 export const metadata = { title: "Primitives probe" };
 
@@ -24,6 +25,11 @@ export default function ProbePage() {
           <DitherCharacter />
           <DitherCharacter size={192} />
         </div>
+      </section>
+
+      {/* V19: On rotation, mounted here until V23w places it in Now. Renders placeholders outside production. */}
+      <section data-probe-rotation="">
+        <OnRotation />
       </section>
 
       <div className="flex flex-wrap items-center gap-4">

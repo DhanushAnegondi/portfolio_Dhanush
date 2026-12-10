@@ -214,6 +214,12 @@ export default function DitherCharacter({ target = "[data-gaze-target]", size, c
     window.addEventListener("resize", onResize);
     rm.addEventListener("change", onMotion);
     forcedMq.addEventListener("change", onTheme);
+    // theme-change is not fired for a system colour-scheme flip with no explicit choice. The scheme query and the
+    // data-theme / class mutations on <html> cover every other path, so the paper always matches --bg.
+    const schemeMq = window.matchMedia("(prefers-color-scheme: dark)");
+    schemeMq.addEventListener("change", onTheme);
+    const mo = typeof MutationObserver === "function" ? new MutationObserver(onTheme) : null;
+    if (mo) mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
 
     return () => {
       if (raf) cancelAnimationFrame(raf);
@@ -233,6 +239,8 @@ export default function DitherCharacter({ target = "[data-gaze-target]", size, c
       window.removeEventListener("resize", onResize);
       rm.removeEventListener("change", onMotion);
       forcedMq.removeEventListener("change", onTheme);
+      schemeMq.removeEventListener("change", onTheme);
+      if (mo) mo.disconnect();
     };
   }, []);
 

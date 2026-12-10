@@ -1,0 +1,407 @@
+{
+  "ticket": "V14",
+  "route": "/v3",
+  "states": [
+    "d1440-light",
+    "d1440-dark",
+    "m390-light",
+    "m390-dark",
+    "d1440-light-reduced"
+  ],
+  "checks": [
+    {
+      "id": "year-pullup-16px-desktop",
+      "state": "d1440-light",
+      "kind": "style",
+      "selector": "#experience [data-spine] + ol > li:nth-child(2)",
+      "prop": "margin-top",
+      "equals": "-16px"
+    },
+    {
+      "id": "entries-6",
+      "kind": "count",
+      "selector": "#experience [data-entry]",
+      "op": "==",
+      "value": 6
+    },
+    {
+      "id": "roles-4",
+      "kind": "count",
+      "selector": "#experience [data-entry][data-type=\"role\"]",
+      "op": "==",
+      "value": 4
+    },
+    {
+      "id": "degrees-typed-education-2",
+      "kind": "count",
+      "selector": "#experience [data-entry][data-type=\"degree\"]",
+      "op": "==",
+      "value": 2
+    },
+    {
+      "id": "h3-per-entry",
+      "kind": "count",
+      "selector": "#experience [data-entry] h3",
+      "op": "==",
+      "value": 6
+    },
+    {
+      "id": "first-entry-current",
+      "kind": "attr",
+      "selector": "#experience [data-entry]",
+      "index": 0,
+      "name": "data-current",
+      "present": true
+    },
+    {
+      "id": "one-current",
+      "kind": "count",
+      "selector": "#experience [data-entry][data-current]",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "current-reads-present",
+      "kind": "text",
+      "selector": "#experience [data-entry][data-current] [data-dates]",
+      "contains": "present"
+    },
+    {
+      "id": "current-tick-2px",
+      "kind": "style",
+      "selector": "#experience [data-entry][data-current] [data-tick]",
+      "prop": "height",
+      "equals": "2px"
+    },
+    {
+      "id": "other-tick-1px",
+      "kind": "style",
+      "selector": "#experience [data-entry]:not([data-current]) [data-tick]",
+      "prop": "height",
+      "equals": "1px"
+    },
+    {
+      "id": "side-0-left",
+      "kind": "attr",
+      "selector": "#experience [data-entry]",
+      "index": 0,
+      "name": "data-side",
+      "equals": "left"
+    },
+    {
+      "id": "side-1-right",
+      "kind": "attr",
+      "selector": "#experience [data-entry]",
+      "index": 1,
+      "name": "data-side",
+      "equals": "right"
+    },
+    {
+      "id": "side-2-left",
+      "kind": "attr",
+      "selector": "#experience [data-entry]",
+      "index": 2,
+      "name": "data-side",
+      "equals": "left"
+    },
+    {
+      "id": "side-3-right",
+      "kind": "attr",
+      "selector": "#experience [data-entry]",
+      "index": 3,
+      "name": "data-side",
+      "equals": "right"
+    },
+    {
+      "id": "year-pills-6",
+      "kind": "count",
+      "selector": "#experience [data-year-pill]",
+      "op": "==",
+      "value": 6
+    },
+    {
+      "id": "year-pill-first-text",
+      "kind": "text",
+      "selector": "#experience [data-year-pill]",
+      "index": 0,
+      "equals": "2025"
+    },
+    {
+      "id": "year-pill-sticky",
+      "kind": "style",
+      "selector": "#experience [data-year-pill]",
+      "prop": "position",
+      "equals": "sticky"
+    },
+    {
+      "id": "year-pill-top-8",
+      "kind": "style",
+      "selector": "#experience [data-year-pill]",
+      "prop": "top",
+      "equals": "8px"
+    },
+    {
+      "id": "year-pill-z-10",
+      "kind": "style",
+      "selector": "#experience [data-year-pill]",
+      "prop": "z-index",
+      "equals": "10"
+    },
+    {
+      "id": "year-pill-height-24",
+      "kind": "box",
+      "selector": "#experience [data-year-pill]",
+      "prop": "h",
+      "op": "==",
+      "value": 24
+    },
+    {
+      "id": "zigzag-left-entry-left-of-centre-1440",
+      "state": "d1440-light",
+      "kind": "box",
+      "selector": "#experience [data-entry]",
+      "index": 0,
+      "prop": "right",
+      "op": "<",
+      "value": 720
+    },
+    {
+      "id": "zigzag-right-entry-right-of-centre-1440",
+      "state": "d1440-light",
+      "kind": "box",
+      "selector": "#experience [data-entry]",
+      "index": 1,
+      "prop": "x",
+      "op": ">",
+      "value": 720
+    },
+    {
+      "id": "zigzag-entry-2-left-1440",
+      "state": "d1440-dark",
+      "kind": "box",
+      "selector": "#experience [data-entry]",
+      "index": 2,
+      "prop": "right",
+      "op": "<",
+      "value": 720
+    },
+    {
+      "id": "zigzag-entry-3-right-1440",
+      "state": "d1440-dark",
+      "kind": "box",
+      "selector": "#experience [data-entry]",
+      "index": 3,
+      "prop": "x",
+      "op": ">",
+      "value": 720
+    },
+    {
+      "id": "one-column-same-x-390",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "#experience [data-entry]",
+      "index": 1,
+      "prop": "x",
+      "op": "==",
+      "of": {
+        "selector": "#experience [data-entry]",
+        "index": 0,
+        "prop": "x"
+      }
+    },
+    {
+      "id": "one-column-same-x-390-b",
+      "state": "m390-dark",
+      "kind": "box",
+      "selector": "#experience [data-entry]",
+      "index": 3,
+      "prop": "x",
+      "op": "==",
+      "of": {
+        "selector": "#experience [data-entry]",
+        "index": 0,
+        "prop": "x"
+      }
+    },
+    {
+      "id": "entry-x-56-at-390",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "#experience [data-entry]",
+      "index": 0,
+      "prop": "x",
+      "op": "==",
+      "value": 56
+    },
+    {
+      "id": "spine-x-23-at-390",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "#experience [data-spine]",
+      "prop": "x",
+      "op": "==",
+      "value": 23
+    },
+    {
+      "id": "spine-1px",
+      "kind": "box",
+      "selector": "#experience [data-spine]",
+      "prop": "w",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "tick-width-32",
+      "kind": "box",
+      "selector": "#experience [data-tick]",
+      "prop": "w",
+      "op": "==",
+      "value": 32
+    },
+    {
+      "id": "no-h-scroll-390",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "html",
+      "prop": "w",
+      "op": "<=",
+      "value": 390
+    },
+    {
+      "id": "no-h-scroll-390-dark",
+      "state": "m390-dark",
+      "kind": "box",
+      "selector": "html",
+      "prop": "w",
+      "op": "<=",
+      "value": 390
+    },
+    {
+      "id": "tile-32",
+      "kind": "box",
+      "selector": "#experience [data-mark]",
+      "prop": "w",
+      "op": "==",
+      "value": 32
+    },
+    {
+      "id": "tiles-6",
+      "kind": "count",
+      "selector": "#experience [data-mark]",
+      "op": "==",
+      "value": 6
+    },
+    {
+      "id": "real-marks-2",
+      "kind": "count",
+      "selector": "#experience [data-mark] img",
+      "op": "==",
+      "value": 2
+    },
+    {
+      "id": "monogram-tiles-4",
+      "kind": "count",
+      "selector": "#experience [data-mark][data-monogram]",
+      "op": "==",
+      "value": 4
+    },
+    {
+      "id": "monogram-talanton-T",
+      "kind": "text",
+      "selector": "#experience [data-mark][data-monogram]",
+      "index": 0,
+      "equals": "T"
+    },
+    {
+      "id": "mark-gray-at-rest",
+      "kind": "style",
+      "selector": "#experience [data-mark] img",
+      "prop": "filter",
+      "matches": "^grayscale\\((1|100%)\\)$"
+    },
+    {
+      "id": "mark-tile-light-fill",
+      "state": "d1440-light",
+      "kind": "style",
+      "selector": "#experience [data-mark]:has(img)",
+      "prop": "background-color",
+      "equals": "rgb(250, 251, 252)"
+    },
+    {
+      "id": "mark-tile-dark-fill",
+      "state": "d1440-dark",
+      "kind": "style",
+      "selector": "#experience [data-mark]:has(img)",
+      "prop": "background-color",
+      "equals": "rgb(230, 232, 234)"
+    },
+    {
+      "id": "mark-tile-dark-fill-390",
+      "state": "m390-dark",
+      "kind": "style",
+      "selector": "#experience [data-mark]:has(img)",
+      "prop": "background-color",
+      "equals": "rgb(230, 232, 234)"
+    },
+    {
+      "id": "disclosure-buttons-5",
+      "kind": "count",
+      "selector": "#experience button[aria-expanded]",
+      "op": "==",
+      "value": 5
+    },
+    {
+      "id": "disclosure-collapsed-at-rest",
+      "kind": "attr",
+      "selector": "#experience button[aria-expanded]",
+      "name": "aria-expanded",
+      "equals": "false"
+    },
+    {
+      "id": "disclosure-controls",
+      "kind": "attr",
+      "selector": "#experience button[aria-expanded]",
+      "name": "aria-controls",
+      "present": true
+    },
+    {
+      "id": "disclosure-type-button",
+      "kind": "attr",
+      "selector": "#experience button[aria-expanded]",
+      "name": "type",
+      "equals": "button"
+    },
+    {
+      "id": "disclosure-label",
+      "kind": "text",
+      "selector": "#experience button[aria-expanded]",
+      "equals": "Highlights"
+    },
+    {
+      "id": "disclosure-body-hidden-at-rest",
+      "kind": "attr",
+      "selector": "#experience [data-disclosure]",
+      "name": "hidden",
+      "present": true
+    },
+    {
+      "id": "disclosure-target-24-min",
+      "kind": "box",
+      "selector": "#experience button[aria-expanded]",
+      "prop": "h",
+      "op": ">=",
+      "value": 24
+    },
+    {
+      "id": "h2-experience",
+      "kind": "text",
+      "selector": "#experience h2",
+      "equals": "Experience"
+    },
+    {
+      "id": "axe",
+      "kind": "axe",
+      "max": 0
+    }
+  ]
+}
