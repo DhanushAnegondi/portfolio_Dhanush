@@ -54,7 +54,7 @@ Redesign 2026 (branch `feature/redesign-2026`, merged into `main` in the Decembe
 - 2026-12-08: lean cleanup. Repository slimmed, CI added, project `CLAUDE.md` and these notes written, history consolidated on `main` (two commits on top of the initial one: cleanup, then UI fixes), old branches deleted, rollback point kept at `rollback/site-8e131c8` (the cleanup commit, before the UI fixes).
 - 2026-12-10, W15 (64ee0b4, V24a): v3 page replaces the legacy home at `/`; `app/(site)` deleted; the probe kept at `/probe` (D72); every suite retargeted from `/v3`; 46 files in the blast radius.
 - 2026-12-10, W16 (1bbc2d0, V24b): 34 tracked legacy files deleted (`components/site`, `components/ui`, six top-level React Bits components with their CSS, `lib/content.js`, `components.json`); `tailwind.v3.config.js` renamed `tailwind.config.js`.
-- 2026-12-10, W17 (ace0eb8, V24c): eight unused packages removed (`three`, both Fontsource faces, Radix separator and slot plus two transitive Radix packages, `tailwindcss-animate`, `@gsap/react`); `lib/utils.js` deleted; `/` cap 229,064 B (D31).
+- 2026-12-10, W17 (ace0eb8, V24c): seven unused direct dependencies removed (`three`, both Fontsource faces, Radix separator and slot plus two transitive Radix packages, `tailwindcss-animate`, `@gsap/react`); `lib/utils.js` deleted; `/` cap 229,064 B (D31).
 - 2026-12-10, W18 (V25, no commit): audit of the live build, `results/V25/findings.md`: 0 blocker, 5 major, 12 minor.
 - 2026-12-10, W19 (745aad6, 4156f68; V27-A to V27-G): tooltip edge fit, palette tile contrast, theme-toggle INP, card covers (`scripts/make-covers.mjs`), SEO with robots and sitemap (D73), chat focus and failed-send draft restore. Wave end: `/` 205,095 B, `npm test` 1691/1691.
 
