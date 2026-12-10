@@ -1,6 +1,6 @@
 {
   "ticket": "V15b",
-  "route": "/v3",
+  "route": "/",
   "states": ["d1440-light", "d1440-dark", "m390-light", "m390-dark", "d1440-light-reduced"],
   "checks": [
     { "id": "section-heading", "kind": "text", "selector": "#projects h2", "equals": "Projects" },

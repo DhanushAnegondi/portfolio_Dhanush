@@ -12,7 +12,7 @@ import { ab, setup, close } from "../../../lib/tooling/browser.js";
 const arg = (n, d) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : d);
 const base = arg("--base", "http://localhost:3100");
 const only = arg("--only", "repaint,dock,fps").split(",");
-const url = `${base}/v3`;
+const url = `${base}/`;
 const out = {};
 let fails = 0;
 mkdirSync("results/V23", { recursive: true });

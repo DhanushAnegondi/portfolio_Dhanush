@@ -1,6 +1,6 @@
 {
   "ticket": "V21",
-  "route": "/v3/probe?palette=open&q=stream",
+  "route": "/probe?palette=open&q=stream",
   "states": [
     "d1440-light",
     "d1440-dark",

@@ -1,6 +1,6 @@
 {
   "ticket": "V13b",
-  "route": "/v3",
+  "route": "/",
   "states": ["d1440-light", "d1440-dark", "m390-light", "m390-dark", "d1440-light-reduced", "m390-dark-reduced"],
   "checks": [
     { "id": "one-h1", "kind": "count", "selector": "h1", "op": "==", "value": 1 },

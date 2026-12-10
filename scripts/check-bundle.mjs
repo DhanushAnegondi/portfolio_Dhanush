@@ -3,7 +3,7 @@
 // scripts/budget.json shape: { "floor": "<route shown for reference>", "routes": { "<route>": <max gzip bytes> } }.
 // Gzip is zlib default level. "/" is capped at the measured no-regression value 221,375 B (V0a, level 9: 220,939 B; raw bytes identical, 709,549).
 // Framework floor /_not-found measures 136,904 B at default level (V0a level 9: 136,624 B).
-// V6a adds "/v3" with cap = floor + 92160 (90 KB) = 136,904 + 92,160 = 229,064 (V0a floor at the default gzip level this script measures with; level 9 gives 136,624; D31, D69).
+// V6a set the v3 cap (route "/" after the D72 swap; V24c lands it) with cap = floor + 92160 (90 KB) = 136,904 + 92,160 = 229,064 (V0a floor at the default gzip level this script measures with; level 9 gives 136,624; D31, D69).
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import path from 'node:path';

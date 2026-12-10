@@ -21,7 +21,7 @@ const state = () => js(`JSON.stringify((() => {
 })())`);
 
 try {
-  try { ab(session, ["open", `${base}/v3`]); } catch { ab(session, ["open", `${base}/v3`]); }
+  try { ab(session, ["open", `${base}/`]); } catch { ab(session, ["open", `${base}/`]); }
   ab(session, ["set", "viewport", process.argv[3] || "1440", "900"]); // width: 1440 (default) or 390
   ab(session, ["wait", "--load", "load"]);
   ab(session, ["wait", "600"]);

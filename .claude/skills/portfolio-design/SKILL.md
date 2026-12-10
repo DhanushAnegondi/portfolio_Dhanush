@@ -126,6 +126,6 @@ Copied from DESIGN.md Banned.
 
 - The lead owns the dev server (port 3100) and builds; never start one.
 - Write `tests/ui/<ticket>.checks.json`, run it red first (`verify-ui`), then green. Look at every shot, both themes, 390 and 1440, plus reduced motion.
-- `node .claude/skills/hallmark/scripts/sloplint.mjs <changed files> --genre modern-minimal --render --url http://localhost:3100/v3`. Fix every FAIL; waive a REFLEX only with a reason in the stamp.
+- `node .claude/skills/hallmark/scripts/sloplint.mjs <changed files> --genre modern-minimal --render --url http://localhost:3100/` (v3 home is `/`, dev-only probe `/probe`; D72 swap). Fix every FAIL; waive a REFLEX only with a reason in the stamp.
 - Grep your diff for `uppercase`, `tracking-`, `shadow-`, `font-bold`, `transition-all`, `outline-none`, `100vw`, `100vh`, `overflow-x: hidden`, hex colours, middle dots, em dashes and banned names.
 - You never mark your own work passed; `ui-inspector` reviews it.

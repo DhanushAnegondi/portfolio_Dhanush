@@ -1,11 +1,11 @@
 "use client";
 
 // The three heavy islands (chat panel, command palette, README sheet), loaded by next/dynamic (ssr:false) so
-// none of them is in /v3's first-load JS (D31). A dynamically loaded island misses events fired before it
+// none of them is in /'s first-load JS (D31). A dynamically loaded island misses events fired before it
 // mounts, so this file listens for assistant:open, readme:open, palette:open and Ctrl/Cmd+K and "/" itself:
 // the first need starts the load, the event is kept, and once the island has mounted (its own listeners
 // are attached) the event is dispatched again, once. After 4 s the three load anyway, so later clicks are
-// instant. Props are serializable and come from app/(v3)/v3/page.js; never initialOpen (probe-only).
+// instant. Props are serializable and come from app/(v3)/page.js; never initialOpen (probe-only).
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EVENTS, emit } from "@/lib/nav/events";

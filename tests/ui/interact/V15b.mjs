@@ -5,7 +5,7 @@
 import { ab, setup, close } from "../../../lib/tooling/browser.js";
 import fs from "node:fs";
 
-const URL = "http://localhost:3100/v3";
+const URL = "http://localhost:3100/";
 const STATES = [
   { name: "d1440-light", viewport: [1440, 900], theme: "light", motion: "no-preference" },
   { name: "d1440-dark", viewport: [1440, 900], theme: "dark", motion: "no-preference" },

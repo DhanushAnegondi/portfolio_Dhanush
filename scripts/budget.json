@@ -1,11 +1,10 @@
 {
   "floor": "/_not-found",
   "routes": {
-    "/": 230145,
-    "/v3": 229064
+    "/": 230145
   },
   "islands": {
-    "routes": ["/v3", "/"],
+    "routes": ["/"],
     "markers": {
       "Chat": "Writing an answer",
       "CommandPalette": "Turn off / shortcut",

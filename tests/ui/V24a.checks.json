@@ -1,0 +1,17 @@
+{
+  "ticket": "V24a",
+  "route": "/",
+  "states": ["d1440-dark", "m390-light"],
+  "checks": [
+    { "id": "dock-present", "kind": "count", "selector": "nav[data-dock]", "op": "==", "value": 1 },
+    { "id": "one-h1", "kind": "count", "selector": "h1", "op": "==", "value": 1 },
+    { "id": "sec-top", "kind": "exists", "selector": "#top" },
+    { "id": "sec-experience-after-top", "state": "d1440-dark", "kind": "box", "selector": "#experience", "prop": "y", "op": ">", "of": { "selector": "#top", "prop": "y" } },
+    { "id": "sec-projects-after-experience", "state": "d1440-dark", "kind": "box", "selector": "#projects", "prop": "y", "op": ">", "of": { "selector": "#experience", "prop": "y" } },
+    { "id": "sec-stack-after-projects", "state": "d1440-dark", "kind": "box", "selector": "#stack", "prop": "y", "op": ">", "of": { "selector": "#projects", "prop": "y" } },
+    { "id": "sec-contact-after-stack", "state": "d1440-dark", "kind": "box", "selector": "#contact", "prop": "y", "op": ">", "of": { "selector": "#stack", "prop": "y" } },
+    { "id": "sec-now-after-contact", "state": "d1440-dark", "kind": "box", "selector": "#now", "prop": "y", "op": ">", "of": { "selector": "#contact", "prop": "y" } },
+    { "id": "no-robots-meta", "kind": "count", "selector": "meta[name=\"robots\"]", "op": "==", "value": 0 },
+    { "id": "meta-description", "kind": "attr", "selector": "meta[name=\"description\"]", "name": "content", "equals": "Senior Data Engineer in Los Angeles, building batch and streaming pipelines. Ask the assistant about his work." }
+  ]
+}

@@ -5,7 +5,7 @@
 import { ab, setup, close } from "../../../lib/tooling/browser.js";
 
 const base = (process.argv.includes("--base") ? process.argv[process.argv.indexOf("--base") + 1] : "http://localhost:3100");
-const url = `${base}/v3/probe`;
+const url = `${base}/probe`;
 const session = "interact-V21";
 let fails = 0;
 const ev = (src) => {

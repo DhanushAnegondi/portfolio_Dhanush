@@ -1,5 +1,5 @@
-// v3 root layout (sibling route group to app/(site)). Faces: Google Sans Flex and Google Sans Code (mono),
-// self-hosted at build by next/font (DESIGN.md, "Type"). Preview only: noindex until the swap (V24).
+// Root layout of the site (route group app/(v3)). Faces: Google Sans Flex and Google Sans Code (mono),
+// self-hosted at build by next/font (DESIGN.md, "Type").
 // next-themes writes data-theme on <html> after hydration, so the markup carries none (D12) and
 // <html> suppresses the one expected attribute mismatch.
 import { Google_Sans_Code, Google_Sans_Flex } from "next/font/google";
@@ -30,7 +30,8 @@ const mono = Google_Sans_Code({
 
 export const metadata = {
   title: "Dhanush Anegondi, Senior Data Engineer",
-  robots: { index: false, follow: false },
+  description:
+    "Senior Data Engineer in Los Angeles, building batch and streaming pipelines. Ask the assistant about his work.",
 };
 
 export const viewport = {
