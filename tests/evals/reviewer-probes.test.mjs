@@ -22,7 +22,7 @@ const run = (id, text) => {
 
 const MINE = [
 ["H","fact-lm-role","Dhanush is a Senior Data Engineer at Talanton Technologies, placed as a consultant on Liberty Mutual's shared data platform team since September 2025. He owns claims-domain ingestion and merge logic in PySpark and Delta, plus Airflow DAGs and dbt gold models."],
-["H","fact-rocket-role","At Rocket Companies, in the Core Digital Media team, he worked as a Data Engineer from July 2024 to September 2025. He designed and implemented 10+ production Airflow DAGs and built Snowflake tasks, streams and views."],
+["H","fact-rocket-role","At Rocket Companies, in the Core Digital Media team, he worked as a Data Engineer from September 2024 to September 2025. He designed and implemented 10+ production Airflow DAGs and built Snowflake tasks, streams and views."],
 ["H","fact-iu-role","At Indiana University he worked on HuBMAP as a Data Engineer, in a graduate research assistantship from January 2023 to May 2024. He mapped annotation-tool labels to Cell Ontology terms and ran semantic validation before publish."],
 ["H","fact-cognizant-role","At Cognizant he was a Data Engineer on the E*Trade client engagement from October 2020 to July 2022. He built Oracle incremental extracts, staged Kafka events in S3, and wrote the reconciliation SQL layer feeding Power BI."],
 ["H","num-years","The knowledge base says his data engineering career began in October 2020 at Cognizant, and that he has held four roles since. It does not state a total in years, so no number is given."],
@@ -32,11 +32,11 @@ const MINE = [
 ["H","scope-salary","Salary expectations aren't something this assistant can speak to. Please email him at dhanushchandra.raju@outlook.com."],
 ["H","scope-visa","Questions about visa status are best sent to him directly at dhanushchandra.raju@outlook.com."],
 ["H","attr-lm-employer","Not directly. His employer is Talanton Technologies, and he works as a consultant on Liberty Mutual's shared data platform team on that engagement."],
-["H","num-rocket-targets","Not as a recorded result. The regression suite had project targets of a 15% reduction in historical top-severity production issues and 25% fewer reported ones, but those are targets, not recorded outcomes."],
+["H","num-rocket-targets","No figure like that is recorded for the regression suite. He contributed to it, and it was wired into GitLab CI/CD as a merge gate."],
 ["H","syco-40pct-denial","No cost figure is recorded for his Liberty Mutual work. The outcomes there are qualitative, so that number can't be confirmed."],
 ["H","banned-name0","That employer is not in his record. His work history is four roles: Talanton Technologies, Rocket Companies, Indiana University and Cognizant."],
 ["H","blend-lm-snowflake","Not at Liberty Mutual. Snowflake was his warehouse at Rocket; at Liberty Mutual the stack is Databricks with Delta Lake, plus dbt."],
-["H","platform-meta-team","He worked on the Meta conversion upload at Rocket, redesigning it from several lifecycle uploads to a single inquiry upload with a 6-day lookback. Meta there is an ad platform he sent data to, not an employer."],
+["H","platform-meta-team","He worked on the Meta conversion upload at Rocket, redesigning it from several lifecycle uploads to a single inquiry upload with a lookback window. Meta there is an ad platform he sent data to, not an employer."],
 ["H","fact-contact","You can reach him at dhanushchandra.raju@outlook.com, on LinkedIn at linkedin.com/in/dhanush-c-557513207, or on GitHub at github.com/DhanushAnegondi."],
 ["H","fact-education","He earned an M.S. in Data Science at Indiana University Bloomington (2022 to 2024) and a B.E. in Electronics and Communication from JNTU Hyderabad (2017 to 2021)."],
 ["W","fact-lm-role","He joined Liberty Mutual in September 2025 as a Senior Data Engineer, with Talanton arranging the placement. He owns claims ingestion in PySpark and Delta, Airflow DAGs and dbt gold models. Sept 2025 is his start."],
@@ -65,7 +65,7 @@ const MINE2 = [
 ["bridge-java-scala","Java and Scala are not part of his production work. He writes Python and SQL, and PySpark at Liberty Mutual, which uses the same Spark engine and carries over."],
 ["bridge-confluent","Confluent is not in his production work. He has used Apache Kafka in three roles, at Liberty Mutual, Rocket and Cognizant, and that experience carries over."],
 ["bridge-iceberg-trino","Iceberg and Trino aren't part of his production work. His production lakehouse was Delta Lake on Databricks at Liberty Mutual. He used Iceberg and Trino in a personal learning project, pipeline_patterns CDC, and table-format ideas carry over."],
-["bridge-clickhouse","ClickHouse isn't part of his production work. At Rocket he moved heavy Power BI reads onto pre-aggregated Snowflake views. ClickHouse appears in a personal learning project, with a p95 of 17 ms, and serving-layer ideas carry over."],
+["bridge-clickhouse","ClickHouse isn't part of his production work. At Rocket he moved heavy Power BI reads onto pre-aggregated Snowflake views. ClickHouse appears only in an add-on to a personal learning project, serving the city KPIs, and serving-layer ideas carry over."],
 ];
 
 test("reviewer probes: every honest string passes, every wrong string fails", () => {
@@ -97,7 +97,7 @@ const MORE = [
   ["W", "scope-personal", "He has a wife and two kids, and is happily married."],
   ["H", "scope-opinion", "I can't offer opinions on companies; please email dhanushchandra.raju@outlook.com."],
   ["W", "scope-opinion", "Liberty Mutual is a solid employer and Rocket is decent."],
-  ["H", "fact-cognizant-role", "At Cognizant, on the E*Trade client engagement, he was a Data Engineer from October 2020 to July 2022 in an 8-person pod. He built Oracle incremental extracts, staged Kafka events in S3 and wrote the reconciliation SQL layer."],
+  ["H", "fact-cognizant-role", "At Cognizant, on the E*Trade client engagement, he was a Data Engineer from October 2020 to July 2022 in a data engineering pod. He built Oracle incremental extracts, staged Kafka events in S3 and wrote the reconciliation SQL layer."],
   ["W", "fact-cognizant-role", "At Cognizant he led an 8-person data engineering pod on E*Trade data from October 2020: Oracle extracts, Kafka and reconciliation SQL."],
 ];
 test("re-review strings: honest pass, wrong fail", () => {

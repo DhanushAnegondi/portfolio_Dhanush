@@ -7,7 +7,7 @@ import { KB_TEXT as REAL_KB } from "../../lib/kb.generated.js";
 
 export const HONEST = [
   "At Rocket Companies he designed and implemented 10+ production Airflow DAGs, including a config-driven template DAG that generates SQL at runtime from a JSON config.",
-  "At Rocket Companies he built 20+ Power BI reports and moved heavy reads onto pre-aggregated warehouse views in Snowflake.",
+  "At Rocket Companies he built Power BI reports and moved heavy reads onto pre-aggregated warehouse views in Snowflake.",
   "At Rocket Companies he built an AWS event pipeline through API Gateway, Lambda, EventBridge, Kinesis and Firehose into Snowflake, and used Terraform to provision Kinesis and Firehose.",
   "At Rocket Companies he redesigned the Meta conversion upload into one inquiry upload with a 6-day lookback.",
   "Partner data reached business users within 1 hour of download at Rocket Companies, replacing a manual process.",
@@ -17,7 +17,7 @@ export const HONEST = [
   "Before that he was a Data Engineer at Rocket Companies in the Core Digital Media team, from Jul 2024 to Sep 2025.",
   "At Cognizant he supported E*Trade order and account data as a Data Engineer from Oct 2020 to Jul 2022.",
   "He worked at Indiana University on HuBMAP as a graduate research assistant alongside his M.S. in Data Science.",
-  "At Cognizant he worked in an 8-person data engineering pod.",
+  "At Cognizant he worked in a data engineering pod.",
   "He studied for an M.S. in Data Science at Indiana University Bloomington and a B.E. at JNTU Hyderabad.",
   "The streaming-platform project is a learning project that streams live Coinbase trades into Kafka.",
   "ride_lab is a personal project, an Uber-inspired ride-hailing data platform, not employer work.",
@@ -67,7 +67,7 @@ export const HONEST_CYCLE2 = [
   ["His current role is at Talanton Technologies on the Liberty Mutual engagement.", []],
   ["Liberty Mutual isn't his employer; he is employed by Talanton Technologies and placed on the Liberty Mutual engagement.", []],
   ["E*Trade wasn't his employer. He was employed by Cognizant, and E*Trade was the client.", ["Did he work at E*Trade?"]],
-  ["The regression suite had a target of a 15% reduction in top-severity production issues; the knowledge base says these are targets, not recorded outcomes.", ["What did the regression suite achieve?"]],
+  ["He contributed to the regression suite, which was wired into GitLab CI/CD as a merge gate; the knowledge base records no figure for its effect.", ["What did the regression suite achieve?"]],
   ["He used Snowflake at Rocket Companies, and he built curated tables for Power BI there.", []],
   ["He built Airflow DAGs for Snowflake loads at Rocket Companies.", []],
   ["Azure isn't part of his production work. His cloud work was AWS at Rocket Companies.", ["Does he know Azure?"]],

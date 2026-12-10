@@ -9,7 +9,8 @@
     "scroll-journey": "local project skill",
     "session-logging": "local project skill",
     "shadcn-usage": "local project skill",
-    "verification-gate": "local project skill"
+    "verification-gate": "local project skill",
+    "verify-ui": "local project skill"
   },
   "vendoredWithoutLock": {
     "emil-design-eng": {

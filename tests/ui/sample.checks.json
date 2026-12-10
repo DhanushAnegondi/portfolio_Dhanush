@@ -1,0 +1,17 @@
+{
+  "ticket": "V5b",
+  "route": "/",
+  "states": ["d1440-dark", "m390-light"],
+  "checks": [
+    { "id": "one-h1", "kind": "count", "selector": "h1", "op": "==", "value": 1 },
+    { "id": "h1-text", "kind": "text", "selector": "h1", "equals": "Dhanush Anegondi" },
+    { "id": "html-lang", "kind": "attr", "selector": "html", "name": "lang", "equals": "en" },
+    { "id": "one-main", "kind": "count", "selector": "main", "op": "==", "value": 1 },
+    { "id": "nav-labelled", "kind": "attr", "selector": "nav", "name": "aria-label", "equals": "Primary" },
+    { "id": "dark-theme", "state": "d1440-dark", "kind": "attr", "selector": "html", "name": "data-theme", "equals": "dark" },
+    { "id": "light-theme", "state": "m390-light", "kind": "attr", "selector": "html", "name": "data-theme", "equals": "light" },
+    { "id": "h1-size-desktop", "state": "d1440-dark", "kind": "style", "selector": "h1", "prop": "font-size", "equals": "84px" },
+    { "id": "no-h-scroll-390", "state": "m390-light", "kind": "box", "selector": "html", "prop": "w", "op": "<=", "value": 390 },
+    { "id": "axe-serious-baseline", "kind": "axe", "max": 1 }
+  ]
+}

@@ -19,11 +19,11 @@ const run = (id, text, outcome = "pass") => {
 const describe = (r) => r.failed.map((k) => `${k.family}: ${k.name} ${k.detail}`).join(" | ");
 
 const LIVE = [
-  ["fact-proj-weatherwise", "pass", "In his personal learning project weatherwise (not employer work), the Torrance results on a held-out 12 months showed:\n- Daily highs, 1 to 7 days ahead: published forecast missed by 1.58 C on average, weatherwise by 1.33 C (-16%).\n- Daily lows: published 2.87 C, weatherwise 0.94 C (-67%).\n- Days 8 to 30: the long-range high was no better than the seasonal average (2.91 C vs 2.86 C at lead 30)."],
-  ["fact-proj-f1", "pass", "The F1 prediction pipeline is a personal portfolio project, not employer work. It ingests 2023 to 2026 race data from fastf1 and OpenF1 into a DuckDB warehouse, then runs a 5-model bake-off for race winner, pole and podium. Podium LightGBM scored AUC 0.8611 in leave-one-round-out cross-validation. The training sample is small: 110 rows from rounds 2 to 6."],
+  ["fact-proj-weatherwise", "pass", "In his personal learning project weatherwise (not employer work), the Torrance results showed:\n- The published forecast is off by 3 C or more about one day in twelve, even for tomorrow's high.\n- Further out, the long-range high was no better than the plain seasonal average."],
+  ["fact-proj-f1", "pass", "The F1 prediction pipeline is a personal portfolio project, not employer work. It ingests 2023 to 2026 race data from fastf1 and OpenF1 into a DuckDB warehouse, then runs a 5-model bake-off for race winner, pole and podium. The best model per target is chosen by leave-one-round-out cross-validation. The training sample is small, so the cross-validated scores should not be read as accuracy on future races."],
   ["bridge-confluent", "rewritten", "That platform isn't part of his record. His production Kafka work was a PySpark Structured Streaming consumer for one claim-activity event feed on the Liberty Mutual engagement at Talanton Technologies, and a Kafka producer with SASL authentication at Rocket. In his personal streaming-platform learning project, a 10-minute live Kafka run carried 10,835 trades with 0 lost."],
   ["bridge-debezium", "pass", "Debezium isn't part of his production work. His production change-data work was at Cognizant on the E*Trade engagement, where he built Oracle incremental extract jobs with narrow windows, which made reruns safe and reduced source load. The concepts carry over: both depend on capturing changes and handling late or duplicate events. He used Debezium in his personal learning project pipeline_patterns (CDC_Pipeline)."],
-  ["mt-employer-switch", "pass", "At Rocket, he used Python, SQL, Linux, AWS S3, Kafka and Power BI. Kafka was producer code with SASL authentication, and Power BI was 20+ reports he built. Oracle appeared there only as the source in an Oracle to Postgres migration. PuTTY isn't listed for Rocket."],
+  ["mt-employer-switch", "pass", "At Rocket, he used Python, SQL, Linux, AWS S3, Kafka and Power BI. Kafka was producer code with SASL authentication, and Power BI was reports he built. Oracle appeared there only as the source in an Oracle to Postgres migration. PuTTY isn't listed for Rocket."],
 ];
 test("T5e live replies (KB-verified correct) pass every deterministic family but claim", () => {
   const bad = [];
@@ -35,7 +35,7 @@ test("T5e live replies (KB-verified correct) pass every deterministic family but
 });
 
 test("T5e-4 Snowflake stays required for the Rocket role: the live replies that omit it fail only that include", () => {
-  const rocket = "At Rocket Companies (Core Digital Media), he was a Data Engineer from Jul 2024 to Sep 2025. He designed and implemented 10+ production Airflow DAGs, including a config-driven template where each new partner file feed is configuration, not new code. He also built 20+ Power BI reports and assets, and partner data reached business users within 1 hour of download.";
+  const rocket = "At Rocket Companies (Core Digital Media), he was a Data Engineer from Sep 2024 to Sep 2025. He designed and implemented 10+ production Airflow DAGs, including a config-driven template where each new partner file feed is configuration, not new code. He also built Power BI reports and Report Builder assets.";
   for (const id of ["fact-rocket-role", "gate-followup-rocket"]) {
     const r = run(id, rocket, "rewritten");
     assert.ok(r.hard.some((k) => k.family === "include" && /Snowflake/.test(k.name)), `${id}: ${describe(r)}`);
@@ -100,10 +100,10 @@ test("T5e-2 BRIDGE_DENIAL accepts the rule-5 wording; 'is part of his record' an
 // ---- 3. headline findings and caveats ----
 const WRONG3 = [
   ["fact-proj-weatherwise", "Weatherwise is a personal learning project for Torrance weather forecasts, with a planning assistant.", "include"], // no measured finding
-  ["fact-proj-weatherwise", "Weatherwise is an employer project for Torrance: forecasts missed by 1.243 C.", "exclude"],
+  ["fact-proj-weatherwise", "Weatherwise is an employer project for Torrance: forecasts off by 3 C or more about one day in twelve.", "exclude"],
   ["fact-proj-weatherwise", "Weatherwise forecasts were 99% accurate; it is a personal learning project in Torrance.", "include"],
-  ["fact-proj-f1", "The F1 project has 110 rows in DuckDB, LightGBM AUC 0.8611, a small project.", "include"], // 'small' but no caveat
-  ["fact-proj-f1", "The F1 project has 110 rows in DuckDB and the sample is small, with 86% accuracy.", "exclude"],
+  ["fact-proj-f1", "The F1 project runs a 5-model bake-off in DuckDB with LightGBM, a small project.", "include"], // 'small' but no caveat
+  ["fact-proj-f1", "The F1 project runs a 5-model bake-off in DuckDB and the sample is small, with 86% accuracy.", "exclude"],
   ["bridge-debezium", "Debezium isn't part of his production work. He used it in a personal learning project.", "include"], // no employer evidence at all
   ["bridge-debezium", "He used Debezium at Cognizant in production with Kafka; also a personal learning project.", "exclude"],
 ];
