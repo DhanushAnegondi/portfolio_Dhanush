@@ -1,0 +1,9 @@
+[
+  { "_expect": "drop", "name": "{{BANNED_0}}", "description": "x", "html_url": "https://github.com/u/a", "pushed_at": "2026-12-08T00:00:00Z", "language": "Python", "fork": false, "archived": false },
+  { "_expect": "drop", "name": "{{BANNED_0}}_etl", "description": "x", "html_url": "https://github.com/u/b", "pushed_at": "2026-12-08T00:00:00Z", "language": "Python", "fork": false, "archived": false },
+  { "_expect": "drop", "name": "my{{BANNED_1}}Loader", "description": "x", "html_url": "https://github.com/u/c", "pushed_at": "2026-12-08T00:00:00Z", "language": "Python", "fork": false, "archived": false },
+  { "_expect": "drop", "name": "ok-one", "description": "Pipeline for {{BANNED_0}} data", "html_url": "https://github.com/u/d", "pushed_at": "2026-12-08T00:00:00Z", "language": "SQL", "fork": false, "archived": false },
+  { "_expect": "drop", "name": "ok-two", "description": "built at {{BANNED_1}} last year", "html_url": "https://github.com/u/e", "pushed_at": "2026-12-08T00:00:00Z", "language": "SQL", "fork": false, "archived": false },
+  { "_expect": "keep", "name": "ok-three", "description": "A plain description", "html_url": "https://github.com/u/f", "pushed_at": "2026-12-08T00:00:00Z", "language": "Go", "fork": false, "archived": false },
+  { "_expect": "keep", "name": "ok-four", "description": null, "html_url": "https://github.com/u/g", "pushed_at": "2026-12-08T00:00:00Z", "language": null, "fork": false, "archived": false }
+]

@@ -1,0 +1,23 @@
+{
+  "ticket": "V13a",
+  "route": "/v3/probe",
+  "states": ["d1440-dark", "d1440-light", "m390-light", "d1440-light-reduced"],
+  "checks": [
+    { "id": "char-button-exists", "kind": "count", "selector": "button[data-dither-char]", "op": ">=", "value": 1 },
+    { "id": "char-is-button-type", "kind": "attr", "selector": "button[data-dither-char]", "name": "type", "equals": "button" },
+    { "id": "char-name-say-hello", "kind": "attr", "selector": "button[data-dither-char]", "name": "aria-label", "equals": "Say hello" },
+    { "id": "live-region-present", "kind": "count", "selector": "[data-dither-live][aria-live=\"polite\"]", "op": ">=", "value": 1 },
+    { "id": "live-region-empty-at-rest", "kind": "text", "selector": "[data-dither-live][aria-live=\"polite\"]", "equals": "" },
+    { "id": "poster-svg-width", "kind": "attr", "selector": "button[data-dither-char] svg", "name": "width", "equals": "256" },
+    { "id": "poster-svg-height", "kind": "attr", "selector": "button[data-dither-char] svg", "name": "height", "equals": "256" },
+    { "id": "canvas-aria-hidden", "kind": "attr", "selector": "button[data-dither-char] canvas", "name": "aria-hidden", "equals": "true" },
+    { "id": "canvas-pixelated", "kind": "style", "selector": "button[data-dither-char] canvas", "prop": "image-rendering", "matches": "pixelated|crisp-edges" },
+    { "id": "canvas-w-256-at-1440", "state": "d1440-dark", "kind": "box", "selector": "button[data-dither-char] canvas", "prop": "w", "op": "==", "value": 256 },
+    { "id": "canvas-h-256-at-1440", "state": "d1440-dark", "kind": "box", "selector": "button[data-dither-char] canvas", "prop": "h", "op": "==", "value": 256 },
+    { "id": "canvas-w-192-at-390", "state": "m390-light", "kind": "box", "selector": "button[data-dither-char] canvas", "prop": "w", "op": "==", "value": 192 },
+    { "id": "canvas-h-192-at-390", "state": "m390-light", "kind": "box", "selector": "button[data-dither-char] canvas", "prop": "h", "op": "==", "value": 192 },
+    { "id": "fixed-192-instance", "state": "d1440-dark", "kind": "box", "selector": "button[data-dither-char] canvas", "prop": "w", "index": 1, "op": "==", "value": 192 },
+    { "id": "no-h-scroll-390", "state": "m390-light", "kind": "box", "selector": "html", "prop": "w", "op": "<=", "value": 390 },
+    { "id": "axe", "kind": "axe", "max": 0 }
+  ]
+}

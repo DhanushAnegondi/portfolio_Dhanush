@@ -5,6 +5,7 @@ import Projects from "@/components/home/sections/Projects";
 import Stack from "@/components/home/sections/Stack";
 import Contact from "@/components/home/sections/Contact";
 import Now from "@/components/home/sections/Now";
+import Dock from "@/components/home/Dock";
 
 export const revalidate = 900;
 
@@ -17,6 +18,7 @@ export default function V3Page() {
       <Stack />
       <Contact />
       <Now />
+      <Dock />
     </main>
   );
 }
