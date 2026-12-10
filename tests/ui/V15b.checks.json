@@ -1,0 +1,22 @@
+{
+  "ticket": "V15b",
+  "route": "/v3",
+  "states": ["d1440-light", "d1440-dark", "m390-light", "m390-dark", "d1440-light-reduced"],
+  "checks": [
+    { "id": "section-heading", "kind": "text", "selector": "#projects h2", "equals": "Projects" },
+    { "id": "cards-6", "kind": "count", "selector": "#projects [data-project-card]", "op": "==", "value": 6 },
+    { "id": "first-card-title", "kind": "text", "selector": "#projects [data-project-card] h3", "equals": "Streaming platform" },
+    { "id": "readme-buttons-6", "kind": "count", "selector": "#projects button[data-action=\"readme\"]", "op": "==", "value": 6 },
+    { "id": "two-columns-1440", "state": "d1440-light", "kind": "box", "selector": "#projects [data-project-card]", "index": 1, "prop": "x", "op": ">", "of": { "selector": "#projects [data-project-card]", "index": 0, "prop": "right" } },
+    { "id": "one-column-390", "state": "m390-light", "kind": "box", "selector": "#projects [data-project-card]", "index": 1, "prop": "x", "op": "==", "of": { "selector": "#projects [data-project-card]", "index": 0, "prop": "x" } },
+    { "id": "no-h-scroll-390", "state": "m390-dark", "kind": "box", "selector": "html", "prop": "w", "op": "<=", "value": 390 },
+    { "id": "one-sheet", "kind": "count", "selector": "dialog[data-readme-sheet]", "op": "==", "value": 1 },
+    { "id": "sheet-role-dialog", "kind": "attr", "selector": "dialog[data-readme-sheet]", "name": "role", "equals": "dialog" },
+    { "id": "sheet-aria-modal", "kind": "attr", "selector": "dialog[data-readme-sheet]", "name": "aria-modal", "equals": "true" },
+    { "id": "sheet-closed-at-rest", "kind": "style", "selector": "dialog[data-readme-sheet]", "prop": "display", "equals": "none" },
+    { "id": "sheet-body-lenis-prevent", "kind": "attr", "selector": "dialog[data-readme-sheet] [data-readme-body]", "name": "data-lenis-prevent", "present": true },
+    { "id": "sheet-body-scrolls", "kind": "style", "selector": "dialog[data-readme-sheet] [data-readme-body]", "prop": "overflow-y", "equals": "auto" },
+    { "id": "sheet-close-button", "kind": "attr", "selector": "dialog[data-readme-sheet] button[data-readme-close]", "name": "aria-label", "equals": "Close README" },
+    { "id": "axe", "kind": "axe", "max": 0 }
+  ]
+}
