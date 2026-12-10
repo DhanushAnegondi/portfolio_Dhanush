@@ -41,9 +41,9 @@ export function findBadParses(src) {
     const v = m[1];
     const via = [
       new RegExp(`${PARSE}\\(\\s*${v}\\b`),
-      new RegExp(`${UNARY_START}\\+\\s*${v}\\b`),
-      new RegExp(`\\b${v}\\s*\\*\\s*1(?![\\d.])`),
-      new RegExp(`(?<![\\w.])1\\s*\\*\\s*${v}\\b`),
+      new RegExp(`${UNARY_START}\\+\\s*\\(*\\s*${v}\\b`),
+      new RegExp(`(?<![\\w.])${v}(?:\\s*\\.\\s*trim\\(\\s*\\))?\\s*\\)*\\s*\\*\\s*1(?![\\d.])`),
+      new RegExp(`(?<![\\w.])1\\s*\\*\\s*\\(*\\s*${v}\\b`),
     ];
     if (via.some((re) => re.test(src))) bad.push(`${v} -> parse`);
   }
@@ -99,4 +99,31 @@ test("detector leaves string concatenation, other multipliers and toMs alone", (
     'const x = cs.getPropertyValue("--dur-2") ?? "";\nconst y = n * 1.5;',
   ];
   for (const f of clean) assert.deepEqual(findBadParses(f), [], f);
+});
+
+// V25-09: parentheses or .trim() around the variable must not hide the coercion.
+test("detector flags a parenthesised or trimmed variable in *1, 1* and unary plus", () => {
+  const head = "const raw = cs.getPropertyValue(\"--dur-2\");\n";
+  const fixtures = [
+    "const v = (raw) * 1;",
+    "const v = (raw.trim()) * 1;",
+    "const v = raw.trim() * 1;",
+    "const v = 1 * (raw);",
+    "const v = 1 * raw.trim();",
+    "const v = +(raw);",
+    "const v = +raw.trim();",
+  ];
+  for (const f of fixtures) assert.ok(findBadParses(head + f).length >= 1, f);
+});
+
+test("detector leaves a parenthesised variable with another multiplier or name alone", () => {
+  const head = "const raw = cs.getPropertyValue(\"--dur-2\");\n";
+  const clean = [
+    "const v = (raw) * 10;",
+    "const v = (raw.trim()) * 1.5;",
+    "const v = (rawer) * 1;",
+    "const v = 1 * (other.raw);",
+    "const v = toMs((raw), 200) * 1;",
+  ];
+  for (const f of clean) assert.deepEqual(findBadParses(head + f), [], f);
 });

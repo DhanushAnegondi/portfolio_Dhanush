@@ -218,7 +218,7 @@ test('failure (timeout): a hung fetch is aborted, throws at runtime and falls ba
 
 test('a successful fetch with nothing recent is ok with an empty list, not a failure', async () => {
   const out = await run(okFetch([row({ pushed_at: iso(NOW - 30 * DAY) })]), PROD);
-  assert.deepEqual(out, { ok: true, source: 'rest', repos: [] });
+  assert.deepEqual(out, { ok: true, source: 'rest', repos: [], fetchedAt: '2026-12-09T12:00:00.000Z' });
 });
 
 // ---- GITHUB_DATA ------------------------------------------------------------------------------

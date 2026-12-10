@@ -55,7 +55,8 @@ export default function Dock() {
   const [active, setActive] = useState(null);
   const [hover, setHover] = useState(-1);
   const [chatFocused, setChatFocused] = useState(false);
-  const [modalOpen, setModalOpen] = useState(false);
+  // Modals nest (README sheet, then the palette over it): a depth counter like bindModalScroll in lib/nav/events.js.
+  const [modalDepth, setModalDepth] = useState(0);
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return undefined;
@@ -116,8 +117,8 @@ export default function Dock() {
   // Hidden under any modal (palette, README sheet) at every width. flushSync so the dock is back in layout (display, so no
   // visibility transition can leave it unfocusable) before the modal returns focus to its opener, which may be a dock link.
   useEffect(() => {
-    const onOpen = () => setModalOpen(true);
-    const onClose = () => flushSync(() => setModalOpen(false));
+    const onOpen = () => setModalDepth((d) => d + 1);
+    const onClose = () => flushSync(() => setModalDepth((d) => Math.max(0, d - 1)));
     window.addEventListener(EVENTS.MODAL_OPEN, onOpen);
     window.addEventListener(EVENTS.MODAL_CLOSE, onClose);
     return () => {
@@ -146,7 +147,7 @@ export default function Dock() {
   return (
     <div
       data-dock-wrap
-      data-modal={modalOpen ? "true" : "false"}
+      data-modal={modalDepth > 0 ? "true" : "false"}
       className="data-[modal=true]:hidden pointer-events-none fixed inset-x-0 bottom-[calc(var(--dock-offset)+env(safe-area-inset-bottom,0px))] z-dock flex justify-center px-2"
     >
       <nav
@@ -208,7 +209,8 @@ export default function Dock() {
             variant="icon"
             aria-label="Toggle theme"
             className="size-11 sm:size-9"
-            onClick={() => switchTheme(resolvedTheme === "dark" ? "light" : "dark")}
+            // The next theme comes from <html> at click time, not React state: a second click before the re-render must flip back.
+            onClick={() => switchTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark")}
           >
             <Moon aria-hidden="true" size={20} className="dark:hidden" />
             <Sun aria-hidden="true" size={20} className="hidden dark:block" />

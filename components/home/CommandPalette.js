@@ -20,7 +20,7 @@ import { prefersReducedMotion } from "@/lib/motion/reduced";
 import { getLenis } from "@/lib/motion/registry";
 import { cn } from "@/lib/ui/cn";
 
-// There is no per-project anchor yet (PLAN s3 has #projects only), so a project row scrolls to Projects.
+// A project row scrolls to its card (id project-<slug>, ProjectCard); the section is the fallback when the card is absent.
 const PROJECTS_ANCHOR = "projects";
 const SECTION_ICONS = { top: House, experience: Briefcase, projects: FolderKanban, stack: Layers, contact: Mail, now: Clock };
 const SCROLL_SECONDS = 1.1;
@@ -52,7 +52,7 @@ function goToSection(id) {
 
 function runAction(action) {
   if (action.type === "section") goToSection(action.id);
-  else if (action.type === "project") goToSection(PROJECTS_ANCHOR);
+  else if (action.type === "project") goToSection(document.getElementById(`project-${action.slug}`) ? `project-${action.slug}` : PROJECTS_ANCHOR);
   else if (action.type === "ask") emit(document, EVENTS.ASSISTANT_OPEN, { source: "palette", text: action.text });
   else if (action.type === "link") {
     if (/^https?:\/\//i.test(action.href)) window.open(action.href, "_blank", "noopener,noreferrer");

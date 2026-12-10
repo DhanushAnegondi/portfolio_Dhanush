@@ -3,7 +3,7 @@
 // focus only where lib/logos.js says it holds 3:1 on every ground (else --fg); a skill with no mark is a text
 // tile. The "where used" tooltip names the roles and projects of the kb's Where cell, nothing else
 // (lib/logos.js expandWhere). Server component; two client islands: the tooltip, and roving-group (one Tab
-// stop per group, arrow keys, the tap line for touch; D70). Items are buttons, 40px at least, the name clamped
+// stop per group, arrow keys, the tap line for touch; D70). Items are buttons, 40px at least (44px on a coarse pointer, V25-16), the name clamped
 // to two lines (the full name stays the accessible name). V23-1: the Reveal wraps the section's inner content,
 // never the <section id="stack"> itself, so the dock jump target is not inside a translated wrapper (Lenis
 // measured it 12px low).
@@ -44,7 +44,7 @@ function Item({ skill, grounds, first }) {
           data-where={where}
           data-logo={logo.kind}
           style={{ "--brand": brand || "var(--fg)" }}
-          className="group flex min-h-10 w-full items-center gap-2 rounded-2 px-2 py-1 text-left text-small text-fg transition-colors duration-1 ease-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-surface"
+          className="group flex min-h-10 [@media(pointer:coarse)]:min-h-11 w-full items-center gap-2 rounded-2 px-2 py-1 text-left text-small text-fg transition-colors duration-1 ease-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-surface"
         >
           {logo.kind === "icon" ? (
             <svg
