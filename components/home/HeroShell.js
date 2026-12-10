@@ -4,11 +4,14 @@
 // held 1600ms, otherwise the Ask button), the Ask click (assistant:open) and the character. Refs only in the
 // hot path. Hero.js stays a server component (it reads kb/ through getHero) and passes its content as children.
 import { useCallback, useEffect, useRef } from "react";
-import DitherCharacter from "@/components/home/DitherCharacter";
+import dynamic from "next/dynamic";
 import { EVENTS, emit } from "@/lib/nav/events";
 import { prefersReducedMotion } from "@/lib/motion/reduced";
 
 const TAP_HOLD_MS = 1600;
+
+// The character loads after first paint (V23w); its box (192, 256 from md) is reserved so the hero never shifts.
+const DitherCharacter = dynamic(() => import("@/components/home/DitherCharacter"), { ssr: false });
 
 export default function HeroShell({ children }) {
   const secRef = useRef(null);
@@ -76,7 +79,9 @@ export default function HeroShell({ children }) {
       className="-mt-12 flex flex-col md:-mt-8 md:grid md:grid-cols-12 md:items-center md:gap-x-6"
     >
       <div className="mb-6 self-end md:col-span-4 md:col-start-9 md:row-start-1 md:mb-0 md:justify-self-center">
-        <DitherCharacter target={target} />
+        <div className="h-[192px] w-[192px] md:h-[256px] md:w-[256px]">
+          <DitherCharacter target={target} />
+        </div>
       </div>
       {children}
     </section>

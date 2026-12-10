@@ -1,23 +1,11 @@
-// Projects (V15b): the six folder cards of getProjects() (D53 order) in a grid, plus the one README sheet
-// they all open. The sheet is a client island that gets only the serializable fields it shows.
+// Projects (V15b): the six folder cards of getProjects() (D53 order) in a grid. The one README sheet they
+// open is mounted by components/home/Islands.js (V23w), loaded on first need.
 import Reveal from "../Reveal";
 import ProjectCard from "../ProjectCard";
-import ReadmeSheet from "../ReadmeSheet";
 import { getProjects } from "@/lib/home/content";
-import { treeRows } from "@/lib/home/tree";
 
 export default function Projects() {
   const projects = getProjects();
-  const sheet = projects.map((p) => ({
-    slug: p.slug,
-    title: p.title,
-    kind: p.kind,
-    summary: p.summary,
-    highlights: p.highlights,
-    stack: p.stack,
-    repo: p.repo,
-    rows: treeRows(p.tree),
-  }));
   return (
     <section id="projects" aria-labelledby="projects-title">
       <Reveal>
@@ -30,7 +18,6 @@ export default function Projects() {
           ))}
         </div>
       </Reveal>
-      <ReadmeSheet projects={sheet} />
     </section>
   );
 }

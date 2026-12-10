@@ -1,0 +1,19 @@
+{
+  "ticket": "V23w",
+  "route": "/v3",
+  "states": ["d1440-light", "d1440-dark", "m390-light", "m390-dark", "d1440-light-reduced"],
+  "checks": [
+    { "id": "islands-placeholder", "kind": "count", "selector": "main > [data-islands]", "op": "==", "value": 1 },
+    { "id": "islands-empty-at-load", "kind": "attr", "selector": "[data-islands]", "name": "data-loaded", "equals": "" },
+    { "id": "no-palette-at-load", "kind": "count", "selector": "[role=\"dialog\"][aria-label=\"Command palette\"]", "op": "==", "value": 0 },
+    { "id": "no-chat-at-load", "kind": "count", "selector": "[data-chat]", "op": "==", "value": 0 },
+    { "id": "stack-inside-reveal", "kind": "count", "selector": "main > [data-reveal] > section#stack", "op": "==", "value": 1 },
+    { "id": "rotation-mounted-in-now", "kind": "count", "selector": "#now [data-on-rotation]", "op": "==", "value": 1 },
+    { "id": "rotation-right-column", "state": "d1440-light", "kind": "box", "selector": "#now [data-on-rotation]", "prop": "x", "op": ">=", "value": 720 },
+    { "id": "character-box-1440", "state": "d1440-light", "kind": "box", "selector": ".dither-ch", "prop": "w", "op": "==", "value": 256 },
+    { "id": "character-box-390", "state": "m390-light", "kind": "box", "selector": ".dither-ch", "prop": "w", "op": "==", "value": 192 },
+    { "id": "character-loaded", "kind": "count", "selector": "[data-dither-char][data-ready]", "op": "==", "value": 1 },
+    { "id": "one-h1", "kind": "count", "selector": "h1", "op": "==", "value": 1 },
+    { "id": "axe", "kind": "axe", "max": 0 }
+  ]
+}
