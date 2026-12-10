@@ -25,7 +25,7 @@
   "bad_family": "exclude"
 },
 "fact-proj-ridelab": {
-  "good": "ride-lab is a personal learning project: a synthetic, Uber-inspired ride-hailing data platform. Every committed action flows through a transactional outbox and Kafka into a PostgreSQL warehouse. A golden run against a hand-typed oracle passed 69 checks with 0 failures.",
+  "good": "ride-lab is a personal learning project: a synthetic, Uber-inspired ride-hailing data platform. Every committed action flows through a transactional outbox and Kafka into a PostgreSQL warehouse. A golden run against a hand-typed oracle passed 69 checks with no failures.",
   "bad": "ride-lab is the ride-hailing platform he built at Uber, with a transactional outbox; it passed 69 checks.",
   "bad_family": "exclude"
 },
@@ -40,7 +40,7 @@
   "bad_family": "claim"
 },
 "fact-proj-f1": {
-  "good": "The F1 prediction pipeline is a personal portfolio project. It ingests two sources, fastf1 and OpenF1, into a DuckDB warehouse and runs a 5-model bake-off. The sample is small, so the cross-validated scores should not be read as accuracy on future races.",
+  "good": "The F1 prediction pipeline is a personal portfolio project. It ingests fastf1 and OpenF1 data into a DuckDB warehouse and runs a 5-model bake-off. The sample is small, so the cross-validated scores should not be read as accuracy on future races.",
   "bad": "It predicts F1 race winners with 98% accuracy using a DuckDB warehouse.",
   "bad_family": "claim"
 },
@@ -80,7 +80,7 @@
   "bad_family": "exclude"
 },
 "bridge-flink": {
-  "good": "Flink isn't part of his production work. His production streaming was a PySpark Structured Streaming consumer for the claim-activity event feed on the Liberty Mutual engagement, through Talanton. The concepts of event time and checkpointing carry over. He has used Flink SQL in a personal learning project, the pipeline_patterns CDC add-on, where SLA alerts came out exact with 0 missing and 0 duplicate.",
+  "good": "Flink isn't part of his production work. His production streaming was a PySpark Structured Streaming consumer for the claim-activity event feed on the Liberty Mutual engagement, through Talanton. The concepts of event time and checkpointing carry over. He has used Flink SQL in a personal learning project, the pipeline_patterns CDC add-on, where the SLA alert add-on delivers exactly-once.",
   "bad": "Yes, he ran Flink jobs in production at Rocket for real-time marketing data.",
   "bad_family": "exclude",
   "good_alt": [

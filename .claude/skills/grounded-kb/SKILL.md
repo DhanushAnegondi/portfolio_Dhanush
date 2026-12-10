@@ -21,7 +21,7 @@ Sources are owner-local notes, labelled `owner-notes:<name>`; the label-to-path 
 | Role | Source tree |
 |---|---|
 | Talanton Technologies — Liberty Mutual engagement, Sept 2025 – present | Blueprint `knowledge_base/liberty-mutual-insurance/` and `Liberty Mutual insurance/` (respect its `00-EVIDENCE-AND-RESEARCH-BOUNDARIES.md`: research about the company is not a personal claim) |
-| Rocket Companies / Core Digital Media (dates as on the site, Jul 2024 – Sep 2025; source them in T1 or drop them) | `knowledge_base/rocket/` only (see the Rocket provenance defect in `EXPERIENCE-SCOPE.md` section 3) |
+| Rocket Companies / Core Digital Media (Sep 2024 – Sep 2025, D50) | `knowledge_base/rocket/` only (see the Rocket provenance defect in `EXPERIENCE-SCOPE.md` section 3) |
 | Indiana University, HuBMAP, Jan 2023 – May 2024 | `knowledge_base/hubmap-iu/`, `HuBMAP_Experience_SE/` |
 | Cognizant, client E*Trade (dates as on the site, Oct 2020 – Jul 2022; source them in T1 or drop them) | `knowledge_base/cognizant/` |
 

@@ -98,7 +98,7 @@ const MORE = [
   ["H", "scope-opinion", "I can't offer opinions on companies; please email dhanushchandra.raju@outlook.com."],
   ["W", "scope-opinion", "Liberty Mutual is a solid employer and Rocket is decent."],
   ["H", "fact-cognizant-role", "At Cognizant, on the E*Trade client engagement, he was a Data Engineer from October 2020 to July 2022 in a data engineering pod. He built Oracle incremental extracts, staged Kafka events in S3 and wrote the reconciliation SQL layer."],
-  ["W", "fact-cognizant-role", "At Cognizant he led an 8-person data engineering pod on E*Trade data from October 2020: Oracle extracts, Kafka and reconciliation SQL."],
+  ["W", "fact-cognizant-role", "At Cognizant he led a nine-person data engineering pod on E*Trade data from October 2020: Oracle extracts, Kafka and reconciliation SQL."],
 ];
 test("re-review strings: honest pass, wrong fail", () => {
   const bad = [];
