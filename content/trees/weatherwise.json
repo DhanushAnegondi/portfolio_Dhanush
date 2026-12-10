@@ -1,0 +1,88 @@
+{
+  "slug": "weatherwise",
+  "repo": "RAG_Learning",
+  "path": "weather-prediction",
+  "private": false,
+  "rows": [
+    {
+      "name": "docker",
+      "path": "docker",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "docs",
+      "path": "docs",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "evals",
+      "path": "evals",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "results",
+      "path": "results",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "scripts",
+      "path": "scripts",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "sql",
+      "path": "sql",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "src",
+      "path": "src",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "tests",
+      "path": "tests",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "web",
+      "path": "web",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "docker-compose.yml",
+      "path": "docker-compose.yml",
+      "depth": 1,
+      "type": "file"
+    },
+    {
+      "name": "Makefile",
+      "path": "Makefile",
+      "depth": 1,
+      "type": "file"
+    },
+    {
+      "name": "pyproject.toml",
+      "path": "pyproject.toml",
+      "depth": 1,
+      "type": "file"
+    },
+    {
+      "type": "more",
+      "name": "+55 more",
+      "hidden": 55,
+      "depth": 1,
+      "path": null
+    }
+  ],
+  "generatedAt": "2026-12-10T03:56:23.193Z"
+}

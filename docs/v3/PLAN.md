@@ -249,7 +249,7 @@ V5b agent-browser shots and verify-ui (V1b, V0a)
 
 V7d KB rebuild, evals, claim check (V7a, V7b, V7c)
 - Sonnet, eval-engineer; chat-evals, grounded-kb, verification-gate.
-- Files: `lib/kb.generated.js`, `evals/cases.jsonl` (fact updates only), `results/V7d/**`, plus fact-only fixture updates found in the V7a review: the old Rocket start month and the numbers D49 removed (20+ reports, 1 hour, 6-day lookback) in `evals/fake-answers.json`, `evals/cases.jsonl`, `evals/probes.json`, `tests/chat/t4b-honest.test.mjs`, `tests/chat/t4c.test.mjs`, `tests/evals/{reviewer-probes,t5c,t5d,t5e}.test.mjs` (list in results/V7a review, S1 logs).
+- Files: `lib/kb.generated.js`, `evals/cases.jsonl` (fact updates only), `results/V7d/**`, plus fact-only fixture updates found in the V7a review: the old Rocket start month and the numbers D49 removed (20+ reports, 1 hour, 6-day lookback, Cognizant 8-person pod) in `evals/fake-answers.json`, `evals/cases.jsonl`, `evals/probes.json`, `tests/chat/t4b-honest.test.mjs`, `tests/chat/t4c.test.mjs`, `tests/evals/{reviewer-probes,t5c,t5d,t5e}.test.mjs` (list in results/V7a review, S1 logs).
 - RED: `npm run eval:offline` and claim-check tests against the rebuilt real KB run before case edits; failures listed. Mutation: n/a (existing suites).
 - Done: build-kb, check:kb, `npm test`, `eval:offline` green; claim check run against the real built KB; ai-reviewer PASS on honesty.
 

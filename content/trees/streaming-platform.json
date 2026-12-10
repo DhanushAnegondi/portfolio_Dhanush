@@ -1,0 +1,87 @@
+{
+  "slug": "streaming-platform",
+  "repo": "streaming-platform",
+  "private": true,
+  "rows": [
+    {
+      "name": ".github",
+      "path": ".github",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "dags",
+      "path": "dags",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "data",
+      "path": "data",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "docker",
+      "path": "docker",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "docs",
+      "path": "docs",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "eval",
+      "path": "eval",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "learnings",
+      "path": "learnings",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "ledger",
+      "path": "ledger",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "scripts",
+      "path": "scripts",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "src",
+      "path": "src",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "tests",
+      "path": "tests",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "tickets",
+      "path": "tickets",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "type": "more",
+      "name": "+135 more",
+      "hidden": 135,
+      "depth": 1,
+      "path": null
+    }
+  ],
+  "generatedAt": "2026-12-10T03:56:23.193Z"
+}

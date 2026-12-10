@@ -1,0 +1,87 @@
+{
+  "slug": "f1-prediction-pipeline",
+  "repo": "F1_Prediction_pipeline",
+  "private": false,
+  "rows": [
+    {
+      "name": "dashboard_obs",
+      "path": "dashboard_obs",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "src",
+      "path": "dashboard_obs/src",
+      "depth": 2,
+      "type": "dir"
+    },
+    {
+      "name": "observablehq.config.js",
+      "path": "dashboard_obs/observablehq.config.js",
+      "depth": 2,
+      "type": "file"
+    },
+    {
+      "name": "scripts",
+      "path": "scripts",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "dq_check.py",
+      "path": "scripts/dq_check.py",
+      "depth": 2,
+      "type": "file"
+    },
+    {
+      "name": "dump_schemas.py",
+      "path": "scripts/dump_schemas.py",
+      "depth": 2,
+      "type": "file"
+    },
+    {
+      "name": "src",
+      "path": "src",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "dashboard",
+      "path": "src/dashboard",
+      "depth": 2,
+      "type": "dir"
+    },
+    {
+      "name": "tests",
+      "path": "tests",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "README.md",
+      "path": "README.md",
+      "depth": 1,
+      "type": "file"
+    },
+    {
+      "name": "requirements-deep.txt",
+      "path": "requirements-deep.txt",
+      "depth": 1,
+      "type": "file"
+    },
+    {
+      "name": "requirements.txt",
+      "path": "requirements.txt",
+      "depth": 1,
+      "type": "file"
+    },
+    {
+      "type": "more",
+      "name": "+15 more",
+      "hidden": 15,
+      "depth": 1,
+      "path": null
+    }
+  ],
+  "generatedAt": "2026-12-10T03:56:23.193Z"
+}

@@ -1,0 +1,88 @@
+{
+  "slug": "pipeline-patterns-cdc",
+  "repo": "pipeline_patterns",
+  "path": "CDC_Pipeline",
+  "private": true,
+  "rows": [
+    {
+      "name": "compose",
+      "path": "compose",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "connect",
+      "path": "connect",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "db",
+      "path": "db",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "dbt",
+      "path": "dbt",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "docker",
+      "path": "docker",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "docs",
+      "path": "docs",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "harness_contract",
+      "path": "harness_contract",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "mk",
+      "path": "mk",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "results",
+      "path": "results",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "scripts",
+      "path": "scripts",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "src",
+      "path": "src",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "name": "tools",
+      "path": "tools",
+      "depth": 1,
+      "type": "dir"
+    },
+    {
+      "type": "more",
+      "name": "+133 more",
+      "hidden": 133,
+      "depth": 1,
+      "path": null
+    }
+  ],
+  "generatedAt": "2026-12-10T03:56:23.193Z"
+}
