@@ -16,7 +16,7 @@ import { Button } from "@/components/home/ui/button";
 import { Tooltip } from "@/components/home/ui/tooltip";
 import { FluidHoverHighlight } from "@/components/home/ui/fluid-hover-highlight";
 import { useThemeSwitch } from "@/components/home/Providers";
-import { BAND_MARGIN, DOCK_SECTIONS, pickActive } from "@/lib/nav/active";
+import { BAND_MARGIN, DOCK_SECTIONS, JUMP_EVENT, pickActive } from "@/lib/nav/active";
 import { SECTION_IDS } from "@/lib/nav/sections";
 import { EVENTS, emit } from "@/lib/nav/events";
 import { prefersReducedMotion } from "@/lib/motion/reduced";
@@ -26,6 +26,7 @@ import { cn } from "@/lib/ui/cn";
 const ICONS = { experience: Briefcase, projects: FolderKanban, stack: Layers, contact: Mail, now: Clock };
 const COUNT = DOCK_SECTIONS.length;
 const SCROLL_SECONDS = 1.1;
+const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
 
 // Lenis is created in Providers (lib/motion/lenis-lifecycle) and registered in lib/motion/registry;
 // the dock reads it with getLenis() and falls back to native scrolling when it is absent.
@@ -75,12 +76,15 @@ export default function Dock() {
     let atTop = false;
     let atBottom = false;
     let current = null;
+    // A jump (dock link or palette row) keeps its target current until the user scrolls by hand; the scroll-driven band alone
+    // would pick Now after a Contact jump, since Contact is short and sits above it.
+    let intent = null;
     const evaluate = () => {
       const entries = els.map((el) => {
         const visible = bandVisible(el);
         return { id: el.id, isIntersecting: visible > 0, visible };
       });
-      const next = pickActive(entries, { order, atTop, atBottom, current });
+      const next = pickActive(entries, { order, atTop, atBottom, current, intent });
       if (next !== current) {
         current = next;
         setActive(next);
@@ -100,7 +104,63 @@ export default function Dock() {
     els.forEach((el) => band.observe(el));
     ends.observe(start);
     ends.observe(end);
+    const onJump = (e) => {
+      intent = typeof e.detail?.id === "string" ? e.detail.id : null;
+      evaluate();
+    };
+    const release = () => {
+      if (intent === null) return;
+      intent = null;
+      evaluate();
+    };
+    const onKey = (e) => {
+      if (SCROLL_KEYS.has(e.key) && !e.defaultPrevented) release();
+    };
+    // Focus moving into a dock section by keyboard (or script) makes that section current, the same way a jump does: the page
+    // follows the focus, so the dock must too (Contact is short and above Now, so the band alone picks Now). Focus in a section
+    // that is not a dock item (the hero) ends the jump. Unchanged: focus inside the target, in the dock, or outside any section,
+    // and the focus a closing modal returns to its opener (modal:close fires first, then the opener is focused in the same turn;
+    // restoring covers that turn). With no jump active, focus does not set an intent: the scroll-driven pick stays in charge.
+    let restoring = false;
+    let restoreTimer = 0;
+    const onModalClose = () => {
+      restoring = true;
+      clearTimeout(restoreTimer);
+      restoreTimer = setTimeout(() => { restoring = false; }, 0);
+    };
+    const onFocusIn = (e) => {
+      if (intent === null || restoring) return;
+      const first = e.target?.closest?.("section[id]");
+      if (!first) return;
+      // A nested section (a project inside Projects) counts as its nearest dock section.
+      let sec = first;
+      while (sec && !DOCK_SECTIONS.some((s) => s.id === sec.id)) sec = sec.parentElement?.closest("section[id]");
+      if (!sec) { release(); return; }
+      if (sec.id === intent) return;
+      intent = sec.id;
+      evaluate();
+    };
+    const onPress = (e) => {
+      if (e.target === document.documentElement) release();
+    };
+    window.addEventListener(JUMP_EVENT, onJump);
+    window.addEventListener("wheel", release, { passive: true });
+    window.addEventListener("touchstart", release, { passive: true });
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPress);
+    window.addEventListener("popstate", release);
+    window.addEventListener("focusin", onFocusIn);
+    window.addEventListener(EVENTS.MODAL_CLOSE, onModalClose);
     return () => {
+      window.removeEventListener(JUMP_EVENT, onJump);
+      window.removeEventListener("wheel", release);
+      window.removeEventListener("touchstart", release);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPress);
+      window.removeEventListener("popstate", release);
+      window.removeEventListener("focusin", onFocusIn);
+      window.removeEventListener(EVENTS.MODAL_CLOSE, onModalClose);
+      clearTimeout(restoreTimer);
       band.disconnect();
       ends.disconnect();
       start.remove();
@@ -137,6 +197,7 @@ export default function Dock() {
     e.preventDefault();
     scrollToSection(el);
     window.history.pushState(null, "", `#${id}`);
+    window.dispatchEvent(new CustomEvent(JUMP_EVENT, { detail: { id } }));
     // A prevented anchor click would leave keyboard focus order where it was; the collapsed selection
     // restarts Tab from the section, like a native jump.
     document.getSelection()?.collapse(el, 0);

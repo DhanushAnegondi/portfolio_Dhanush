@@ -90,8 +90,8 @@ Redesign 2026 (branch `feature/redesign-2026`, merged into `main` in the Decembe
 
 ## Known limits and open items
 
-- Rate limiting without Upstash is per instance; on serverless the effective limit is looser.
-- The Education scroll journey and the career lineage map (T9, T10 in `docs/redesign/TICKETS.md`) were designed but are not in the current site. Education renders as a plain section.
+- Without the Upstash env vars, rate limiting and the question quota are in-memory per instance locally; in production `/api/chat` fails closed with 503 (D66).
+- The Education scroll journey and the career lineage map (T9, T10 in `docs/redesign/TICKETS.md`) were designed but are not in the current site. Education renders inside the Experience timeline (D10).
 - Per-project case-study routes (T7) were not built; projects open as README sheets.
 - The claim check is pattern based. Meaning-level gaps (a learning tool described as production use, blending two roles) are caught mainly by the eval set, not by code.
 - Live eval results are a point-in-time record (77 of 78 on 2026-11-16, from local run records, not in the repo) and are not rerun in CI.

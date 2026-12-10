@@ -55,6 +55,138 @@ function anchorClick(st, reduced) {
   } catch (e) { out(false, st, "anchor-click", e.message); }
 }
 
+function dockClicks(st) {
+  // G4-A: clicking a dock link leaves THAT link current (and the hash set) once the scroll settles, Contact included
+  // (it is short and sits above Now, so the scroll-driven band alone would pick Now).
+  for (const id of IDS) {
+    try {
+      ev(J(`window.scrollTo({ top: 0, behavior: "instant" }); return 1;`)); wait(300);
+      ab(session, ["click", `[data-dock] a[href="#${id}"]`]);
+      wait(st.endsWith("reduced") ? 300 : 1900);
+      const r = ev(J(`return { hash: location.hash, cur: ${current} };`));
+      out(r.hash === "#" + id && r.cur.length === 1 && r.cur[0] === "#" + id, st, `click-current-${id}`, `hash ${r.hash}, aria-current = ${JSON.stringify(r.cur)}`);
+    } catch (e) { out(false, st, `click-current-${id}`, e.message); }
+  }
+}
+
+function paletteJump(st) {
+  try {
+    ev(J(`window.scrollTo({ top: 0, behavior: "instant" }); return 1;`)); wait(300);
+    ab(session, ["press", "Control+k"]); wait(300);
+    ab(session, ["keyboard", "type", "contact"]); wait(300);
+    ab(session, ["press", "Enter"]); wait(st.endsWith("reduced") ? 400 : 2000);
+    const r = ev(J(`return { hash: location.hash, cur: ${current} };`));
+    out(r.hash === "#contact" && r.cur.length === 1 && r.cur[0] === "#contact", st, "palette-jump-current-contact", `hash ${r.hash}, aria-current = ${JSON.stringify(r.cur)}`);
+  } catch (e) { out(false, st, "palette-jump-current-contact", e.message); }
+}
+
+// G4-A2: a jump intent must not outlive keyboard focus moving into another section (stale dock after Shift+Tab / Tab).
+function focusSection(st, jumpId, key, presses, id) {
+  try {
+    ev(J(`window.scrollTo({ top: 0, behavior: "instant" }); document.activeElement && document.activeElement.blur(); return 1;`)); wait(300);
+    ab(session, ["click", `[data-dock] a[href="#${jumpId}"]`]);
+    wait(st.endsWith("reduced") ? 300 : 1900);
+    for (let i = 0; i < presses; i++) { ab(session, ["press", key]); wait(60); }
+    wait(700);
+    const r = ev(J(`const a = document.activeElement; const s = a && a.closest ? a.closest("section[id]") : null;
+      return { sec: s ? s.id : null, inDock: !!(a && a.closest && a.closest("[data-dock]")), cur: ${current} };`));
+    const dockIds = IDS.map((x) => "#" + x);
+    const want = r.sec && IDS.includes(r.sec) ? "#" + r.sec : null;
+    const left = r.sec !== jumpId && !r.inDock;
+    const ok = left && (want ? r.cur.length === 1 && r.cur[0] === want : !r.cur.includes("#" + jumpId));
+    out(ok, st, id, `after ${jumpId} click + ${presses}x ${key}: focus in ${r.sec ?? (r.inDock ? "dock" : "none")}, aria-current = ${JSON.stringify(r.cur)}${dockIds.length ? "" : ""}`);
+  } catch (e) { out(false, st, id, e.message); }
+}
+
+function focusProgrammatic(st) {
+  try {
+    ev(J(`window.scrollTo({ top: 0, behavior: "instant" }); document.activeElement && document.activeElement.blur(); return 1;`)); wait(300);
+    ab(session, ["click", '[data-dock] a[href="#contact"]']);
+    wait(st.endsWith("reduced") ? 300 : 1900);
+    ev(J(`const b = document.querySelector("#projects a, #projects button"); b.focus(); return 1;`)); wait(900);
+    const r = ev(J(`return { cur: ${current} };`));
+    out(r.cur.length === 1 && r.cur[0] === "#projects", st, "focus-into-projects-after-contact", `aria-current = ${JSON.stringify(r.cur)}`);
+  } catch (e) { out(false, st, "focus-into-projects-after-contact", e.message); }
+}
+
+function focusKeeps(st) {
+  // Must NOT release: focus staying inside the target section, and palette Escape (focus restore) after a jump.
+  try {
+    ev(J(`window.scrollTo({ top: 0, behavior: "instant" }); document.activeElement && document.activeElement.blur(); return 1;`)); wait(300);
+    ab(session, ["click", '[data-dock] a[href="#contact"]']);
+    wait(st.endsWith("reduced") ? 300 : 1900);
+    ev(J(`const b = document.querySelector("#contact a, #contact button"); if (b) b.focus({ preventScroll: true }); return 1;`)); wait(600);
+    const a = ev(J(`return { cur: ${current} };`));
+    out(a.cur.length === 1 && a.cur[0] === "#contact", st, "focus-inside-target-keeps-intent", `aria-current = ${JSON.stringify(a.cur)}`);
+    ab(session, ["press", "Control+k"]); wait(300);
+    ab(session, ["press", "Escape"]); wait(600);
+    const b = ev(J(`return { cur: ${current} };`));
+    out(b.cur.length === 1 && b.cur[0] === "#contact", st, "palette-escape-keeps-intent", `aria-current = ${JSON.stringify(b.cur)}`);
+  } catch (e) { out(false, st, "focus-keeps", e.message); }
+}
+
+// G4-A3: a modal closing returns focus to its opener inside another section; that must not hijack the palette jump.
+function focusRestoreKeepsJump(st) {
+  try {
+    ev(J(`window.scrollTo({ top: 0, behavior: "instant" }); document.activeElement && document.activeElement.blur();
+      const b = document.querySelector("#experience a, #experience button"); if (b) b.focus({ preventScroll: true }); return 1;`)); wait(300);
+    ab(session, ["press", "Control+k"]); wait(300);
+    ab(session, ["keyboard", "type", "stack"]); wait(300);
+    ab(session, ["press", "Enter"]); wait(2200);
+    const r = ev(J(`const a = document.activeElement; const s = a && a.closest ? a.closest("section[id]") : null;
+      return { sec: s ? s.id : null, cur: ${current} };`));
+    out(r.sec === "experience" && r.cur.length === 1 && r.cur[0] === "#stack", st, "palette-jump-with-focus-elsewhere-keeps-target",
+      `focus in ${r.sec}, aria-current = ${JSON.stringify(r.cur)}`);
+  } catch (e) { out(false, st, "palette-jump-with-focus-elsewhere-keeps-target", e.message); }
+}
+
+// G4-A3: the palette closes (focus returns to its opener in another section) AFTER a jump intent is set. The Enter flow above
+// closes first and jumps second, so it cannot reach the guard; here the jump fires while the palette is open, then Escape closes it.
+function focusRestoreGuard(st) {
+  try {
+    ev(J(`window.scrollTo({ top: 0, behavior: "instant" }); document.activeElement && document.activeElement.blur();
+      const b = document.querySelector("#experience a, #experience button"); if (b) b.focus({ preventScroll: true }); return 1;`)); wait(300);
+    ab(session, ["press", "Control+k"]); wait(300);
+    ev(J(`window.dispatchEvent(new CustomEvent("nav:jump", { detail: { id: "stack" } })); return 1;`)); wait(300);
+    ab(session, ["press", "Escape"]); wait(900);
+    const r = ev(J(`const a = document.activeElement; const s = a && a.closest ? a.closest("section[id]") : null;
+      return { sec: s ? s.id : null, cur: ${current} };`));
+    out(r.sec === "experience" && r.cur.length === 1 && r.cur[0] === "#stack", st, "modal-close-focus-restore-keeps-jump",
+      `focus in ${r.sec}, aria-current = ${JSON.stringify(r.cur)}`);
+  } catch (e) { out(false, st, "modal-close-focus-restore-keeps-jump", e.message); }
+}
+
+// G4-A3: focus entering a dock section sets the dock to that section, both ways (Contact is short and sits above Now).
+function focusBackIntoContact(st) {
+  try {
+    ev(J(`window.scrollTo({ top: 0, behavior: "instant" }); document.activeElement && document.activeElement.blur(); return 1;`)); wait(300);
+    ab(session, ["click", '[data-dock] a[href="#contact"]']);
+    wait(st.endsWith("reduced") ? 300 : 1900);
+    const inSec = `(() => { const a = document.activeElement; const s = a && a.closest ? a.closest("section[id]") : null; return s ? s.id : null; })()`;
+    // The click leaves focus on the dock link; start from a link inside the target so Tab walks Contact then Now.
+    ev(J(`const b = document.querySelector("#contact a, #contact button"); if (b) b.focus({ preventScroll: true }); return 1;`)); wait(300);
+    let sec = null;
+    for (let i = 0; i < 15 && sec !== "now"; i++) { ab(session, ["press", "Tab"]); wait(60); sec = ev(J(`return ${inSec};`)); }
+    wait(500);
+    const mid = ev(J(`return ${current};`));
+    for (let i = 0; i < 15 && sec !== "contact"; i++) { ab(session, ["press", "Shift+Tab"]); wait(60); sec = ev(J(`return ${inSec};`)); }
+    wait(700);
+    const r = ev(J(`return { sec: ${inSec}, cur: ${current} };`));
+    out(r.sec === "contact" && r.cur.length === 1 && r.cur[0] === "#contact", st, "focus-back-into-contact-follows",
+      `Tab to now (aria-current ${JSON.stringify(mid)}), Shift+Tab back: focus in ${r.sec}, aria-current = ${JSON.stringify(r.cur)}`);
+  } catch (e) { out(false, st, "focus-back-into-contact-follows", e.message); }
+}
+
+function focusChecks(st) {
+  focusSection(st, "contact", "Shift+Tab", 12, "focus-shift-tab-after-contact");
+  focusSection(st, "experience", "Tab", 40, "focus-tab-into-projects-after-experience");
+  focusProgrammatic(st);
+  focusKeeps(st);
+  focusRestoreKeepsJump(st);
+  focusRestoreGuard(st);
+  if (st.startsWith("d1440")) focusBackIntoContact(st);
+}
+
 function tabWalk(st) {
   try {
     ev(J(`window.scrollTo({ top: 0, behavior: "instant" });
@@ -138,11 +270,11 @@ try {
   const desk = { url, viewport: [1440, 900], theme: "light", motion: "normal" };
   const red = { url, viewport: [1440, 900], theme: "light", motion: "reduced" };
   setup(session, phone);
-  scrollStates("m390-dark"); anchorClick("m390-dark", false); chatFocus("m390-dark", true); askAndTheme("m390-dark");
+  scrollStates("m390-dark"); anchorClick("m390-dark", false); dockClicks("m390-dark"); paletteJump("m390-dark"); focusChecks("m390-dark"); chatFocus("m390-dark", true); askAndTheme("m390-dark");
   setup(session, desk);
-  scrollStates("d1440-light"); anchorClick("d1440-light", false); chatFocus("d1440-light", false); tabWalk("d1440-light"); fps("d1440-light");
+  scrollStates("d1440-light"); anchorClick("d1440-light", false); dockClicks("d1440-light"); paletteJump("d1440-light"); focusChecks("d1440-light"); chatFocus("d1440-light", false); tabWalk("d1440-light"); fps("d1440-light");
   setup(session, red);
-  scrollStates("d1440-light-reduced"); anchorClick("d1440-light-reduced", true);
+  scrollStates("d1440-light-reduced"); anchorClick("d1440-light-reduced", true); dockClicks("d1440-light-reduced"); paletteJump("d1440-light-reduced");
   setup(session, phone);
   tabWalk("m390-dark");
 } catch (e) {

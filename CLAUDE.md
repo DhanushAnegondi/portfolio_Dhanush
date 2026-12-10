@@ -11,6 +11,7 @@
 - `npm run eval:offline`: eval self-check with scripted answers. `npm run eval:live` spends real money; only on the owner's go-ahead.
 - `npm run check:kb`: KB structure and banned-name check. `node scripts/build-kb.mjs` rebuilds `lib/kb.generated.js` after any edit in `kb/`.
 - `npm run build`: must exit 0 before a PR.
+- `npm run lint` (0 errors), `npm run check:bundle` (first-load JS caps in `scripts/budget.json`), `npm run check:secrets` (after a build): CI runs all three.
 - `node scripts/make-covers.mjs`: builds the project card covers (sharp) into `public/work/<slug>/cover.webp` and `cover-dark.webp`.
 
 ## Layout

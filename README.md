@@ -27,7 +27,7 @@ Copy `.env.local.example` to `.env.local`. Server-side only.
 | Variable | Purpose |
 | --- | --- |
 | `ANTHROPIC_API_KEY` | Enables live answers from `/api/chat`. Without it the chat falls back. |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Shared rate limiting across instances (default: in-memory). |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Shared rate limit and question quota. Optional locally (in-memory); required in production, where chat fails closed (503) without them. |
 | `ALLOWED_ORIGINS` | Comma-separated exact origins allowed to call `/api/chat` in production. |
 
 ## Scripts
@@ -40,6 +40,10 @@ Copy `.env.local.example` to `.env.local`. Server-side only.
 | `npm run eval:offline` | Chat eval set with scripted answers, no network |
 | `npm run eval:live` | Same eval set against the real model (needs `ANTHROPIC_API_KEY`) |
 | `npm run check:kb` | Gate for `kb/` and `content/` (banned names, sources, evidence) |
+| `npm run lint` | ESLint (eslint-config-next, jsx-a11y) |
+| `npm run check:bundle` | First-load JS budget per route (`scripts/budget.json`) and lazy-island guard |
+| `npm run check:secrets` | No key or token in `.next/static` (run after a build) |
+| `node scripts/make-covers.mjs` | Project card covers into `public/work/<slug>/` |
 | `node scripts/build-kb.mjs` | Regenerate `lib/kb.generated.js` from `kb/` |
 
 ## Layout
@@ -57,8 +61,7 @@ Copy `.env.local.example` to `.env.local`. Server-side only.
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests: `npm ci`, `npm test`,
-`npm run eval:offline`, `npm run check:kb`, `npm run build`. No secrets are needed.
+`.github/workflows/ci.yml` runs on pushes to `main`, on pull requests and on manual dispatch (`workflow_dispatch`). One job, in order: `npm ci`, `npm test`, `npm run eval:offline`, `npm run check:kb`, `npm run build` (with `GITHUB_DATA=fixture`), `npm run lint`, `npm audit --omit=dev --audit-level=high`, `npm run check:bundle`, `npm run check:secrets`. No secrets are needed.
 
 ## Build notes and tooling
 
