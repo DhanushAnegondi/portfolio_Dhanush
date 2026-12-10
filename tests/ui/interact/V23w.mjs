@@ -161,7 +161,8 @@ try {
   check("ssr", "no-readme-sheet-markup", !/data-readme-sheet/.test(html));
   check("ssr", "no-palette-markup", !/aria-label="Command palette"/.test(html) && !/role="combobox"/.test(html));
   check("ssr", "no-chat-markup", !/data-chat=/.test(html));
-  check("ssr", "stack-inside-reveal", /data-reveal=""[^>]*><section[^>]*id="stack"/.test(html));
+  check("ssr", "stack-content-in-reveal", /<section[^>]*id="stack"[^>]*>\s*<div[^>]*data-reveal=""/.test(html));
+  check("ssr", "stack-section-not-wrapped", !/data-reveal=""[^>]*>\s*<section[^>]*id="stack"/.test(html));
 } catch (e) {
   console.error(`FAIL run: ${e.message}`);
   fails++;

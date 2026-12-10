@@ -401,3 +401,13 @@ Evidence paths under results/ refer to local captures; the pre-cleanup copies ar
 | check-bundle-islands: every island detected | Chat, CommandPalette, ReadmeSheet each flagged on every route | a marker list that skips an island or route | G3-B | yes | yes |
 | check-bundle-islands: absent route skipped | route missing from manifest is skipped, not failed | W15 swap breaking the check | G3-B | yes | yes |
 | check-bundle-islands: config markers real | markers in budget.json exist in the island sources | stale marker after a copy edit (silent pass) | G3-B | yes | yes |
+| V23w interact ssr stack-content-in-reveal | SSR html has a data-reveal div directly inside section#stack | Reveal moved back outside the section (dock jumps land below 0) | G3-C | results/G3-C/red.out (old check failed) | results/G3-C/green.out |
+| V23w interact ssr stack-section-not-wrapped | no data-reveal wrapper directly around section#stack | the pre-V23-1 wrapping structure returns | G3-C | results/G3-C/red.out | results/G3-C/green.out; mutation.out |
+| "U+034F, U+FE0F and other default-ignorable code points vanish" | fold strips Default_Ignorable_Code_Point | grapheme joiner / variation selector mid-name evades 3-letter names | G3-D | yes | yes |
+| "every blocked name is still matched after an accented vowel" | all blocked names with a vowel match | accented-vowel evasion | G3-D | yes | yes |
+| "...combining acute after its first letter" | all 22 blocked names match | combining-mark evasion | G3-D | yes | yes |
+| "...U+034F or U+FE0F mid-name" | all 22 blocked names match | invisible-joiner evasion | G3-D | yes | yes |
+| "marks are only stripped, so unrelated text stays unmatched" | accented ordinary words do not hit | over-stripping false positive | G3-D | passes before and after (guard) | yes |
+| every configured route absent from the manifest: ok is false with a reason | checkIslands fails with reason when no route was checked | route rename or /v3 -> / swap leaves the island guard checking nothing yet passing | G3-E | yes (red.out) | yes (green.out) |
+| an empty manifest checks nothing and fails | empty stats gives ok false, checked [] | a missing or empty route-bundle-stats.json passing silently | G3-E | yes | yes |
+| real config markers exist in island sources and nowhere else | each marker appears only in its island file across components/, lib/, app/ | a marker string copied into eagerly imported code, making the guard blind or false-positive | G3-E | lead mutation results/G3-E/mutation-walk.out (stray marker in Now.js fails) | yes |

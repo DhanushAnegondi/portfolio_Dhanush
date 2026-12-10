@@ -52,6 +52,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const isl = checkIslands(stats, budget.islands, read);
   for (const r of isl.skipped) console.log(`islands: route ${r} not in manifest, skipped`);
   if (!isl.ok) {
+    if (isl.reason) console.error(`FAIL islands: ${isl.reason}`);
     for (const v of isl.violations) console.error(`FAIL island ${v.island} is in first-load JS of ${v.route}: ${v.chunk}`);
     process.exit(1);
   }
