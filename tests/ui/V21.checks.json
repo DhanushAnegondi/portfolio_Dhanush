@@ -1,0 +1,234 @@
+{
+  "ticket": "V21",
+  "route": "/v3/probe?palette=open&q=stream",
+  "states": [
+    "d1440-light",
+    "d1440-dark",
+    "m390-light",
+    "m390-dark",
+    "d1440-light-reduced"
+  ],
+  "checks": [
+    {
+      "id": "dialog-one",
+      "kind": "count",
+      "selector": "[role=\"dialog\"][aria-label=\"Command palette\"]",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "dialog-modal",
+      "kind": "attr",
+      "selector": "[role=\"dialog\"][aria-label=\"Command palette\"]",
+      "name": "aria-modal",
+      "equals": "true"
+    },
+    {
+      "id": "combobox-one",
+      "kind": "count",
+      "selector": "input[role=\"combobox\"]",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "combobox-label",
+      "kind": "attr",
+      "selector": "input[role=\"combobox\"]",
+      "name": "aria-label",
+      "equals": "Search sections, projects and links"
+    },
+    {
+      "id": "combobox-expanded",
+      "kind": "attr",
+      "selector": "input[role=\"combobox\"]",
+      "name": "aria-expanded",
+      "equals": "true"
+    },
+    {
+      "id": "combobox-controls",
+      "kind": "attr",
+      "selector": "input[role=\"combobox\"]",
+      "name": "aria-controls",
+      "present": true
+    },
+    {
+      "id": "combobox-activedescendant",
+      "kind": "attr",
+      "selector": "input[role=\"combobox\"]",
+      "name": "aria-activedescendant",
+      "present": true
+    },
+    {
+      "id": "combobox-focused",
+      "kind": "count",
+      "selector": "input[role=\"combobox\"]:focus",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "listbox-one",
+      "kind": "count",
+      "selector": "[role=\"listbox\"]",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "options-two",
+      "kind": "count",
+      "selector": "[role=\"option\"]",
+      "op": "==",
+      "value": 2
+    },
+    {
+      "id": "two-groups",
+      "kind": "count",
+      "selector": "[role=\"group\"]",
+      "op": "==",
+      "value": 2
+    },
+    {
+      "id": "first-option-selected",
+      "kind": "attr",
+      "selector": "[role=\"option\"]",
+      "index": 0,
+      "name": "aria-selected",
+      "equals": "true"
+    },
+    {
+      "id": "second-option-not-selected",
+      "kind": "attr",
+      "selector": "[role=\"option\"]",
+      "index": 1,
+      "name": "aria-selected",
+      "equals": "false"
+    },
+    {
+      "id": "first-option-text",
+      "kind": "text",
+      "selector": "[role=\"option\"]",
+      "index": 0,
+      "contains": "Streaming platform"
+    },
+    {
+      "id": "ask-row-last",
+      "kind": "text",
+      "selector": "[role=\"option\"]",
+      "index": 1,
+      "contains": "Ask the assistant about 'stream'"
+    },
+    {
+      "id": "option-40",
+      "kind": "box",
+      "selector": "[role=\"option\"]",
+      "index": 0,
+      "prop": "h",
+      "op": "==",
+      "value": 40
+    },
+    {
+      "id": "search-icon",
+      "kind": "count",
+      "selector": "[role=\"dialog\"][aria-label=\"Command palette\"] svg",
+      "op": ">=",
+      "value": 1
+    },
+    {
+      "id": "layer-z-80",
+      "kind": "style",
+      "selector": "[data-palette]",
+      "prop": "z-index",
+      "equals": "80"
+    },
+    {
+      "id": "layer-fixed",
+      "kind": "style",
+      "selector": "[data-palette]",
+      "prop": "position",
+      "equals": "fixed"
+    },
+    {
+      "id": "footer-toggle",
+      "kind": "text",
+      "selector": "[role=\"dialog\"][aria-label=\"Command palette\"] button",
+      "equals": "Turn off / shortcut"
+    },
+    {
+      "id": "kbd-hints",
+      "kind": "count",
+      "selector": "[role=\"dialog\"][aria-label=\"Command palette\"] kbd",
+      "op": "==",
+      "value": 4
+    },
+    {
+      "id": "no-img",
+      "kind": "count",
+      "selector": "[data-palette] img",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "no-src",
+      "kind": "count",
+      "selector": "[data-palette] [src]",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "no-css-url",
+      "kind": "count",
+      "selector": "[data-palette] [style*=\"url(\"]",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "width-1440",
+      "kind": "box",
+      "selector": "[role=\"dialog\"][aria-label=\"Command palette\"]",
+      "prop": "w",
+      "op": "==",
+      "value": 576,
+      "state": "d1440-light"
+    },
+    {
+      "id": "top-16vh-1440",
+      "kind": "box",
+      "selector": "[role=\"dialog\"][aria-label=\"Command palette\"]",
+      "prop": "y",
+      "op": "==",
+      "value": 144,
+      "state": "d1440-light"
+    },
+    {
+      "id": "width-390-max",
+      "kind": "box",
+      "selector": "[role=\"dialog\"][aria-label=\"Command palette\"]",
+      "prop": "w",
+      "op": "<=",
+      "value": 358,
+      "state": "m390-light"
+    },
+    {
+      "id": "width-390-min",
+      "kind": "box",
+      "selector": "[role=\"dialog\"][aria-label=\"Command palette\"]",
+      "prop": "w",
+      "op": ">=",
+      "value": 300,
+      "state": "m390-light"
+    },
+    {
+      "id": "no-h-scroll-390",
+      "kind": "box",
+      "selector": "html",
+      "prop": "w",
+      "op": "<=",
+      "value": 390,
+      "state": "m390-dark"
+    },
+    {
+      "id": "axe",
+      "kind": "axe",
+      "max": 0
+    }
+  ]
+}

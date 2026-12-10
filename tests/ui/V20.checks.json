@@ -1,0 +1,225 @@
+{
+  "ticket": "V20",
+  "route": "/v3",
+  "states": [
+    "d1440-dark",
+    "m390-light",
+    "d1440-light-reduced"
+  ],
+  "checks": [
+    {
+      "id": "h2-contact",
+      "kind": "text",
+      "selector": "#contact h2",
+      "equals": "Contact"
+    },
+    {
+      "id": "contact-line",
+      "kind": "text",
+      "selector": "#contact [data-contact-line]",
+      "equals": "Email me at dhanushchandra.raju@outlook.com."
+    },
+    {
+      "id": "three-links",
+      "kind": "count",
+      "selector": "#contact a[data-social-link]",
+      "op": "==",
+      "value": 3
+    },
+    {
+      "id": "href-email",
+      "kind": "attr",
+      "selector": "#contact a[data-social-link]",
+      "index": 0,
+      "name": "href",
+      "equals": "mailto:dhanushchandra.raju@outlook.com"
+    },
+    {
+      "id": "href-github",
+      "kind": "attr",
+      "selector": "#contact a[data-social-link]",
+      "index": 1,
+      "name": "href",
+      "equals": "https://github.com/DhanushAnegondi"
+    },
+    {
+      "id": "href-linkedin",
+      "kind": "attr",
+      "selector": "#contact a[data-social-link]",
+      "index": 2,
+      "name": "href",
+      "equals": "https://linkedin.com/in/dhanush-c-557513207"
+    },
+    {
+      "id": "three-cards",
+      "kind": "count",
+      "selector": "#contact [data-hovercard]",
+      "op": "==",
+      "value": 3
+    },
+    {
+      "id": "cards-closed-at-rest",
+      "kind": "count",
+      "selector": "#contact [data-hovercard][data-state=\"open\"]",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "card-hidden-at-rest",
+      "kind": "style",
+      "selector": "#contact [data-hovercard]",
+      "prop": "visibility",
+      "equals": "hidden"
+    },
+    {
+      "id": "card-z-60",
+      "kind": "style",
+      "selector": "#contact [data-hovercard]",
+      "prop": "z-index",
+      "equals": "60"
+    },
+    {
+      "id": "describedby-email",
+      "kind": "attr",
+      "selector": "#contact a[data-social-link]",
+      "index": 0,
+      "name": "aria-describedby",
+      "equals": "hovercard-email"
+    },
+    {
+      "id": "card-id-email",
+      "kind": "attr",
+      "selector": "#contact [data-hovercard]",
+      "index": 0,
+      "name": "id",
+      "equals": "hovercard-email"
+    },
+    {
+      "id": "card-role-email",
+      "kind": "attr",
+      "selector": "#contact [data-hovercard]",
+      "index": 0,
+      "name": "role",
+      "equals": "tooltip"
+    },
+    {
+      "id": "describedby-github",
+      "kind": "attr",
+      "selector": "#contact a[data-social-link]",
+      "index": 1,
+      "name": "aria-describedby",
+      "equals": "hovercard-github"
+    },
+    {
+      "id": "card-id-github",
+      "kind": "attr",
+      "selector": "#contact [data-hovercard]",
+      "index": 1,
+      "name": "id",
+      "equals": "hovercard-github"
+    },
+    {
+      "id": "card-role-github",
+      "kind": "attr",
+      "selector": "#contact [data-hovercard]",
+      "index": 1,
+      "name": "role",
+      "equals": "tooltip"
+    },
+    {
+      "id": "describedby-linkedin",
+      "kind": "attr",
+      "selector": "#contact a[data-social-link]",
+      "index": 2,
+      "name": "aria-describedby",
+      "equals": "hovercard-linkedin"
+    },
+    {
+      "id": "card-id-linkedin",
+      "kind": "attr",
+      "selector": "#contact [data-hovercard]",
+      "index": 2,
+      "name": "id",
+      "equals": "hovercard-linkedin"
+    },
+    {
+      "id": "card-role-linkedin",
+      "kind": "attr",
+      "selector": "#contact [data-hovercard]",
+      "index": 2,
+      "name": "role",
+      "equals": "tooltip"
+    },
+    {
+      "id": "card-github-handle",
+      "kind": "text",
+      "selector": "#contact [data-hovercard]",
+      "index": 1,
+      "contains": "github.com/DhanushAnegondi"
+    },
+    {
+      "id": "card-linkedin-line",
+      "kind": "text",
+      "selector": "#contact [data-hovercard]",
+      "index": 2,
+      "contains": "batch and streaming pipelines"
+    },
+    {
+      "id": "card-no-counts",
+      "kind": "text",
+      "selector": "#contact [data-hovercard]",
+      "index": 0,
+      "matches": "^(?![\\s\\S]*\\b\\d+\\s*(followers|following|connections|repos|repositories|stars|posts)\\b)[\\s\\S]*$"
+    },
+    {
+      "id": "card-no-counts-2",
+      "kind": "text",
+      "selector": "#contact [data-hovercard]",
+      "index": 1,
+      "matches": "^(?![\\s\\S]*\\b\\d+\\s*(followers|following|connections|repos|repositories|stars|posts)\\b)[\\s\\S]*$"
+    },
+    {
+      "id": "card-no-counts-3",
+      "kind": "text",
+      "selector": "#contact [data-hovercard]",
+      "index": 2,
+      "matches": "^(?![\\s\\S]*\\b\\d+\\s*(followers|following|connections|repos|repositories|stars|posts)\\b)[\\s\\S]*$"
+    },
+    {
+      "id": "card-no-focusables",
+      "kind": "count",
+      "selector": "#contact [data-hovercard] :is(a, button, input, select, textarea, summary, [tabindex], [contenteditable])",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "card-no-follow-text",
+      "kind": "count",
+      "selector": "#contact [data-hovercard] :is(a, button)",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "link-hit-height",
+      "kind": "box",
+      "selector": "#contact a[data-social-link]",
+      "prop": "h",
+      "op": ">=",
+      "value": 40
+    },
+    {
+      "id": "no-hscroll-390",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "#contact",
+      "prop": "right",
+      "op": "<=",
+      "value": 390
+    },
+    {
+      "id": "axe",
+      "kind": "axe",
+      "max": 0
+    }
+  ]
+}

@@ -9,12 +9,16 @@ import { Tooltip } from "@/components/home/ui/tooltip";
 import DitherCharacter from "@/components/home/DitherCharacter";
 import OnRotation from "@/components/home/OnRotation";
 import ProjectCard from "@/components/home/ProjectCard";
-import { getProjects } from "@/lib/home/content";
+import CommandPalette from "@/components/home/CommandPalette";
+import { getProfileLinks, getProjects } from "@/lib/home/content";
+import { SECTIONS } from "@/lib/nav/sections";
 
 export const metadata = { title: "Primitives probe" };
 
-export default function ProbePage() {
+export default async function ProbePage({ searchParams }) {
   if (process.env.NODE_ENV === "production") notFound();
+  const params = (await searchParams) || {};
+  const paletteProjects = getProjects().map(({ slug, title, kind }) => ({ slug, title, kind }));
   return (
     <main id="main" tabIndex={-1} data-probe="" className="mx-auto flex max-w-container flex-col gap-6 px-gutter py-12">
       <h1 className="text-h2">Primitives probe</h1>
@@ -74,6 +78,21 @@ export default function ProbePage() {
       </div>
 
       <Separator decorative={false} />
+
+      {/* V21: the command palette, mounted here until V23w places it on /v3. ?palette=open opens it on load and
+          ?q=<text> types a query (tests/ui/V21.checks.json); the target below is a far-down #contact so Enter on a
+          section row has somewhere to scroll. */}
+      <section data-probe-palette="">
+        <CommandPalette
+          sections={SECTIONS}
+          projects={paletteProjects}
+          links={getProfileLinks()}
+          initialOpen={params.palette === "open"}
+          initialQuery={typeof params.q === "string" ? params.q : ""}
+        />
+        <div aria-hidden="true" style={{ height: 1600 }} />
+        <div id="contact" data-probe-palette-target="">Palette scroll target</div>
+      </section>
       <div aria-hidden="true" style={{ height: 2400 }} />
     </main>
   );
