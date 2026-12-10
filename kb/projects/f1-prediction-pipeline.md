@@ -12,7 +12,7 @@ sources:
 - Repo visibility: public. GitHub: https://github.com/DhanushAnegondi/F1_Prediction_pipeline
 
 ## What it does
-- Ingests laps, results, weather, stints and pit data for 2023 to 2026 from two independent sources, fastf1 and the OpenF1 REST API. The sources are never blended: every fact row carries a `source` tag and analytics choose one explicitly (README).
+- Ingests laps, results, weather, stints and pit data for 2023 to 2026 from independent sources, fastf1 and the OpenF1 REST API. The sources are never blended: every fact row carries a `source` tag and analytics choose one explicitly (README).
 - Models the data in a third-normal-form DuckDB warehouse (driver, team, circuit and session dimensions; result, lap, stint, pit and weather facts), then builds read-optimized marts such as standings, sector delta against the session best, race progression, stint strategy and tyre degradation (README).
 - Driver identity is keyed on the stable driver code, not the car number, because car numbers are reused across seasons. This is enforced and regression-tested (README).
 - Builds leakage-safe features: season-form aggregates use only rounds strictly before the target round, plus practice pace (README).
