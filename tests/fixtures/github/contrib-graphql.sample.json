@@ -1,0 +1,28 @@
+{
+  "_note": "HAND-WRITTEN sample in the documented GraphQL response shape (V17a). Not a live capture: no token was available.",
+  "data": {
+    "user": {
+      "contributionsCollection": {
+        "contributionCalendar": {
+          "totalContributions": 10,
+          "weeks": [
+            {
+              "contributionDays": [
+                { "date": "2026-03-15", "contributionCount": 0, "contributionLevel": "NONE" },
+                { "date": "2026-03-16", "contributionCount": 7, "contributionLevel": "SECOND_QUARTILE" },
+                { "date": "2026-03-17", "contributionCount": 1, "contributionLevel": "FIRST_QUARTILE" }
+              ]
+            },
+            {
+              "contributionDays": [
+                { "date": "2026-03-22", "contributionCount": 0, "contributionLevel": "NONE" },
+                { "date": "2026-03-23", "contributionCount": 1, "contributionLevel": "FOURTH_QUARTILE" },
+                { "date": "2026-03-24", "contributionCount": 1, "contributionLevel": "THIRD_QUARTILE" }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
