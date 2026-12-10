@@ -16,7 +16,7 @@ module.exports = {
   darkMode: ["selector", '[data-theme="dark"]'],
   // v3 sources only. The parentheses in the route group are escaped so the glob reads them literally.
   content: [
-    "./app/\\(v3\\)/**/*.{js,jsx,mjs}",
+    "./app/*v3*/**/*.{js,jsx,mjs}",
     "./components/home/**/*.{js,jsx}",
     "./lib/**/*.{js,jsx}",
   ],

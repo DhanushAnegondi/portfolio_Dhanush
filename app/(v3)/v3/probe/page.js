@@ -1,0 +1,53 @@
+// Development-only probe for the V6c primitives (tests/ui/V6c.checks.json). 404 in production.
+import { notFound } from "next/navigation";
+import { Search } from "lucide-react";
+import { Button } from "@/components/home/ui/button";
+import { Field } from "@/components/home/ui/input";
+import { Badge } from "@/components/home/ui/badge";
+import { Separator } from "@/components/home/ui/separator";
+import { Tooltip } from "@/components/home/ui/tooltip";
+
+export const metadata = { title: "Primitives probe" };
+
+export default function ProbePage() {
+  if (process.env.NODE_ENV === "production") notFound();
+  return (
+    <main id="main" tabIndex={-1} data-probe="" className="mx-auto flex max-w-container flex-col gap-6 px-gutter py-12">
+      <h1 className="text-h2">Primitives probe</h1>
+
+      <div className="flex flex-wrap items-center gap-4">
+        <Button variant="primary" autoFocus data-probe-focus="">Primary</Button>
+        <Button variant="secondary">Secondary</Button>
+        <Button variant="secondary" disabled>Disabled</Button>
+        <Button variant="secondary" loading>Sending</Button>
+        <Tooltip id="probe-tip" label="Search">
+          <Button variant="icon" aria-label="Search" data-probe-tip-trigger="">
+            <Search aria-hidden="true" width={20} height={20} />
+          </Button>
+        </Tooltip>
+      </div>
+
+      <Separator />
+
+      <div className="flex max-w-measure flex-col gap-6">
+        <Field label="Email" helper="Used only to reply." id="probe-email" inputProps={{ "data-probe-input": "", type: "email" }} />
+        <div data-probe-error-field="">
+          <Field
+            label="Name"
+            id="probe-name"
+            error="Enter a name."
+            inputProps={{ "data-probe-error": "" }}
+          />
+        </div>
+      </div>
+
+      <div className="flex items-center gap-4">
+        <Badge>Draft</Badge>
+        <Badge tone="ok">Passed</Badge>
+        <Badge tone="bad">Failed</Badge>
+      </div>
+
+      <Separator decorative={false} />
+    </main>
+  );
+}

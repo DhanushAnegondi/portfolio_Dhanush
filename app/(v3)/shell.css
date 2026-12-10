@@ -1,0 +1,74 @@
+/* Page shell rules the layout owns (V9b): scroll padding, overflow clip, main clearance for the dock,
+   skip link. Values come from DESIGN.md "Layers and scroll" and "Dock (D08)". Tokens stay in v3.css. */
+:root {
+  /* Dock (D08): tallest bar (phone, 52px) and its offset above the safe area. */
+  --dock-h: 52px;
+  --dock-offset: 12px;
+}
+
+html {
+  /* Year pill 24px + 16 (DESIGN.md Layers and scroll). */
+  scroll-padding-top: 40px;
+  /* Dock height + its offset + 16, so a focused element clears the dock (SC 2.4.11). */
+  scroll-padding-bottom: calc(var(--dock-h) + var(--dock-offset) + 16px + env(safe-area-inset-bottom, 0px));
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
+}
+
+main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  padding-top: var(--section-gap);
+  /* main padding-bottom >= dock height + 32 (+ the dock offset and the home indicator). */
+  padding-bottom: calc(var(--dock-h) + var(--dock-offset) + 32px + env(safe-area-inset-bottom, 0px));
+  overflow-x: clip;
+}
+
+main > section + section {
+  margin-top: var(--section-gap);
+}
+
+main > section > :where(h2, h1) {
+  margin: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: 0;
+  z-index: var(--z-skip);
+  padding: 8px 12px;
+  border-radius: var(--r-2);
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--border-strong);
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible {
+  transform: translateY(8px);
+}
+
+/* Skeleton: a quiet block that holds a section's place until its ticket lands. */
+.content-skeleton {
+  background: var(--surface);
+  border-radius: var(--r-2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .content-skeleton {
+    animation: content-skeleton-pulse 1600ms var(--ease-in-out) infinite alternate;
+  }
+}
+@keyframes content-skeleton-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.6;
+  }
+}
