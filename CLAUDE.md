@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## What this is
-- Personal portfolio for Dhanush Anegondi, Senior Data Engineer. Next.js 14 (app router, JavaScript), Tailwind, a few React Bits pieces.
+- Personal portfolio for Dhanush Anegondi, Senior Data Engineer. Next.js 16 + React 19 (app router, JavaScript, Turbopack), Tailwind 3.4, a few React Bits pieces. v3 redesign plan: `docs/v3/PLAN.md`.
 - Its differentiator is a grounded chat assistant (`/api/chat`, Claude) that answers only about his profile.
 - Audience and tone: `PRODUCT.md`. Visual system: `DESIGN.md`. Build history: `docs/NOTES.md`. Spec of the 2026 redesign: `docs/redesign/`.
 
@@ -33,7 +33,7 @@
 - `design-director` + `hallmark`: visual direction, DESIGN.md. `frontend-builder` + `portfolio-design`: sections and components to the locked tokens.
 - `motion-engineer` + `scroll-journey`: scroll and boot motion. `ui-inspector`: adversarial UI review of a finished change.
 - `scribe`: mechanical records. `verification-gate`, `apiv-method`: run before claiming done.
-- Other skills (impeccable, taste, vercel, mattpocock set) are optional helpers. Read `portfolio-design` before touching `app/` or `components/` CSS.
+- Other skills (taste, mattpocock set) are optional helpers; the skills set is pinned by `skills-lock.json` and checked by `tests/tooling/skills.test.mjs`. Read `portfolio-design` before touching `app/` or `components/` CSS.
 
 ## Branches and CI
 - `main` is the only working branch. Work on a short-lived branch and open a PR into `main`. Delete the branch after merge.
