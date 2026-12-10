@@ -7,11 +7,11 @@ import { checkIslands } from '../../lib/tooling/island-markers.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const config = {
-  routes: ['/v3', '/'],
+  routes: ['/a', '/'],
   markers: { Chat: 'Writing an answer', CommandPalette: 'Turn off / shortcut', ReadmeSheet: 'data-readme-ask' },
 };
 const stats = [
-  { route: '/v3', firstLoadChunkPaths: ['c/a.js', 'c/b.js'] },
+  { route: '/a', firstLoadChunkPaths: ['c/a.js', 'c/b.js'] },
   { route: '/', firstLoadChunkPaths: ['c/a.js'] },
 ];
 const reader = (files) => (p) => Buffer.from(files[p] ?? '');
@@ -20,32 +20,32 @@ test('clean chunks: ok, no violations, both routes checked', () => {
   const r = checkIslands(stats, config, reader({ 'c/a.js': 'var x=1', 'c/b.js': 'var y=2' }));
   assert.equal(r.ok, true);
   assert.deepEqual(r.violations, []);
-  assert.deepEqual(r.checked, ['/v3', '/']);
+  assert.deepEqual(r.checked, ['/a', '/']);
 });
 
 test('a marker in a first-load chunk names route, chunk and island', () => {
   const r = checkIslands(stats, config, reader({ 'c/a.js': 'x', 'c/b.js': 'a("Writing an answer")' }));
   assert.equal(r.ok, false);
-  assert.deepEqual(r.violations, [{ route: '/v3', chunk: 'c/b.js', island: 'Chat' }]);
+  assert.deepEqual(r.violations, [{ route: '/a', chunk: 'c/b.js', island: 'Chat' }]);
 });
 
 test('every island is detected, one violation per island and chunk', () => {
   const r = checkIslands(stats, config, reader({ 'c/a.js': 'Turn off / shortcut data-readme-ask', 'c/b.js': '' }));
-  assert.deepEqual(r.violations.map((v) => `${v.route} ${v.island}`).sort(), ['/ CommandPalette', '/ ReadmeSheet', '/v3 CommandPalette', '/v3 ReadmeSheet']);
+  assert.deepEqual(r.violations.map((v) => `${v.route} ${v.island}`).sort(), ['/ CommandPalette', '/ ReadmeSheet', '/a CommandPalette', '/a ReadmeSheet']);
 });
 
 test('a route absent from the manifest is skipped, not failed', () => {
   const r = checkIslands([stats[0]], config, reader({ 'c/a.js': '', 'c/b.js': '' }));
   assert.equal(r.ok, true);
   assert.deepEqual(r.skipped, ['/']);
-  assert.deepEqual(r.checked, ['/v3']);
+  assert.deepEqual(r.checked, ['/a']);
 });
 
 test('every configured route absent from the manifest: ok is false with a reason (nothing was checked)', () => {
   const r = checkIslands([{ route: '/other', firstLoadChunkPaths: ['c/a.js'] }], config, reader({ 'c/a.js': '' }));
   assert.equal(r.ok, false);
   assert.deepEqual(r.checked, []);
-  assert.deepEqual(r.skipped, ['/v3', '/']);
+  assert.deepEqual(r.skipped, ['/a', '/']);
   assert.match(r.reason, /no configured route/i);
 });
 
@@ -66,7 +66,7 @@ function sourceFiles(dir, out = []) {
 
 test('the real config markers exist in the island sources and nowhere else in components/lib/app', () => {
   const budget = JSON.parse(readFileSync(path.join(root, 'scripts/budget.json'), 'utf8'));
-  assert.deepEqual(budget.islands.routes, ['/v3', '/']);
+  assert.deepEqual(budget.islands.routes, ['/']);
   const src = {
     Chat: 'components/home/ui/ai-conversation.js',
     CommandPalette: 'components/home/CommandPalette.js',

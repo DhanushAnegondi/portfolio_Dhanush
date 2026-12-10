@@ -81,7 +81,7 @@ export default async function ProbePage({ searchParams }) {
 
       <Separator decorative={false} />
 
-      {/* V21: the command palette, mounted here until V23w places it on /v3. ?palette=open opens it on load and
+      {/* V21: the command palette, mounted here until V23w places it on /. ?palette=open opens it on load and
           ?q=<text> types a query (tests/ui/V21.checks.json); the target below is a far-down #contact so Enter on a
           section row has somewhere to scroll. */}
       <section data-probe-palette="">
@@ -95,7 +95,7 @@ export default async function ProbePage({ searchParams }) {
         <div aria-hidden="true" style={{ height: 1600 }} />
         <div id="contact" data-probe-palette-target="">Palette scroll target</div>
       </section>
-      {/* V22: the chat panel, mounted here until V23w places it on /v3. Only with ?chat=1 (closed) or ?chat=open, so the
+      {/* V22: the chat panel, mounted here until V23w places it on /. Only with ?chat=1 (closed) or ?chat=open, so the
           other probe checks never see it; the cards' Ask buttons above open it. ?dock=1 adds the real dock, which tests/ui/V22 needs to
           prove it hides while the chat input has focus at 390. */}
       {params.chat === "1" || params.chat === "open" ? <Chat projects={paletteProjects} initialOpen={params.chat === "open"} /> : null}

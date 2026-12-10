@@ -1,6 +1,6 @@
 {
   "ticket": "V6c",
-  "route": "/v3/probe",
+  "route": "/probe",
   "states": ["d1440-light", "d1440-dark", "m390-light"],
   "checks": [
     { "id": "probe-renders", "kind": "exists", "selector": "[data-probe]" },

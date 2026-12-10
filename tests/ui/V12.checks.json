@@ -1,6 +1,6 @@
 {
   "ticket": "V12",
-  "route": "/v3",
+  "route": "/",
   "states": [
     "d1440-dark",
     "m390-light",

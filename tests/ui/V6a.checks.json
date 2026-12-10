@@ -1,12 +1,11 @@
 {
   "ticket": "V6a",
-  "route": "/v3",
+  "route": "/",
   "states": ["d1440-dark", "m390-light"],
   "checks": [
     { "id": "route-renders-name", "kind": "text", "selector": "h1", "equals": "Dhanush Anegondi" },
     { "id": "one-h1", "kind": "count", "selector": "h1", "op": "==", "value": 1 },
     { "id": "html-lang", "kind": "attr", "selector": "html", "name": "lang", "equals": "en" },
-    { "id": "robots-noindex", "kind": "attr", "selector": "meta[name=\"robots\"]", "name": "content", "contains": "noindex" },
     { "id": "viewport-fit-cover", "kind": "attr", "selector": "meta[name=\"viewport\"]", "name": "content", "contains": "viewport-fit=cover" },
     { "id": "body-font-google-sans-flex", "kind": "style", "selector": "body", "prop": "font-family", "matches": "Google.Sans.Flex" },
     { "id": "mono-element-uses-google-sans-code", "kind": "style", "selector": "[data-dates]", "prop": "font-family", "matches": "Google.Sans.Code" },

@@ -1,6 +1,6 @@
 {
   "ticket": "G2-H",
-  "route": "/v3",
+  "route": "/",
   "states": [
     {
       "name": "m390-light",

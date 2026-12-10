@@ -177,7 +177,17 @@ async function touch(page) {
   const rects = () => page.$$eval(ITEM, (els) => els.map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y + scrollY, r.width, r.height].map((v) => Math.round(v * 10) / 10).join(","); }));
   const tap = async (i) => { const el = (await page.$$(ITEM))[i]; await el.scrollIntoView(); await el.tap(); await wait(200); };
   const line = () => page.evaluate(() => [...document.querySelectorAll("#stack [data-used-in]")].map((l) => { const r = l.getBoundingClientRect(); return { text: l.textContent, left: r.left, right: r.right, hidden: getComputedStyle(l).visibility }; }));
-  const before = await rects();
+  // The section's reveal (fade up 12px, V23-1 puts it inside #stack) is still easing for ~400ms after the scroll
+  // lands; a baseline taken mid-ease read 0.6px off the settled rects and looked like a tap reflow (V24a-3). Wait
+  // until the rects are identical over 300ms, so the baseline is the settled layout and any later move is real.
+  let settled = await rects();
+  for (let k = 0; k < 20; k++) {
+    await wait(300);
+    const now = await rects();
+    if (now.join("|") === settled.join("|")) break;
+    settled = now;
+  }
+  const before = settled;
 
   // V16-2: every clamped name is in the tap line in full.
   const idx = await clampedIndexes(page);
@@ -228,7 +238,7 @@ try {
     const touchy = mode === "m390";
     await page.setViewport(touchy ? { width: 390, height: 844, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { width: mode === "n390" ? 390 : 1440, height: mode === "n390" ? 844 : 900 });
     await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
-    await page.goto(`${base}/v3`, { waitUntil: "load" });
+    await page.goto(`${base}/`, { waitUntil: "load" });
     await wait(1200);
     console.log(`-- ${mode}`);
     await common(page, mode);

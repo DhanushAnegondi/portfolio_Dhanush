@@ -239,7 +239,7 @@ async function main() {
   const sentence = heroSentence();
   const run = (src) => { const d = ab(session, ["eval", "--stdin"], src); return typeof d.result === "string" ? JSON.parse(d.result) : d.result; };
   try {
-    try { ab(session, ["open", `${base}/v3`]); } catch { ab(session, ["open", `${base}/v3`]); }
+    try { ab(session, ["open", `${base}/`]); } catch { ab(session, ["open", `${base}/`]); }
     ab(session, ["wait", "--load", "load"]);
     ab(session, ["wait", "800"]);
     const urls = run(`JSON.stringify(performance.getEntriesByType("resource").map(e=>e.name).filter(n=>/\\/_next\\/static\\/media\\/.*\\.woff2/.test(n)))`);

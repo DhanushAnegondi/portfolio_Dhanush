@@ -1,6 +1,6 @@
 {
   "ticket": "V18",
-  "route": "/v3",
+  "route": "/",
   "states": ["d1440-light", "d1440-dark", "m390-light", "m390-dark", "d1440-light-reduced"],
   "checks": [
     { "id": "h2-now", "kind": "text", "selector": "#now h2", "equals": "Now" },

@@ -1,6 +1,6 @@
 {
   "ticket": "V23w",
-  "route": "/v3",
+  "route": "/",
   "states": ["d1440-light", "d1440-dark", "m390-light", "m390-dark", "d1440-light-reduced"],
   "checks": [
     { "id": "islands-placeholder", "kind": "count", "selector": "main > [data-islands]", "op": "==", "value": 1 },

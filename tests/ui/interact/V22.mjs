@@ -7,7 +7,7 @@ import path from "node:path";
 import { ab, setup, close } from "../../../lib/tooling/browser.js";
 
 const base = process.argv.includes("--base") ? process.argv[process.argv.indexOf("--base") + 1] : "http://localhost:3100";
-const url = `${base}/v3/probe?chat=1&dock=1`;
+const url = `${base}/probe?chat=1&dock=1`;
 const session = "interact-V22";
 const shotDir = path.resolve("results/V22/shots");
 let fails = 0;

@@ -1,6 +1,6 @@
 {
   "ticket": "V13a",
-  "route": "/v3/probe",
+  "route": "/probe",
   "states": ["d1440-dark", "d1440-light", "m390-light", "d1440-light-reduced"],
   "checks": [
     { "id": "char-button-exists", "kind": "count", "selector": "button[data-dither-char]", "op": ">=", "value": 1 },

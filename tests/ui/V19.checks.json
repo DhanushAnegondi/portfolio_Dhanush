@@ -1,6 +1,6 @@
 {
   "ticket": "V19",
-  "route": "/v3/probe",
+  "route": "/probe",
   "states": [
     "d1440-dark",
     "d1440-light",

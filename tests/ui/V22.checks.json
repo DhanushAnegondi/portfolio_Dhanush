@@ -1,6 +1,6 @@
 {
   "ticket": "V22",
-  "route": "/v3/probe?chat=open&dock=1",
+  "route": "/probe?chat=open&dock=1",
   "states": ["d1440-light", "d1440-dark", "m390-light", "m390-dark", "d1440-light-reduced"],
   "checks": [
     { "id": "dialog-one", "kind": "count", "selector": "[role=\"dialog\"][data-chat]", "op": "==", "value": 1 },

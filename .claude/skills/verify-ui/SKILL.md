@@ -8,13 +8,13 @@ description: Drive the running portfolio in a real browser with agent-browser, p
 Scripted proof for rendered behaviour (D33, D56). It drives the lead's dev server; it never builds, installs or starts a server.
 
 ## Launch and doctor
-- Server: the lead's dev server, `http://localhost:3100` (old site at `/`; v3 lives under `/v3` once built). Never start another one.
+- Server: the lead's dev server, `http://localhost:3100` (the v3 home is `/`, the dev-only probe is `/probe`; swapped in by D72). Never start another one.
 - Doctor, read-only: `curl -s -o /dev/null -w "%{http_code}" http://localhost:3100/` must print 200, and `agent-browser --version` must print 0.45.0 or newer. If either fails, stop and report.
 
 ## Write a checks.json
 `tests/ui/<ticket>.checks.json`:
 ```json
-{ "ticket": "V6a", "route": "/v3",
+{ "ticket": "V6a", "route": "/",
   "states": ["d1440-dark", "m390-light"],
   "checks": [
     { "id": "one-h1", "kind": "count", "selector": "h1", "op": "==", "value": 1 },
