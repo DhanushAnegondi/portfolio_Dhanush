@@ -20,7 +20,7 @@ choice went through antialgorithm and is logged with its rejected default in
 - Material, real only: name and facts from `kb/`, company marks from `public/logos/` (D14), repo trees
   from `content/trees/` (D23), the owner's own repo diagrams in `public/work/` where they exist, live
   GitHub data (D20). Absent: photographs of the owner, quotes, logo walls, any number beyond D49.
-- Signature: the dither character (D06), drawn in the same 16 ink levels as every neutral on the page.
+- Signature: the dither character (D06), drawn in the same 17 ink levels as every neutral on the page.
 - Files: tokens in `app/(v3)/v3.css`, Tailwind names in `tailwind.v3.config.js` loaded through
   `@config` (D54), components in `components/home/`, primitives in `components/home/ui/` (D46).
   Builders' usage rules live in the `portfolio-design` skill, rewritten from this file in W5.
@@ -230,8 +230,7 @@ character. V13a measures the real width. All other sizes are PLAN's starting val
 | Lenis | inertial scroll | off, native jumps |
 | GSAP reveals | fade-up 12px once | none; content visible from first paint; `<noscript>` style forces visible |
 | blur-reveal (intro) | per-word blur rise, 1100ms total | plain text |
-| Dither character, Form A | bob, blink, eyes follow, noise settles to order, hello scale-in | one ordered frame, eyes centred, no blink, hello bubble instant |
-| Dither character, Form B | eyes bob and follow inside the mouth, blink, hello rises from the mouth | one frame, eyes centred, no blink, hello bubble instant |
+| Dither character (Form B) | eyes bob, blink, follow the gaze target, lean on hover or focus; hello rises from the bore | one static frame, pupils aimed at Ask, no bob, blink or lean; hello bubble in place at once, holds 1.6s, clears |
 | Dock indicator, highlight | spring | instant |
 | Card folder tilt | flap tilt + sheet crossfade | no tilt, opacity swap |
 | Timeline disclosure | content fades in with a 4px rise | instant |
@@ -242,63 +241,177 @@ character. V13a measures the real width. All other sizes are PLAN's starting val
 
 ## Character
 
-The dither character (D06). Two forms are specified; V3b prototypes both, the owner picks one at G1,
-G2 checks the build against the pick. The default this moves away from is a round blob or robot mascot
-with big eyes, or a database cylinder with a face (M08, M09).
+The dither character (D06). Built: Form B, the pipe mouth (D59, the owner's pick at G1 from the V3b
+prototypes, `results/V3b/arena.md`). G2 checks the build against this section. Form A stays below as
+a record only. The default this moves away from is a round blob or robot mascot with big eyes, or a
+database cylinder with a face (M08, M09).
 
 ### Shared contract
 
-- Buffer 64x64, drawn every frame as a grayscale source, then thresholded with a 4x4 Bayer matrix
-  (Form A also with seeded noise). Output is 1-bit: ink or paper, nothing else.
+- Buffer 64x64. Coordinates are integer buffer pixels, origin top left, x right, y down; ranges are
+  inclusive. A pixel (x, y) is tested at its centre: "inside ellipse c (cx, cy), r (rx, ry)" means
+  ((x + 0.5 - cx) / rx)^2 + ((y + 0.5 - cy) / ry)^2 <= 1.
+- Dither: a pipe pixel holds a lightness k/16. It draws paper when k/16 > T(x, y), else ink, with
+  T(x, y) = (B[y mod 4][x mod 4] + 0.5) / 16 and B = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9],
+  [15, 7, 13, 5]]. So k/16 draws exactly k paper pixels in every 4x4 cell, the palette's 17 levels
+  (M01). Output is 1-bit: ink or paper, nothing else.
 - Ink = `--fg`, paper = `--bg`, read with `getComputedStyle` and resolved to sRGB at runtime (a 1x1
   canvas `fillStyle` round trip handles oklch). Re-read and redrawn synchronously on the `theme-change`
   event (D12), so no frame mixes themes. Under `forced-colors: active` use `CanvasText` and `Canvas`.
-- Upscaled with `image-rendering: pixelated` at integer scales only: 128px (2x), 192px (3x), 256px (4x).
-  The box has fixed `width` and `height`, so it reserves its space in SSR and adds no layout shift.
+  Which parts take which colour: Form B, Colour.
+- Upscaled with `image-rendering: pixelated` at integer scales only: 192px (3x) under 768px, 256px (4x)
+  from 768px. The box has fixed `width` and `height`, so it reserves its space in SSR and adds no
+  layout shift. The canvas is `width="64" height="64"`.
 - Wrapper is `<button type="button" aria-label="Say hello">` holding a `<canvas aria-hidden="true">`.
   Pointer, touch, Enter and Space trigger hello. The word "hello" is announced once per press through
   a polite live region. The button has the standard focus outline.
-- States: idle bob (1 buffer px, 3.2s sine), blink (eyes shut 120ms, random gap 2.5 to 6s), eyes follow
-  the pointer (pupil clamped one pixel inside the socket, eased 120ms; on touch, toward the last tap),
-  hello (bubble scales in from 0.9 over 200ms, holds 1.6s, the bubble's "hello" is bitmap text drawn
-  into the buffer so it dithers too).
-- Performance (D31): a frame costs 2ms or less; zero frames while off screen (IntersectionObserver) or
-  while the tab is hidden; the rAF loop stops when idle states have nothing to draw.
-- With scripting off the box is empty and reserved, never a spinner. Reduced motion: see the table.
+- Rounding: R(v) = sign(v) * round(|v|), half away from zero, everywhere a continuous value becomes a
+  buffer pixel. Easing toward a target each frame: value += (target - value) * (1 - exp(-dt / 55ms)),
+  about 90% in 120ms.
+- Performance (D31): a frame costs 2ms or less. The pipe is thresholded once at mount into a 64x64 bit
+  mask (it does not depend on the theme; a theme only changes the two colours). Each frame copies the
+  mask, writes the bore, eyes and bubble, then one `putImageData`. Zero frames while off screen
+  (IntersectionObserver) or while the tab is hidden; under reduced motion no loop runs.
+- With scripting off the box is empty and reserved, never a spinner. Reduced motion: see the table and
+  Hero, Composition B.
 
-### Form A, the tile
+### Form B, the pipe mouth (built)
 
-- Shape: a rounded square about 40 buffer px wide with the mark tile's corner ratio (radius one quarter
-  of the side), standing on a one-pixel ground line. Two eye sockets in the upper half. The body carries
-  a soft top-to-bottom luminance ramp so the dither has gray to work with.
-- Method: at rest the threshold is a seeded noise field (fixed seed, so every load looks the same and
-  nothing flickers): the body reads grainy. As the pointer comes within 320 CSS px the threshold blends
-  from noise to the ordered Bayer matrix, so the grain settles into an even cross-hatch; at the button,
-  fully ordered. Keyboard focus and hello set it fully ordered.
-- Hello: the body squashes to 92% height and back (in buffer space), the bubble opens to its upper right.
-- Why (M08): the owner's kb summary is making raw data trustworthy; noise settling into order is that
-  sentence carried out by the dither method itself. The tile is the shape of the timeline's mark tiles
-  and the dock items, so the character belongs to the page grammar.
-- Risk: at 128px the noise-to-order change is subtle; V3b checks it reads at 2x.
-
-### Form B, the pipe mouth
-
-- Shape: the open end of a pipe seen nearly head on, a ring flange shaded with a dithered gradient, the
-  pipe body running off the lower left edge of the buffer. Inside the mouth, solid ink. Two paper eyes
-  with ink pupils look out of the dark.
-- Method: ordered Bayer dither throughout. The pipe never moves; the occupant does. Idle bob and blink
-  happen to the eyes inside the mouth; hover brings the eyes forward to the rim (110% in buffer space).
-- Hello: the bubble rises out of the mouth.
+- Picture: the open end of a flanged pipe seen nearly head on, the body running off the lower left of
+  the buffer. Inside the bore it is dark; two eyes look out. The pipe never moves; only the occupant
+  does.
 - Why (M09): every role in `kb/experience/` is batch or streaming pipeline work; the character lives
-  inside what he builds. Its value structure is inverted from Form A (paper eyes in ink), so the two
-  forms differ in kind.
-- Risk: the pipe pun is literal; it must stay a drawing of a place, not a logo for "data pipeline".
+  inside what he builds. Its value structure is paper eyes in a dark opening.
+- The drawing pass V3b asked for: its pipe read as a hooded creature because the body was as wide as
+  the ring. Here the flange face is 6px wider than the body on each side, shows a 2px solid edge at its
+  lower left (the flange's thickness) and carries eight bolts, so it reads as a pipe end: a place, not a
+  creature and not a logo for "data pipeline". The obvious fix, a thicker outline, was rejected: it
+  makes the hood darker without making it a pipe.
+
+Layout in the buffer
+
+| Part | Rule | Box (x, y) |
+|---|---|---|
+| Hello bubble | see Hello bubble; drawn only during hello | x 28-62, y 2-18 |
+| Flange face | inside ellipse c (40, 38), r (20, 18) | x 20-59, y 20-55 |
+| Flange edge | inside ellipse c (38, 40), r (20, 18), not face | drawn part x 18-50, y 30-57 (ellipse box x 18-57, y 22-57); visible as a 2px crescent lower left |
+| Body | inside any ellipse c (40 - 0.74t, 38 + 0.67t), r (14, 13) for integer t from 2 to 64, not flange; t = the smallest match | runs off the left edge and the bottom edge |
+| Bore | inside ellipse c (40, 39), r (14, 12) | x 26-53, y 27-50 |
+| Eyes at rest | two 7x9 bitmaps, top-left pixels (30, 34) and (43, 34) | x 30-36 and 43-49, y 34-42 |
+
+The pipe fills x 0-59, y 20-63. Rows 0-19 belong to the bubble and are paper at rest, so the drawing's
+mass sits in the lower two thirds of the box; place the box, never re-centre the drawing.
+
+Pipe shading, in this order (later wins), lightness k/16
+
+1. Body: k = clamp(R(5 - 2u - 3t / 64), 2, 6), u = ((x + 0.5 - 40) * 0.67 + (y + 0.5 - 38) * 0.74) / 14.
+2. Flange edge: k = 0.
+3. Flange face: k = R(11 + 3 cos(a + pi / 4)), a = atan2(y + 0.5 - 38, x + 0.5 - 40): 14 at the upper
+   right, 8 at the lower left.
+4. Outlines, k = 0: the silhouette (a pipe pixel with a 4-neighbour outside body, edge, face and bore;
+   pixels beyond the buffer edge count as pipe, so the body runs off open), and the face outline (a face
+   or bore pixel with a 4-neighbour outside both).
+5. Bolts, k = 0: eight 2x2 blocks with top-left pixels (56, 37), (51, 48), (39, 52), (27, 48), (22, 37),
+   (27, 26), (39, 22), (51, 26); that is floor(40 + 17 cos b - 0.5), floor(38 + 15 sin b - 0.5) for
+   b = 0, 45 ... 315 degrees.
+6. Bore: never dithered. The bore rim (a bore pixel with a 4-neighbour outside the bore) is ink; the
+   rest of the bore is the dark colour (Colour).
+
+Eyes and pupils
+
+- Eye bitmap, 7x9, X = eye white, `.` = bore:
+
+```
+..XXX..
+.XXXXX.
+XXXXXXX
+XXXXXXX
+XXXXXXX
+XXXXXXX
+XXXXXXX
+.XXXXX.
+..XXX..
+```
+
+- Pupil: a 3x3 block on eye columns 2 + ox to 4 + ox, rows 3 + oy to 5 + oy (rows and columns from 0).
+- Allowed offsets: |ox| <= 1, |oy| <= 2 and |ox| + |oy| <= 2, eleven positions; each leaves an eye-white
+  pixel between the pupil and the bore on every side. From the gaze vector g (Hero): ox = R(gx),
+  oy = R(2 gy); clamp ox to -1..1 and oy to -2..2; if |ox| + |oy| = 3, move oy one step toward 0. Both
+  eyes always share one offset.
+- Eye pair top-left pixels: (30 + lx, 34 + ly + bob) and (43 + lx, 34 + ly + bob). Every combination
+  of lx -2..2, ly -1..1 and bob 0 or -1 keeps every eye pixel inside the bore and off its rim.
+- Idle bob: bob = -R((1 + sin(2 pi t / 3200ms)) / 2), so the eyes sit 0 or 1px higher on a 3.2s cycle.
+- Blink: eyes shut 120ms, random gap 2.5 to 6s. A shut eye draws only its row 4 (a 7px slit) in the
+  eye-white colour; the rest of its box is bore.
+- Lean (replaces the earlier "forward to 110%", which gave non-integer eyes): while a mouse or pen
+  pointer is over the character button, or the button has `:focus-visible`, f eases 0 to 1, else back to
+  0; lx = R(2 f gx) in -2..2, ly = R(f gy) in -1..1. Touch never leans.
+
+Hello bubble
+
+- Drawn into the buffer over everything, never outside the canvas, so it cannot cover the text column
+  or leave the box at any width. One direction for every layout: upper right of the pipe, tail at the
+  bubble's lower left pointing down at the bore.
+- Body: x 28-62, y 2-14, minus the four corner pixels (28, 2), (62, 2), (28, 14), (62, 14). 1px ink
+  outline, solid paper fill (never dithered: a dithered fill broke the letters in V3b).
+- Tail (o = ink outline, f = paper fill): y 14: x 34-36 f (opens the bottom edge); y 15: 33 o, 34-36 f,
+  37 o; y 16: 33 o, 34-35 f, 36 o; y 17: 33 o, 34 f, 35 o; y 18: 33-34 o. Tip (34, 18), one row clear of
+  the flange (y 20).
+- Text: "hello" in ink, 5x7 bitmap glyphs, glyph i (0 to 4) on x 31 + 6i to 35 + 6i, y 5-11 (1px
+  between letters, 2px inside the outline). Glyphs, X = ink:
+
+```
+h       e       l       o
+X....   .....   .XX..   .....
+X....   .....   ..X..   .....
+X.XX.   .XXX.   ..X..   .XXX.
+XX..X   X...X   ..X..   X...X
+X...X   XXXXX   ..X..   X...X
+X...X   X....   ..X..   X...X
+X...X   .XXX.   .XXX.   .XXX.
+```
+
+- Motion: on press the bubble scales 0.9 to 1 about the tail tip and rises from 18 rows lower (tip at
+  y 36, in the bore) to its place over 200ms `--ease-out`, sampled nearest-neighbour in buffer space
+  each frame; it holds 1600ms, then clears in one frame. A press during a hello restarts the hold.
+  Reduced motion: in place at once, same hold.
+
+Colour
+
+- Polarity: compare the relative luminance of the resolved ink and paper; dark = the lower, light = the
+  higher. Light theme: dark = `--fg`. Dark theme: dark = `--bg`. Forced colours use the same rule on
+  `CanvasText` and `Canvas`, so the bore stays dark in every scheme. Recomputed on `theme-change`.
+- No new role. Every pair below is `--fg` against `--bg`: 16.71:1 light, 16.52:1 dark
+  (`results/V3/contrast.out`), over the 3:1 non-text floor; no colour changed, so contrast.mjs was not
+  rerun.
+
+| Part | Light theme | Dark theme |
+|---|---|---|
+| Ground around the pipe | `--bg` | `--bg` |
+| Pipe body and flange face dither | `--fg` dots on `--bg` | `--fg` dots on `--bg` |
+| Outlines, flange edge, bolts, bore rim | `--fg` | `--fg` |
+| Bore interior | `--fg` | `--bg` |
+| Eye whites, blink slit | `--bg` | `--fg` |
+| Pupils | `--fg` | `--bg` |
+| Bubble fill | `--bg` | `--bg` |
+| Bubble outline and text | `--fg` | `--fg` |
+
+- Why: the plain swap (everything ink becomes `--fg`) turned the bore light and the pupils dark in V3b's
+  dark theme, a pale hooded figure. Holding the bore dark keeps "looking out of the dark" in both
+  themes with the same two colours. In dark theme the pipe itself reads as a lit object on a dark
+  ground, which is correct for a pipe.
+
+### Form A, the tile (not built, G1, D59)
+
+A 40px rounded tile whose seeded-noise dither settled into ordered Bayer as the pointer neared (M08).
+At G1 it read as static at rest and its eyes were lost in the grain (`results/V3b/arena.md`). Record
+only; no ticket builds it and nothing above depends on it.
 
 ## Hero
 
-Two compositions are specified; V3b prototypes each with both forms (2 x 2), the owner picks at G1.
+Built: Composition B, the gaze (D59). Composition A stays below as a record only.
 
-Shared rules (both compositions)
+Rules
 - Contents: the h1 name, one title line (title and location in words, for example the role and city
   from `kb/profile.md`, no middle dot), the intro line from `content/home.md` (blur-reveal, D17), and two
   actions: Ask (primary, ink fill, opens the chat panel) and Email (secondary). The character.
@@ -308,30 +421,41 @@ Shared rules (both compositions)
 - At 1280 x 800 the name, the intro and both actions are visible above the dock without scrolling.
 - Hero top padding 96px desktop, 48px phone. Ground only: no surface behind the hero.
 
-### Composition A, the page icon
+### Composition B, the gaze (built)
 
-- One left-aligned column, max 36rem, inside the 60rem container. The right part of the container stays
-  empty on purpose.
-- Order: character at 128px (2x) in the slot a Notion page gives its icon, 24px gap, h1, 12px, title line
-  (small, `--fg-muted`), 16px, intro (body, `--fg`), 32px, actions in a row with 12px gap.
-- Hello bubble opens into the empty space to the character's right, never over text.
-- Phone: identical, left aligned, character stays 128px.
-- Fold at 1280 x 800: about 96 + 128 + 24 + 50 + 12 + 21 + 16 + 52 + 32 + 40 = 471px, clear of the dock.
-- Why (M10): the owner's reference is Notion-level clean, and a Notion page is icon, title, body, left
-  aligned. Risk: the character is small; it is a mark, not a show piece.
-
-### Composition B, the gaze
-
-- Desktop: a 12-column grid inside the container; text on columns 1 to 7, the character at 256px (4x)
-  on columns 9 to 12, vertically centred on the text block.
-- Text order as in A without the character: h1, title line, intro, actions.
-- With no pointer present, the character's resting gaze aims at the Ask button. Pointer movement takes
-  over; when the pointer leaves the hero the gaze eases back to Ask.
-- Hello bubble opens above the character, never over the text column.
-- Phone: the character at 192px (3x) sits above the text, right aligned, gaze down-left toward the
-  actions.
+- Desktop, from 768px: a 12-column grid inside the container, column gap 24px. Text on columns 1 to 7;
+  the character button at 256px (4x) on columns 9 to 12, centred in that span and vertically centred on
+  the text block.
+- Text order: h1, 12px, title line (small, `--fg-muted`), 16px, intro (body, `--fg`), 32px, actions in
+  a row with 12px gap.
+- Phone, under 768px: one column. The character at 192px (3x) comes first, right aligned, 24px above
+  the h1; then the text. V3b measured the Ask bottom edge at 525px at 390 x 844, clear of the 780px dock
+  line.
+- Gaze target: the hero's Ask button, the centre of its `getBoundingClientRect()`, read on every drawn
+  frame. Same element at 1440 and at 390; nothing else is ever the resting target.
+- Gaze vector: origin = the eye-pair centre in CSS px, (rect.left + 40s, rect.top + 38.5s) on the canvas
+  rect with s = rect.width / 64. d = target - origin; g = (d / |d|) * min(1, |d| / 100px), g = 0 when
+  |d| = 0. g eases toward that value (Shared contract); pupils and lean come from g (Form B). Computed from the
+  V3b rects (`results/V3b/measures.json`), it rests at pupils (-1, 0) at 1440 and (-1, 1) at 390; V13b
+  re-measures on the build.
+- Pointer move (mouse, pen): while the pointer is inside the hero `<section>`, the target is the
+  pointer. On `pointerleave` the target returns to Ask and the eyes ease back.
+- Touch: a tap inside the hero makes the tap point the target for 1600ms, then Ask.
+- Ask off screen: no special case. The target stays Ask's rect centre wherever it is, so with Ask below
+  the fold the eyes look down toward it. If Ask has no box (width 0), g = 0. When the character itself
+  leaves the viewport the loop stops.
+- Reduced motion: one static frame, pupils aimed at Ask by the same rule with no easing, lean 0, bob 0,
+  no blink, no pointer or tap follow. It is redrawn, not animated, on resize, `theme-change` and hello.
+  The obvious choice, centred eyes, was rejected: the gaze is this composition's point and a still
+  frame that looks at Ask is not motion.
+- Hello bubble: inside the canvas (Form B), so it never sits over the text column.
 - Why (M11): the assistant is the site's differentiator (PRODUCT.md); gaze points the eye at Ask
-  without an arrow or a label. This is the safer of the two compositions because the split is common.
+  without an arrow or a label.
+
+### Composition A, the page icon (not built, G1, D59)
+
+The character at 128px in a Notion page's icon slot above one left-aligned column, the right of the
+container left empty (M10). Runner-up at G1 (`results/V3b/arena.md`). Record only; no ticket builds it.
 
 ## Anatomy
 
@@ -542,6 +666,15 @@ Target WCAG 2.2 AA, checked in both themes and with reduced motion.
 
 Newest first.
 
+- 2026-12-09, V3c. G1 pick recorded: Form B, the pipe mouth, in Composition B, the gaze (D59). Closed
+  the five gaps in `results/V3b/arena.md`: the bubble lives inside the buffer (x 28-62, y 2-18), upper
+  right with its tail at the bore; the bore stays dark in both themes by a luminance polarity rule, no
+  new role; 7x9 eyes, 3x3 pupils on eleven integer offsets, an integer lean in place of 110%; the gaze
+  target is the hero Ask button at every width and under reduced motion; the pipe redrawn as a flanged
+  end (face 6px wider than the body, 2px edge, eight bolts). Rejected defaults: the plain ink swap in
+  dark theme, centred eyes under reduced motion, a thicker outline for the hood. Coordinates checked by
+  rendering this spec literally in light, dark, hello, blink and lean extremes. Form A and Composition A
+  kept as records only.
 - 2026-12-09, V3. v3 system written through antialgorithm (moves M01 to M18). Ink-and-paper ladder at
   k/16, blue accent on four jobs, ink primary button, Google Sans Flex and Google Sans Code, dock,
   folder cards, dqnamo-style timeline, two character forms and two hero compositions for G1. The v2
