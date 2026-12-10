@@ -16,6 +16,7 @@ import { ArrowDown, ArrowUp, Briefcase, Clock, Folder, FolderKanban, House, Laye
 import { siGithub } from "simple-icons";
 import { buildRows, filterRows, readSlashEnabled, shouldOpen, writeSlashEnabled } from "@/lib/palette";
 import { EVENTS, emit } from "@/lib/nav/events";
+import { JUMP_EVENT } from "@/lib/nav/active";
 import { prefersReducedMotion } from "@/lib/motion/reduced";
 import { getLenis } from "@/lib/motion/registry";
 import { cn } from "@/lib/ui/cn";
@@ -47,6 +48,7 @@ function goToSection(id) {
   }
   scrollToSection(el);
   window.history.pushState(null, "", `#${id}`);
+  window.dispatchEvent(new CustomEvent(JUMP_EVENT, { detail: { id } }));
   document.getSelection()?.collapse(el, 0);
 }
 

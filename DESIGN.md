@@ -3,8 +3,8 @@
 The locked system for v3. Every Hallmark run and every builder reads this first. Change it on purpose
 and in this file first; the file is the rule.
 
-Rewritten 2026-12-09 in ticket V3 (PLAN s4). It replaces the v2 system entirely. The v2 site keeps
-serving `/` with its own tokens until the swap (V24); v3 never imports them (D46, D54). Every open
+Rewritten 2026-12-09 in ticket V3 (PLAN s4). It replaces the v2 system entirely. The v2 site and its
+tokens were removed in the swap (V24a, V24b); v3 never imported them (D46, D54). Every open
 choice went through antialgorithm and is logged with its rejected default in
 `docs/v3/design-moves.tsv` (M01 to M18). Contrast values come from `results/V3/contrast.mjs`
 (output `results/V3/contrast.out`); the V6b test on the built tokens is the final word.

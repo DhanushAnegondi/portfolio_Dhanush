@@ -78,3 +78,19 @@ test("top edge: scrolled to the very top reports the first section even when the
 test("a page short enough to show both ends picks the last section", () => {
   assert.equal(pickActive([e("top", 50)], { order: ORDER, atTop: true, atBottom: true }), "now");
 });
+
+// G4-A: a dock or palette jump sets an intent; the target stays current until the next user scroll input clears it.
+test("a jump intent beats the band: Contact stays current though Now holds the band", () => {
+  const entries = [e("contact", 0, false), e("now", 90)];
+  assert.equal(pickActive(entries, { order: ORDER, intent: "contact" }), "contact");
+  assert.equal(pickActive(entries, { order: ORDER, intent: null }), "now");
+});
+
+test("a jump intent beats both page ends", () => {
+  assert.equal(pickActive([], { order: ORDER, intent: "stack", atBottom: true }), "stack");
+  assert.equal(pickActive([], { order: ORDER, intent: "stack", atTop: true }), "stack");
+});
+
+test("an intent that is not an observed section is ignored", () => {
+  assert.equal(pickActive([e("now", 90)], { order: ORDER, intent: "project-x" }), "now");
+});
