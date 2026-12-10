@@ -21,6 +21,8 @@ function walk(dir, out = []) {
 }
 
 const PARSE = "(?:parseFloat|parseInt|Number)";
+// A unary plus follows an operator, an opening bracket or `return`, never an operand (that is concatenation).
+const UNARY_START = "(?:^|[=(,:?&|!<>\\[{;]|\\breturn\\b)\\s*";
 
 // Returns the list of offending snippets in `src` (empty when clean).
 export function findBadParses(src) {
@@ -29,11 +31,21 @@ export function findBadParses(src) {
   // inline: parseFloat( ... getPropertyValue( ... ) within one call expression, possibly across lines
   const inline = new RegExp(`${PARSE}\\(\\s*[^;]*?getPropertyValue\\(`, "g");
   for (const m of src.matchAll(inline)) bad.push(m[0].replace(/\s+/g, " ").slice(0, 80));
-  // via variable: const v = ...getPropertyValue(...); then parseFloat(v)
+  // unary plus and multiply-by-one coercions of a getPropertyValue result, inline (V23)
+  for (const m of src.matchAll(new RegExp(`${UNARY_START}\\+\\s*(?!\\+)[^;]*?getPropertyValue\\(`, "g"))) bad.push(m[0].replace(/\s+/g, " ").trim().slice(0, 80));
+  for (const m of src.matchAll(/getPropertyValue\([^;]*?\)\s*\*\s*1(?![\d.])/g)) bad.push(m[0].replace(/\s+/g, " ").slice(0, 80));
+  for (const m of src.matchAll(/(?<![\w.])1\s*\*\s*[^;]*?getPropertyValue\(/g)) bad.push(m[0].replace(/\s+/g, " ").slice(0, 80));
+  // via variable: const v = ...getPropertyValue(...); then parseFloat(v), +v, v*1, 1*v
   const assign = /(?:const|let|var)\s+(\w+)\s*=\s*[^;]*?getPropertyValue\(/g;
   for (const m of src.matchAll(assign)) {
-    const via = new RegExp(`${PARSE}\\(\\s*${m[1]}\\b`);
-    if (via.test(src)) bad.push(`${m[1]} -> parse`);
+    const v = m[1];
+    const via = [
+      new RegExp(`${PARSE}\\(\\s*${v}\\b`),
+      new RegExp(`${UNARY_START}\\+\\s*${v}\\b`),
+      new RegExp(`\\b${v}\\s*\\*\\s*1(?![\\d.])`),
+      new RegExp(`(?<![\\w.])1\\s*\\*\\s*${v}\\b`),
+    ];
+    if (via.some((re) => re.test(src))) bad.push(`${v} -> parse`);
   }
   return bad;
 }
@@ -56,4 +68,35 @@ test("detector flags inline, multi-line and variable forms, passes toMs", () => 
   assert.equal(findBadParses('const raw = cs.getPropertyValue("--dur-2");\nconst v = parseInt(raw, 10);').length, 1);
   assert.deepEqual(findBadParses('toMs(cs.getPropertyValue("--dur-3"), 560)'), []);
   assert.deepEqual(findBadParses('const w = parseFloat(el.style.width); // "--dur-" in a comment'), []);
+});
+
+// V23: coercions that skip parseFloat/parseInt/Number but make the same mistake ("0.56s" becomes NaN or 0.56).
+// Fixtures are test data, never component code.
+test("detector flags unary plus and *1 coercion of a --dur read, inline and via a variable", () => {
+  const fixtures = [
+    'const d = +getComputedStyle(e).getPropertyValue("--dur-2");',
+    'const d = + cs.getPropertyValue("--dur-2");',
+    'const d = (+cs.getPropertyValue("--dur-4")) / 1000;',
+    'return +cs.getPropertyValue("--dur-1");',
+    'const d = cs.getPropertyValue("--dur-3")*1;',
+    'const d = cs.getPropertyValue("--dur-3") * 1;',
+    'const d = (cs.getPropertyValue("--dur-3").trim()) * 1;',
+    'const d = 1 * cs.getPropertyValue("--dur-3");',
+    'const raw = cs.getPropertyValue("--dur-2");\nconst v = +raw;',
+    'const raw = cs.getPropertyValue("--dur-2");\nconst v = raw*1;',
+    'const raw = cs.getPropertyValue("--dur-2");\nconst v = 1 * raw;',
+  ];
+  for (const f of fixtures) assert.ok(findBadParses(f).length >= 1, f);
+});
+
+test("detector leaves string concatenation, other multipliers and toMs alone", () => {
+  const clean = [
+    'const s = "--dur-" + cs.getPropertyValue("--dur-2");',
+    'const label = prefix + cs.getPropertyValue("--dur-2");',
+    'const t = toMs(cs.getPropertyValue("--dur-2"), 200) * 1000;',
+    'const raw = cs.getPropertyValue("--dur-2");\nconst n = toMs(raw, 200) * 10;',
+    'const raw = cs.getPropertyValue("--dur-2");\nconst a = base + raw;',
+    'const x = cs.getPropertyValue("--dur-2") ?? "";\nconst y = n * 1.5;',
+  ];
+  for (const f of clean) assert.deepEqual(findBadParses(f), [], f);
 });

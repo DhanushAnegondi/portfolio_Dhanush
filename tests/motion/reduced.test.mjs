@@ -39,3 +39,8 @@ test("prefersReducedMotion reads the media query, and is false without matchMedi
   assert.equal(prefersReducedMotion({}), false);
   assert.equal(prefersReducedMotion(undefined), false);
 });
+
+test("every reduced value is one of the no-motion words (hand-copied from the DESIGN.md Reduced column)", () => {
+  const NO_MOTION = ["off", "none", "plain-text", "static-frame", "instant", "opacity-swap", "static"];
+  for (const [k, v] of Object.entries(REDUCED)) assert.ok(NO_MOTION.includes(v), `${k}: ${v}`);
+});

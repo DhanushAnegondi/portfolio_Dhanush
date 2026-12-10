@@ -4,10 +4,12 @@
 // tile. The "where used" tooltip names the roles and projects of the kb's Where cell, nothing else
 // (lib/logos.js expandWhere). Server component; two client islands: the tooltip, and roving-group (one Tab
 // stop per group, arrow keys, the tap line for touch; D70). Items are buttons, 40px at least, the name clamped
-// to two lines (the full name stays the accessible name). Not wrapped in Reveal on purpose (Reveal is client
-// code); V23w wiring may wrap it.
+// to two lines (the full name stays the accessible name). V23-1: the Reveal wraps the section's inner content,
+// never the <section id="stack"> itself, so the dock jump target is not inside a translated wrapper (Lenis
+// measured it 12px low).
 // V16-2: the tooltip label is two spans, the full name (hidden and aria-hidden; the roving-group island shows it
 // for an item whose name is clamped) and the where line, so the aria-describedby text stays the where line only.
+import Reveal from "../Reveal";
 import { Tooltip } from "../ui/tooltip";
 import { RovingGroup } from "../ui/roving-group";
 import { getStack } from "@/lib/home/content";
@@ -69,6 +71,7 @@ export default function Stack() {
   const skills = getStack();
   return (
     <section id="stack" aria-labelledby="stack-title">
+      <Reveal>
       <h2 id="stack-title" className="text-h2">Stack</h2>
       <div className="mt-8 flex flex-col gap-8">
         {GROUPS.map((g) => (
@@ -85,6 +88,7 @@ export default function Stack() {
           </div>
         ))}
       </div>
+      </Reveal>
     </section>
   );
 }
