@@ -1,0 +1,32 @@
+{
+  "local": {
+    "apiv-method": "local project skill",
+    "chat-evals": "local project skill",
+    "grounded-chat": "local project skill",
+    "grounded-kb": "local project skill",
+    "hallmark": "gitignored; installed by scripts/install-hallmark.sh, absent on a fresh checkout",
+    "portfolio-design": "local project skill",
+    "scroll-journey": "local project skill",
+    "session-logging": "local project skill",
+    "shadcn-usage": "local project skill",
+    "verification-gate": "local project skill"
+  },
+  "vendoredWithoutLock": {
+    "emil-design-eng": {
+      "source": "emilkowalski/skills",
+      "note": "copied by hand; has a THIRD_PARTY_NOTICES section"
+    }
+  },
+  "pathExemptions": [
+    {
+      "file": ".claude/skills/obsidian-vault/SKILL.md",
+      "text": "/mnt/d/Obsidian Vault/AI Research/",
+      "reason": "upstream mattpocock/skills example vault path, not a path on this machine"
+    },
+    {
+      "file": ".claude/skills/portfolio-design/SKILL.md",
+      "text": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      "reason": "generic Windows Chrome install path, no user name"
+    }
+  ]
+}

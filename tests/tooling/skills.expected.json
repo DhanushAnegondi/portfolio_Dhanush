@@ -1,0 +1,29 @@
+{
+  "removed": [
+    "impeccable",
+    "deploy-to-vercel",
+    "vercel-cli-with-tokens",
+    "vercel-composition-patterns",
+    "vercel-optimize",
+    "vercel-react-best-practices",
+    "vercel-react-native-skills",
+    "vercel-react-view-transitions",
+    "web-design-guidelines",
+    "writing-guidelines"
+  ],
+  "required": [
+    "to-prd",
+    "to-issues",
+    "grill-me",
+    "tdd",
+    "verification-gate",
+    "portfolio-design",
+    "grounded-kb",
+    "grounded-chat",
+    "chat-evals",
+    "scroll-journey",
+    "shadcn-usage",
+    "session-logging",
+    "emil-design-eng"
+  ]
+}
