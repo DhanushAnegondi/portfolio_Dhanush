@@ -1,0 +1,304 @@
+{
+  "meta": {
+    "url": "http://localhost:3100/",
+    "title": "Dhanush Anegondi, Senior Data Engineer",
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "dataTheme": "light",
+    "colorScheme": "light",
+    "reducedMotion": false,
+    "fixture": {
+      "name": "home-390-light",
+      "recordedWith": "agent-browser 0.45.0 via lib/tooling/browser.js",
+      "site": "old site at /"
+    }
+  },
+  "probes": {
+    "h1": {
+      "count": 1,
+      "items": [
+        {
+          "attrs": {
+            "class": "max-w-none"
+          },
+          "style": {
+            "font-size": "44px",
+            "color": "rgb(10, 18, 48)",
+            "font-family": "\"Host Grotesk Variable\", \"Host Grotesk\", ui-sans-serif, system-ui, sans-serif"
+          },
+          "box": {
+            "x": 16,
+            "y": 88,
+            "w": 358,
+            "h": 160,
+            "right": 374,
+            "bottom": 248
+          },
+          "text": "Dhanush Anegondi"
+        }
+      ]
+    },
+    "html": {
+      "count": 1,
+      "items": [
+        {
+          "attrs": {
+            "lang": "en",
+            "data-theme": "light"
+          },
+          "style": {
+            "background-color": "rgba(0, 0, 0, 0)",
+            "color-scheme": "light"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 7927.546875,
+            "right": 390,
+            "bottom": 7927.546875
+          },
+          "text": "Skip to content\nDA\nDhanush Anegondi\n\nSenior Data Engineer in Los Angeles, making raw data trustworthy.\n\ndhanushchandra.raju@outlook.com\nGitHub\nLinkedIn\n~/dhanush\n$\nTerminal command\n$\nExperience\n\n01 / 04\nTalanton Technologies, Liberty Mutual engagement\n\nTalanton Technologies, Liberty Mutual engagemen"
+        }
+      ]
+    },
+    "main": {
+      "count": 1,
+      "items": [
+        {
+          "attrs": {
+            "id": "main"
+          },
+          "style": {},
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 7927.546875,
+            "right": 390,
+            "bottom": 7927.546875
+          },
+          "text": "Dhanush Anegondi\n\nSenior Data Engineer in Los Angeles, making raw data trustworthy.\n\ndhanushchandra.raju@outlook.com\nGitHub\nLinkedIn\n~/dhanush\n$\nTerminal command\n$\nExperience\n\n01 / 04\nTalanton Technologies, Liberty Mutual engagement\n\nTalanton Technologies, Liberty Mutual engagement\n\nSenior Data Engi"
+        }
+      ]
+    },
+    "a[href]": {
+      "count": 10,
+      "items": [
+        {
+          "attrs": {
+            "href": "#main",
+            "class": "absolute left-4 top-2 z-tooltip -translate-y-16 rounded-control border border-edge bg-paper-2 px-4 py-2 text-sm font-medium text-ink focus-visible:translate-y-0"
+          },
+          "style": {
+            "color": "oklab(0.195447 -0.00114017 -0.0608096)"
+          },
+          "box": {
+            "x": 16,
+            "y": -56,
+            "w": 131.375,
+            "h": 38,
+            "right": 147.375,
+            "bottom": -18
+          },
+          "text": "Skip to content"
+        },
+        {
+          "attrs": {
+            "href": "#top",
+            "class": "pill-nav__logo-link",
+            "aria-label": "Dhanush Anegondi, back to the top"
+          },
+          "style": {
+            "color": "rgb(10, 18, 48)"
+          },
+          "box": {
+            "x": 11.13937759399414,
+            "y": 11.13937759399414,
+            "w": 45.72124481201172,
+            "h": 45.72124481201172,
+            "right": 56.86062240600586,
+            "bottom": 56.86062240600586
+          },
+          "text": "DA"
+        },
+        {
+          "attrs": {
+            "href": "mailto:dhanushchandra.raju@outlook.com",
+            "class": "[overflow-wrap:anywhere]"
+          },
+          "style": {
+            "color": "rgb(10, 18, 48)"
+          },
+          "box": {
+            "x": 16,
+            "y": 349.1875,
+            "w": 256.71875,
+            "h": 21,
+            "right": 272.71875,
+            "bottom": 370.1875
+          },
+          "text": "dhanushchandra.raju@outlook.com"
+        },
+        {
+          "attrs": {
+            "href": "https://github.com/DhanushAnegondi"
+          },
+          "style": {
+            "color": "rgb(10, 18, 48)"
+          },
+          "box": {
+            "x": 296.71875,
+            "y": 349.1875,
+            "w": 49.84375,
+            "h": 21,
+            "right": 346.5625,
+            "bottom": 370.1875
+          },
+          "text": "GitHub"
+        },
+        {
+          "attrs": {
+            "href": "https://linkedin.com/in/dhanush-c-557513207"
+          },
+          "style": {
+            "color": "rgb(10, 18, 48)"
+          },
+          "box": {
+            "x": 16,
+            "y": 381.984375,
+            "w": 60.140625,
+            "h": 21,
+            "right": 76.140625,
+            "bottom": 402.984375
+          },
+          "text": "LinkedIn"
+        },
+        {
+          "attrs": {
+            "href": "https://github.com/DhanushAnegondi/RAG_Learning/tree/add/weather-prediction/weather-prediction",
+            "class": "pcard-btn",
+            "aria-label": "weatherwise on GitHub"
+          },
+          "style": {
+            "color": "rgb(10, 18, 48)"
+          },
+          "box": {
+            "x": 17,
+            "y": 5684.1875,
+            "w": 118.65625,
+            "h": 44,
+            "right": 135.65625,
+            "bottom": 5728.1875
+          },
+          "text": "GitHub"
+        },
+        {
+          "attrs": {
+            "href": "https://github.com/DhanushAnegondi/F1_Prediction_pipeline",
+            "class": "pcard-btn",
+            "aria-label": "F1 prediction pipeline on GitHub"
+          },
+          "style": {
+            "color": "rgb(10, 18, 48)"
+          },
+          "box": {
+            "x": 17,
+            "y": 6015.0625,
+            "w": 118.65625,
+            "h": 44,
+            "right": 135.65625,
+            "bottom": 6059.0625
+          },
+          "text": "GitHub"
+        },
+        {
+          "attrs": {
+            "href": "mailto:dhanushchandra.raju@outlook.com",
+            "class": "[overflow-wrap:anywhere]"
+          },
+          "style": {
+            "color": "rgb(10, 18, 48)"
+          },
+          "box": {
+            "x": 16,
+            "y": 7822.953125,
+            "w": 256.71875,
+            "h": 21,
+            "right": 272.71875,
+            "bottom": 7843.953125
+          },
+          "text": "dhanushchandra.raju@outlook.com"
+        },
+        {
+          "attrs": {
+            "href": "https://github.com/DhanushAnegondi"
+          },
+          "style": {
+            "color": "rgb(10, 18, 48)"
+          },
+          "box": {
+            "x": 296.71875,
+            "y": 7822.953125,
+            "w": 49.84375,
+            "h": 21,
+            "right": 346.5625,
+            "bottom": 7843.953125
+          },
+          "text": "GitHub"
+        },
+        {
+          "attrs": {
+            "href": "https://linkedin.com/in/dhanush-c-557513207"
+          },
+          "style": {
+            "color": "rgb(10, 18, 48)"
+          },
+          "box": {
+            "x": 16,
+            "y": 7855.75,
+            "w": 60.140625,
+            "h": 21,
+            "right": 76.140625,
+            "bottom": 7876.75
+          },
+          "text": "LinkedIn"
+        }
+      ]
+    },
+    "nav": {
+      "count": 1,
+      "items": [
+        {
+          "attrs": {
+            "class": "pill-nav",
+            "data-layout": "split",
+            "data-items": "pill",
+            "style": "--pn-surface:color-mix(in oklab, var(--color-paper-2) 88%, transparent);--pn-solid:var(--color-paper-2);--pn-edge:var(--color-rule-2);--pn-rim:color-mix(in oklab, var(--color-ink) 8%, transparent);--pn-shadow:none;--pn-text:var(--color-ink-2);--pn-strong:var(--color-ink);--pn-pill:var(--color-accent);--pn-pill-ink:var(--color-accent-ink);--pn-pill-shadow:none;--pn-dot:var(--color-accent);--pn-ring:var(--color-focus);--pn-row-hover:color-mix(in oklab, var(--color-ink) 9%, transparent);--pn-tile:var(--color-paper-3);--pn-tile-rim:inset 0 0 0 1px var(--color-rule-2);--pn-h:44px;--pn-pad:4px;--pn-inner:36px;--pn-x:16px;--pn-font:14px;--pn-gap:8px;--pn-mark:22px;--pn-blur:blur(20px) saturate(1.6)",
+            "aria-label": "Primary",
+            "data-collapsed": ""
+          },
+          "style": {},
+          "box": {
+            "x": 12,
+            "y": 12,
+            "w": 366,
+            "h": 44,
+            "right": 378,
+            "bottom": 56
+          },
+          "text": "DA"
+        }
+      ]
+    }
+  },
+  "axe": {
+    "violations": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": 1
+      }
+    ]
+  }
+}

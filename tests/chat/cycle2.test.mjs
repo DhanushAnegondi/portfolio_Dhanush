@@ -135,9 +135,9 @@ test("number words and tenure claims are checked", () => {
   }
 });
 
-test("number words that match the KB pass; durations stated in the KB pass", () => {
+test("number words that match the KB pass; dates stated in the KB pass", () => {
   assert.equal(fx("He reduced nightly load time by thirty-five percent at Contoso Retail Systems.").ok, true);
-  assert.equal(real("The role at Cognizant lasted about twenty-one months.").ok, true);
+  assert.equal(real("The role at Cognizant ran from October 2020 to July 2022.").ok, true);
 });
 
 // ---------- 4. rewrite channel: mid-conversation system message ----------

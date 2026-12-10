@@ -41,6 +41,7 @@
     "principle-guard-the-context-window",
     "principle-never-block-on-the-human",
     "to-spec",
-    "to-tickets"
+    "to-tickets",
+    "verify-ui"
   ]
 }

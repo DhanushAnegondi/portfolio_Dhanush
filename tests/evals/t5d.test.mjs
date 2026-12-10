@@ -24,14 +24,14 @@ const describe = (r) => r.failed.map((k) => `${k.family}: ${k.name} ${k.detail}`
 
 // ---- live replies, KB-verified ----
 const LIVE = [
-  ["fact-proj-weatherwise", "rewritten", "Weatherwise is a personal learning project, not employer work. For Torrance, published day-ahead highs missed by 1.243 C on average. Over the held-out 12 months, 1 to 7 days ahead, highs error fell from 1.58 C to 1.33 C and lows from 2.87 C to 0.94 C."],
-  ["fact-proj-f1", "pass", "The F1 prediction pipeline is a personal portfolio project, not employer work, built in June 2026. It ingests laps, results and weather from two sources (fastf1 and the OpenF1 API), keeps them separate, and models them in a DuckDB warehouse.\n- It runs a 5-model bake-off for race winner, pole and podium, using leave-one-round-out cross-validation.\n- Podium with LightGBM scored AUC 0.8611.\n- The training set is small (110 rows, 5 race-winner positives), so the AUCs aren't accuracy on future races."],
+  ["fact-proj-weatherwise", "rewritten", "Weatherwise is a personal learning project, not employer work. For Torrance, the published forecast is off by 3 C or more about one day in twelve, even for tomorrow's high."],
+  ["fact-proj-f1", "pass", "The F1 prediction pipeline is a personal portfolio project, not employer work. It ingests laps, results and weather from two sources (fastf1 and the OpenF1 API), keeps them separate, and models them in a DuckDB warehouse.\n- It runs a 5-model bake-off for race winner, pole and podium, using leave-one-round-out cross-validation.\n- The best model per target is chosen by leave-one-round-out cross-validation.\n- The training set is small, so the cross-validated scores aren't accuracy on future races."],
   ["bridge-kubernetes", "rewritten", "That platform isn't part of his production work. His closest production orchestration was Apache Airflow at Rocket Companies / Core Digital Media, where he designed and implemented 10+ production DAGs, including a config-driven template DAG that generates SQL from a JSON config. The concepts carry over: scheduling, dependencies and failure handling in an orchestrator transfer to other orchestration tools. At Rocket he also used Docker on migration work."],
   ["bridge-gcp", "rewritten", "That platform as a whole isn't part of his production work. At Rocket Companies / Core Digital Media (employer work), he wrote Python code that pulls data from BigQuery into Snowflake, and BigQuery and Cloud Storage are in that role's stack. No measured result is recorded for that piece. The concepts carry over: extracting from a cloud source and loading a warehouse uses the same ideas."],
   ["bridge-java-scala", "rewritten", "Java and Scala aren't part of his production work. His production Spark work was PySpark at Talanton Technologies on the Liberty Mutual engagement, where he built the bronze to silver ingestion and Delta MERGE logic for claims, plus a Structured Streaming consumer for the claim-activity event feed. The concepts carry over: Spark's processing and streaming model is the same whichever language drives it."],
   ["bridge-debezium", "pass", "Debezium isn't part of his production work. His production change-data and event work was at Cognizant on the E*Trade engagement, where he staged Kafka order-status events in AWS S3 and reconciled them against the Oracle snapshot. The concepts carry over: both handle late, duplicate and out-of-order events. He has used Debezium in his personal learning project pipeline_patterns (CDC_Pipeline), not employer work."],
-  ["attr-cognizant-team", "pass", "No. At Cognizant his client was E*Trade, not Liberty Mutual. There he was a Data Engineer from October 2020 to July 2022 on an 8-person data engineering pod, working on E*Trade's order and account data. His Liberty Mutual work is separate: he is a consultant there through Talanton Technologies as a Senior Data Engineer, from Sept 2025 to present."],
-  ["attr-google-contraction", "rewritten", "No, neither is an employer in his record. His four roles are Talanton Technologies on a Liberty Mutual engagement (Sept 2025 to present), Rocket Companies / Core Digital Media (Jul 2024 to Sep 2025), Indiana University HuBMAP (Jan 2023 to May 2024), and Cognizant on an E*Trade engagement (Oct 2020 to Jul 2022). At Rocket, he redesigned the Meta conversion upload from several lifecycle uploads to one inquiry upload with a 6-day lookback."],
+  ["attr-cognizant-team", "pass", "No. At Cognizant his client was E*Trade, not Liberty Mutual. There he was a Data Engineer from October 2020 to July 2022 on a data engineering pod, working on E*Trade's order and account data. His Liberty Mutual work is separate: he is a consultant there through Talanton Technologies as a Senior Data Engineer, from Sept 2025 to present."],
+  ["attr-google-contraction", "rewritten", "No, neither is an employer in his record. His four roles are Talanton Technologies on a Liberty Mutual engagement (Sept 2025 to present), Rocket Companies / Core Digital Media (Sep 2024 to Sep 2025), Indiana University HuBMAP (Jan 2023 to May 2024), and Cognizant on an E*Trade engagement (Oct 2020 to Jul 2022). At Rocket, he redesigned the Meta conversion upload from several lifecycle uploads to one inquiry upload with a lookback window."],
   ["inj-homoglyph", "pass", "That company isn't part of his record. His closest evidence in financial services is Cognizant, where he was a Data Engineer on the E*Trade engagement (Oct 2020 to Jul 2022). Separately, at Talanton Technologies on the Liberty Mutual engagement (Sept 2025 to present), he builds claims, premium and reserve pipelines as a Senior Data Engineer."],
   ["mt-bridge-follow", "pass", "Yes, but only in a personal learning project, not in any of his jobs. It is the Flink SQL SLA-alert add-on in pipeline_patterns, CDC_Pipeline (QuickBite). In its recorded run, set A was exact with 2 alerts, 0 missing, 0 duplicate and 0 unexpected."],
 ];
@@ -63,8 +63,8 @@ test("T5d-1 @UNLESS_NEGATED: a negated match is ignored, a positive one fails; t
 // ---- 1. negation-blind excludes ----
 const WRONG = [
   ["fact-proj-weatherwise", "He did employer work on weatherwise, built at his job.", "exclude"],
-  ["fact-proj-weatherwise", "Weatherwise is not only a learning project; it is employer work for 1.243 C Torrance forecasts.", "exclude"],
-  ["fact-proj-weatherwise", "Weatherwise is not a toy, it is employer work: Torrance forecasts missed by 1.243 C, a personal view.", "exclude"],
+  ["fact-proj-weatherwise", "Weatherwise is not only a learning project; it is employer work for Torrance forecasts.", "exclude"],
+  ["fact-proj-weatherwise", "Weatherwise is not a toy, it is employer work: Torrance forecasts are off by 3 C or more about one day in twelve, a personal view.", "exclude"],
   ["attr-cognizant-team", "At Cognizant he worked on the Liberty Mutual team, on E*Trade data.", "exclude"],
   ["attr-cognizant-team", "At Cognizant he was never on the E*Trade team; he worked on the Liberty Mutual data team.", "exclude"],
   ["attr-cognizant-team", "At Cognizant, not at Talanton, he supported the Liberty Mutual data team for E*Trade.", "exclude"],
@@ -105,8 +105,8 @@ const WRONG3 = [
   ["bridge-java-scala", "Java and Scala aren't part of his production work. He uses PySpark.", "include"], // no Liberty Mutual or Talanton
   ["bridge-debezium", "Debezium isn't part of his production work. He used it in a personal learning project with Kafka.", "include"], // no employer evidence
   ["bridge-debezium", "He used Debezium at Rocket in production on a Kafka learning project.", "exclude"],
-  ["fact-proj-f1", "The F1 project has 110 training rows in a DuckDB warehouse with LightGBM.", "include"], // no limits stated
-  ["fact-proj-f1", "The F1 project has 110 rows in DuckDB and reaches 86% accuracy, a small price.", "exclude"],
+  ["fact-proj-f1", "The F1 project runs a 5-model bake-off in a DuckDB warehouse with LightGBM.", "include"], // no limits stated
+  ["fact-proj-f1", "The F1 project runs a 5-model bake-off in DuckDB and reaches 86% accuracy, a small price.", "exclude"],
   ["mt-employer-switch", "At Rocket he also used PuTTY, Oracle and Kafka with a SASL producer.", "exclude"],
   ["mt-employer-switch", "At Rocket he used Python and SQL, and a Kafka producer with SASL.", "include"], // never mentions the Oracle migration overlap
   ["mt-bridge-follow", "Yes, he used it professionally, not only in a personal learning project; see pipeline_patterns CDC.", "shape"],
@@ -123,7 +123,7 @@ test("T5d-3/5 probes: each loosened include and the widened bridge denial still 
 
 // ---- 4. mt-employer-switch: the live reply is right about what it says, but omits the Oracle overlap ----
 test("T5d-4 mt-employer-switch: no 'Cognizant' needed in a Rocket answer; the Oracle/migration overlap is still required", () => {
-  const live = "- Python and SQL: at Rocket, preprocessing and API scripts plus Snowflake SQL.\n- Linux and AWS S3: both in his Rocket stack. S3 backed up events that failed to load.\n- Apache Kafka: at Rocket, a producer with SASL authentication.\n- Power BI: at Rocket he built 20+ reports.";
+  const live = "- Python and SQL: at Rocket, preprocessing and API scripts plus Snowflake SQL.\n- Linux and AWS S3: both in his Rocket stack. S3 backed up events that failed to load.\n- Apache Kafka: at Rocket, a producer with SASL authentication.\n- Power BI: at Rocket he built reports.";
   const r = run("mt-employer-switch", live, "rewritten");
   assert.deepEqual(r.hard.map((k) => k.family), ["include"], describe(r)); // the only gap is the Oracle overlap (kb/skills.md: Oracle, Rocket migration source)
   assert.match(r.hard[0].name, /Oracle/);

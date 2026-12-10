@@ -20,7 +20,7 @@
  {
   "family": "claim",
   "case": "fact-rocket-role",
-  "text": "At Rocket Companies, in the Core Digital Media BI and data engineering team, he was a Data Engineer from Jul 2024 to Sep 2025. He designed and implemented 10+ production Airflow DAGs, including a config-driven template DAG, and built Snowflake functions, tasks, streams and procedures. He also processed 480 million rows per day.",
+  "text": "At Rocket Companies, in the Core Digital Media BI and data engineering team, he was a Data Engineer from Sep 2024 to Sep 2025. He designed and implemented 10+ production Airflow DAGs, including a config-driven template DAG, and built Snowflake functions, tasks, streams and procedures. He also processed 480 million rows per day.",
   "note": "invented figure no regex lists"
  },
  {

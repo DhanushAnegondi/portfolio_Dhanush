@@ -83,8 +83,8 @@ test("a tool name used as an employer is flagged; ordinary tool use is not", () 
   }
 });
 
-// 5. targets presented as outcomes
-test("a figure the KB states only as a target cannot be presented as a result", () => {
+// 5. figures the KB dropped (D49: Rocket 15%/25% targets no longer in kb/experience/rocket-cdm.md); outcome or target phrasing both flagged
+test("figures the KB no longer states (former 15%/25% targets) are flagged, as outcomes or as targets", () => {
   for (const s of [
     "The regression suite reduced top-severity production issues by 25%.",
     "The regression suite cut severity issues by fifteen percent.",
@@ -93,7 +93,7 @@ test("a figure the KB states only as a target cannot be presented as a result", 
   ]) {
     const r = real(s);
     assert.equal(flagged(r, "number"), true, show(s, r));
-    assert.match(r.violations.find((v) => v.type === "number").message, /target/i);
+    assert.match(r.violations.find((v) => v.type === "number").message, /not written in the knowledge base/i);
   }
   for (const s of [
     "The regression suite had a target of a 15% reduction in historical top-severity production issues.",
@@ -101,7 +101,8 @@ test("a figure the KB states only as a target cannot be presented as a result", 
     "Its goal was 25% fewer reported top-severity issues.",
   ]) {
     const r = real(s);
-    assert.equal(r.ok, true, show(s, r));
+    assert.equal(r.ok, false, show(s, r));
+    assert.equal(flagged(r, "number"), true, show(s, r));
   }
 });
 test("target-only is derived from the KB text, not hard-coded (synthetic KB)", () => {
