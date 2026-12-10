@@ -24,6 +24,23 @@
     "scroll-journey",
     "shadcn-usage",
     "session-logging",
-    "emil-design-eng"
+    "emil-design-eng",
+    "antialgorithm",
+    "agent-browser",
+    "interrogate",
+    "arena",
+    "blast-radius",
+    "show-me-your-work",
+    "unslop",
+    "create-verification-skill",
+    "no-prose",
+    "principle-exhaust-the-design-space",
+    "principle-experience-first",
+    "principle-prove-it-works",
+    "principle-sequence-verifiable-units",
+    "principle-guard-the-context-window",
+    "principle-never-block-on-the-human",
+    "to-spec",
+    "to-tickets"
   ]
 }

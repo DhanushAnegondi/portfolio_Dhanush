@@ -201,6 +201,7 @@ const PillNav = ({
     stretch: clamp(stretch, 0, 1)
   };
   const settingsRef = useRef(settings);
+  // eslint-disable-next-line react-hooks/refs -- latest-value ref synced during render; moving it to an effect would change timing
   settingsRef.current = settings;
 
   const palette = THEMES[theme] ?? THEMES.dark;
@@ -593,6 +594,7 @@ const PillNav = ({
   }, [collapsed, joined]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- effect syncs state with measured/animated external state; restructuring would change behaviour
     if (!collapsed && open) setOpen(false);
   }, [collapsed, open]);
 
@@ -624,6 +626,7 @@ const PillNav = ({
       });
     } else {
       if (reduce) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- reduced-motion branch resets state; restructuring would change behaviour
         setPanelShown(false);
         return undefined;
       }

@@ -27,6 +27,21 @@
       "file": ".claude/skills/portfolio-design/SKILL.md",
       "text": "C:/Program Files/Google/Chrome/Application/chrome.exe",
       "reason": "generic Windows Chrome install path, no user name"
+    },
+    {
+      "file": ".claude/skills/antialgorithm/scripts/check.py",
+      "text": "C:\\Program Files",
+      "reason": "upstream default Windows install path for the Cairo DLL search, no user name"
+    },
+    {
+      "file": ".claude/skills/antialgorithm/scripts/check.py",
+      "text": "C:\\msys64\\ucrt64\\bin",
+      "reason": "upstream default Windows install path for the Cairo DLL search, no user name"
+    },
+    {
+      "file": ".claude/skills/antialgorithm/scripts/check.py",
+      "text": "C:\\msys64\\mingw64\\bin",
+      "reason": "upstream default Windows install path for the Cairo DLL search, no user name"
     }
   ]
 }

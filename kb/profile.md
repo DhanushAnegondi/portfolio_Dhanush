@@ -7,6 +7,8 @@ sources:
   - git:98c4b04:Dhanush Chandra Design System hybrid/ui_kits/portfolio_aero/data.js (removed in cleanup 2026-11-16)
   - owner-notes:master-profile
   - docs/redesign/SPEC.md
+  - docs/v3/decisions.tsv (D50)
+  - drive:Experience_KB_foundation/profile/timeline.md
 ---
 
 # Dhanush Anegondi: profile
@@ -28,8 +30,8 @@ sources:
 - What he is looking for: data engineering roles where he can own pipelines end to end and raise the bar on data quality.
 
 ## Employment history, most recent first
-- Talanton Technologies, Liberty Mutual engagement: Senior Data Engineer, Sept 2025 to present. File: kb/experience/talanton-liberty-mutual.md.
-- Rocket Companies / Core Digital Media: Data Engineer, Jul 2024 to Sep 2025. File: kb/experience/rocket-cdm.md.
+- Talanton Technologies, Liberty Mutual engagement: Senior Data Engineer, Sept 2025 to present, remote. File: kb/experience/talanton-liberty-mutual.md.
+- Rocket Companies / Core Digital Media: Data Engineer, Sep 2024 to Sep 2025. File: kb/experience/rocket-cdm.md.
 - Indiana University, HuBMAP: Data Engineer, Jan 2023 to May 2024. File: kb/experience/indiana-university-hubmap.md.
 - Cognizant, client E*Trade: Data Engineer, Oct 2020 to Jul 2022. File: kb/experience/cognizant-etrade.md.
 - The Indiana University role was a graduate research assistantship that ran alongside the M.S. program (Aug 2022 to May 2024).
