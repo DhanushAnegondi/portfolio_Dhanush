@@ -9,7 +9,7 @@ Decision log: `docs/v3/decisions.tsv` is the single source; section 2 lists only
 Goal
 - Ship a portfolio a hiring manager can skim in one minute: Notion-level clean, Google Sans throughout, a real type scale, smooth in dark and light.
 - Simplest surface, careful layers beneath: every section reads at a glance; details sit one hover, focus or disclosure away.
-- Keep the grounded chat assistant exactly as safe as today; give it a minimal UI.
+- Harden the grounded chat assistant to production grade (D61-D68, `docs/v3/chat-security.md`, H1-H7); give it a minimal UI.
 - Every fact traces to `kb/`. Every effect respects reduced motion. Every feature works by keyboard and touch.
 
 Non-goals
@@ -17,7 +17,7 @@ Non-goals
 - No Tailwind 4, no TypeScript, no motion 12 to 15 bump.
 - No Spotify API, no audio, no "listening now" claim.
 - No new routes besides the temporary `/v3` preview; no case-study pages, blog or CMS.
-- No change to `lib/chat/**` or `app/api/chat/**`. No new chatbot features.
+- `lib/chat/**` and `app/api/chat/**` change only through the H tickets in `docs/v3/chat-security.md` (D61). No other chatbot features.
 - No full-page skeleton, no rotating hero copy, no stat blocks, eyebrows or gradient text.
 
 ## 2. Decisions that shape tickets
@@ -146,7 +146,7 @@ Review gates (Opus gate-reviewer + Gemini 4 Neon, independent, same brief)
 - Neon: `delegate_task`, model `gemini-4-neon`, provider `antigravity`, fallback `cursor`; both down: a second Sonnet reviewer, gap logged.
 - G1 foundation (after W4): audit 0 high, build, all tests, chat untouched, lint, CI green on the pushed branch, skills and agents consistent, DESIGN.md coherent, V7 content honest (ai-reviewer PASS), V3b prototypes shown; owner picks character form and hero composition.
 - G2 design (after W9): hero, character, dock, timeline at the standard states against the G1 pick; contrast; reduced motion; LCP and CLS on `next start` at 390x844 via PerformanceObserver (CPU throttle if agent-browser supports it, else noted).
-- G3 data, chat, wiring (after W14): `GITHUB_DATA=fail` fallbacks, banned-name filter, no secret in `.next/static`, rotation honesty, `git diff --quiet main -- lib/chat app/api/chat`, chat and palette keyboard flows, scroll fps, budget on `/v3`.
+- G3 data, chat, wiring (after W14): `GITHUB_DATA=fail` fallbacks, banned-name filter, no secret in `.next/static`, rotation honesty, chat paths changed only by H1-H7 (`git diff main -- lib/chat app/api/chat` reviewed against chat-security.md), chat and palette keyboard flows, scroll fps, budget on `/v3`.
 - G4 final (after W20): full flow both themes and viewports, D31 measured, axe 0 serious, CI green, docs current, no legacy left.
 - Verdict format per global CLAUDE.md. FAIL from either reviewer: fresh Sonnet fix ticket, rerun only the failing reviewer; max 3 cycles, then `errors.md` and surface.
 
@@ -402,7 +402,8 @@ V22 Chat UI (V9a, V6c, V12)
 - Sonnet, ai-engineer; grounded-chat, tdd, verify-ui.
 - Files: `components/home/Chat.js`, `ui/ai-conversation.js`, `lib/chat-ui/**`, `tests/chat-ui/**`, `tests/ui/V22.checks.json`.
 - RED: payload built through `toApiMessages` (same shape as `tests/chat/widget-payload.test.mjs`); suggested questions from kb copy; error and rate-limit states map to text (unit); DOM: non-modal dialog, Escape closes, focus returns, input focus sets `chat:focus` and the dock hides at 390, thread has `data-lenis-prevent`. Mutation: send raw messages, test fails.
-- Done: GREEN; `git diff --quiet main -- lib/chat app/api/chat`; ai-reviewer PASS.
+- Also the H5 client contract (chat-security.md s3, s4 H5): sig forwarding, 500-char counter, questions-left state.
+- Done: GREEN; no change to `lib/chat/**` or `app/api/chat/**` beyond H1-H7; ai-reviewer PASS.
 
 ### W13: wiring
 

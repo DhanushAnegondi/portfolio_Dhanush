@@ -75,6 +75,10 @@ function fakeRedis(now) {
         store.set(key, e);
         return 1;
       }
+      case "ZREM": {
+        const e = live(key);
+        return e && e.v.delete(String(a[0])) ? 1 : 0;
+      }
       case "ZCARD":
         return live(key)?.v.size ?? 0;
       case "PEXPIRE": {
@@ -115,7 +119,7 @@ function fakeRedis(now) {
   return redis;
 }
 
-function setup({ timeoutMs = 50, ...over } = {}) {
+function setup({ timeoutMs = 50, fallbackOver = {}, ...over } = {}) {
   const now = clock();
   const redis = fakeRedis(now);
   const logs = [];
@@ -125,7 +129,7 @@ function setup({ timeoutMs = 50, ...over } = {}) {
       token: TOKEN,
       fetch: redis.fetch,
       timeoutMs,
-      fallback: createAbuseLimiter({ now }),
+      fallback: createAbuseLimiter({ now, ...fallbackOver }),
       log: (l) => logs.push(String(l)),
       now,
       ...over,
@@ -203,13 +207,37 @@ test("the same burst spread over more than 60 s passes", async () => {
   await r.release();
 });
 
-test("a request refused by the global cap does not count in its IP window", async () => {
+test("a request refused by the global cap still counts in its IP window: 5 busy refusals, then the 6th request blocks the IP (H7-fix2)", async () => {
+  // H7-fix2: no forgive any more. take() is per visitor, takeGlobal() runs after the quota; a busy refusal is the
+  // visitor's own request and stays in the window, so a looper is blocked after 5 instead of draining the daily cap.
   const { make, redis } = setup({ globalPerWindow: 1 });
   const a = make();
-  await (await a.take("42.0.0.1")).release();
-  for (let i = 0; i < 4; i++) assert.equal((await a.take("42.0.0.2")).message, BUSY_REPLY);
-  const wins = [...redis.store.entries()].filter(([k]) => k.endsWith(":win"));
-  assert.equal(wins.length, 1, "only the served IP has a window");
+  const served = await a.take("42.0.0.1");
+  assert.equal((await a.takeGlobal()).ok, true);
+  await served.release();
+  for (let i = 0; i < 5; i++) {
+    const slot = await a.take("42.0.0.2");
+    assert.equal(slot.ok, true, `request ${i + 1}`);
+    assert.equal(slot.forgive, undefined, "a slot cannot give its window hit back");
+    const g = await a.takeGlobal();
+    assert.equal(g.ok, false);
+    assert.equal(g.message, BUSY_REPLY);
+    await slot.release();
+  }
+  const members = [...redis.store.entries()].filter(([k]) => k.endsWith(":win")).map(([, e]) => e.v.size);
+  assert.deepEqual(members.sort(), [1, 5], "the served IP has 1 window entry, the busy-refused IP keeps all 5");
+  const sixth = await a.take("42.0.0.2");
+  assert.equal(sixth.ok, false);
+  assert.equal(sixth.message, RATE_LIMITED_REPLY, "blocked for the 5 minutes, not told 'busy'");
+});
+
+test("take() makes no global call: no INCR of the global key is sent for per-visitor checks (H7-fix F1)", async () => {
+  const { make, redis } = setup();
+  const a = make();
+  for (let i = 0; i < 10; i++) await (await a.take(`43.0.0.${i}`)).release();
+  assert.ok(!JSON.stringify(redis.sent).includes("pf:global"), "no global key touched by take()");
+  assert.equal((await a.takeGlobal()).ok, true);
+  assert.ok(JSON.stringify(redis.sent).includes("pf:global"), "takeGlobal() uses it");
 });
 
 test("the window counter expires: spread-out requests never trip it (EXPIRE is set)", async () => {
@@ -264,20 +292,20 @@ test("global cap: 60 per minute across IPs and instances, refused without blocki
   const insts = [make(), make()];
   for (let ip = 0; ip < 12; ip++) {
     for (let k = 0; k < 5; k++) {
-      const r = await insts[(ip + k) % 2].take(`10.0.0.${ip}`);
+      const inst = insts[(ip + k) % 2];
+      const r = await inst.take(`10.0.0.${ip}`);
       assert.equal(r.ok, true, `ip ${ip} req ${k}`);
+      assert.equal((await inst.takeGlobal()).ok, true, `global ip ${ip} req ${k}`);
       await r.release();
     }
   }
-  const over = await insts[0].take("10.0.1.1");
+  const over = await insts[0].takeGlobal();
   assert.equal(over.ok, false);
   assert.equal(over.message, BUSY_REPLY);
   assert.ok(over.retryAfterSec >= 1 && over.retryAfterSec <= 60);
   assert.ok(!redis.keys().some((k) => k.endsWith(":block")), "a global refusal blocks nobody");
   now.t += sec(61);
-  const again = await insts[1].take("10.0.1.1");
-  assert.equal(again.ok, true);
-  await again.release();
+  assert.equal((await insts[1].takeGlobal()).ok, true);
 });
 
 // ---------------------------------------------------------------- failure policy
@@ -300,6 +328,20 @@ for (const mode of ["http500", "throw", "hang", "garbage", "entryError", "badAut
       assert.ok(!l.includes("\n"), "one line");
       assert.ok(!l.includes(TOKEN) && !l.includes("Bearer") && !l.includes("8.8.8.8") && !l.includes("9.9.9.9") && !l.includes(URL_), `log line leaks: ${l}`);
     }
+  });
+}
+
+for (const mode of ["http500", "throw", "hang", "garbage", "entryError", "badAuth"]) {
+  test(`Upstash ${mode}: takeGlobal() falls back to the in-memory global cap, never fail-open, never fail-closed`, async () => {
+    const { make, redis, logs } = setup({ globalPerWindow: 3, fallbackOver: { globalPerWindow: 3 } });
+    const a = make();
+    redis.mode = mode;
+    for (let i = 0; i < 3; i++) assert.equal((await a.takeGlobal()).ok, true, `global ${i}`);
+    const over = await a.takeGlobal();
+    assert.equal(over.ok, false);
+    assert.equal(over.message, BUSY_REPLY);
+    assert.ok(logs.length >= 1);
+    for (const l of logs) assert.ok(!l.includes(TOKEN) && !l.includes(URL_), `log line leaks: ${l}`);
   });
 }
 
@@ -444,7 +486,8 @@ test("the handler awaits release(): a slow DEL finishes before the handler's pro
 });
 
 // A null (or non-integer) TTL / ZCARD / INCR result is not "allowed": it is an Upstash failure -> in-memory fallback.
-// Result positions across the three pipelines of one take: [0] block TTL | [1] INCR [2] EXPIRE [3] TTL | [4] ZREM [5] ZADD [6] ZCARD [7] PEXPIRE
+// Result positions across the two pipelines of one take: [0] block TTL | [1] ZREM [2] ZADD [3] ZCARD [4] PEXPIRE.
+// takeGlobal() is its own pipeline: [0] INCR [1] EXPIRE [2] TTL.
 function corruptingLimiter(corrupt) {
   const { redis, logs, now } = setup();
   let seen = 0;
@@ -464,7 +507,7 @@ function corruptingLimiter(corrupt) {
   });
   return { limiter, logs };
 }
-for (const [label, idx] of [["block TTL", 0], ["global INCR", 1], ["global TTL", 3], ["window ZCARD", 6]]) {
+for (const [label, idx] of [["block TTL", 0], ["window ZCARD", 3]]) {
   test(`a null ${label} result is an Upstash failure: the request goes to the in-memory limiter, which still limits`, async () => {
     const { limiter, logs } = corruptingLimiter((n) => n === idx || n >= 1000);
     const first = await limiter.take("60.0.0.1");
@@ -475,5 +518,16 @@ for (const [label, idx] of [["block TTL", 0], ["global INCR", 1], ["global TTL",
     const { limiter: all } = corruptingLimiter(() => true);
     for (let i = 0; i < 5; i++) await (await all.take("60.0.0.2")).release();
     assert.equal((await all.take("60.0.0.2")).ok, false, "never fail-open");
+  });
+}
+
+for (const [label, idx] of [["global INCR", 0], ["global TTL", 2]]) {
+  test(`a null ${label} result is an Upstash failure: takeGlobal() goes to the in-memory cap, which still limits`, async () => {
+    const { limiter, logs } = corruptingLimiter((n) => n === idx);
+    assert.equal((await limiter.takeGlobal()).ok, true, "served by the fallback");
+    assert.ok(logs[0]?.includes("bad_result"), `logged a failure: ${logs[0]}`);
+    const { limiter: all } = corruptingLimiter(() => true);
+    for (let i = 0; i < 60; i++) assert.equal((await all.takeGlobal()).ok, true);
+    assert.equal((await all.takeGlobal()).ok, false, "never fail-open");
   });
 }

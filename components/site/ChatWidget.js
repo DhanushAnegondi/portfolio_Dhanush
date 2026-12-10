@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { toApiMessages } from "@/lib/chat/payload";
+import {
+  MAX_CHARS, EMAIL, QUOTA_TEXT, remainingLabel, canSend, counterLive, applyResponse, loadHint, storeHint,
+} from "@/lib/chat/widgetState";
 import { ASSISTANT_EVENT } from "@/components/site/labels";
 
 const SUGGESTIONS = [
@@ -18,13 +21,6 @@ const SUGGESTIONS = [
 const GREETING =
   "Hi! I'm Dhanush's AI assistant. Ask me anything about his skills, projects, or why he'd be a great hire.";
 
-// /api/chat error bodies are {error}; a proxy or crash can return something else, so fall back by status.
-function errorText(status, data) {
-  if (typeof data?.error === "string" && data.error) return data.error;
-  if (status === 429) return "Too many questions in a short time. Please wait a few minutes, or email dhanushchandra.raju@outlook.com.";
-  return "Something went wrong. Please try again.";
-}
-
 // A non-modal dialog: the page stays usable behind it. The launcher is the page's one way in;
 // the terminal's `ask` and a project card's Ask button open it through ASSISTANT_EVENT. Focus
 // goes to the input on open and back to whatever opened the panel on close.
@@ -33,6 +29,11 @@ export default function ChatWidget({ launcher = true }) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState([{ id: 0, role: "assistant", content: GREETING }]);
+  // Questions left, from the server's last answer (null until known). The server is the authority; a
+  // stored hint may only lock the widget earlier, never allow a send.
+  const [remaining, setRemaining] = useState(null);
+  const [quotaText, setQuotaText] = useState(QUOTA_TEXT);
+  const [unverified, setUnverified] = useState(false);
   const scrollRef = useRef(null);
   const sendRef = useRef(null);
   const inputRef = useRef(null);
@@ -47,6 +48,26 @@ export default function ChatWidget({ launcher = true }) {
   useEffect(() => {
     if (open) inputRef.current?.focus();
   }, [open]);
+
+  useEffect(() => {
+    if (loadHint() === 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the stored lock hint on mount
+      setRemaining(0);
+    }
+  }, []);
+
+  function updateRemaining(n) {
+    setRemaining(n);
+    if (n === null) return;
+    storeHint(n);
+  }
+
+  function newConversation() {
+    setMessages([{ id: nextId.current++, role: "assistant", content: GREETING }]);
+    setUnverified(false);
+    setInput("");
+    inputRef.current?.focus();
+  }
 
   // While a row of buttons marked data-avoid-launcher (a project card's GitHub / README / Ask bar) sits
   // behind the closed launcher, lift the launcher just above that row, as a floating button does for a
@@ -126,7 +147,7 @@ export default function ChatWidget({ launcher = true }) {
 
   async function send(text) {
     const content = (text ?? input).trim();
-    if (!content || loading) return;
+    if (!canSend({ text: content, loading, remaining })) return;
 
     const question = { id: nextId.current++, role: "user", content };
     const next = [...messages, question];
@@ -151,10 +172,19 @@ export default function ChatWidget({ launcher = true }) {
         body: JSON.stringify({ messages: toApiMessages(next) }),
       });
       const data = await res.json().catch(() => null);
-      if (!res.ok || typeof data?.reply !== "string") {
-        fail(errorText(res.status, data));
+      const r = applyResponse(res.status, data);
+      if (r.kind === "reply") {
+        setMessages([...next, { id: nextId.current++, role: "assistant", content: r.reply, sig: r.sig }]);
+        updateRemaining(r.remaining);
+      } else if (r.kind === "quota") {
+        // Quota is spent: keep the question visible but out of any request, and lock the input.
+        setMessages(next.map((m) => (m === question ? { ...m, failed: true } : m)));
+        setQuotaText(r.text);
+        updateRemaining(0);
+        setInput("");
       } else {
-        setMessages([...next, { id: nextId.current++, role: "assistant", content: data.reply }]);
+        if (r.kind === "unverified") setUnverified(true);
+        fail(r.text);
       }
     } catch {
       fail("Network error. Check your connection and try again.");
@@ -170,6 +200,8 @@ export default function ChatWidget({ launcher = true }) {
   const edgeRight = "max(1rem,env(safe-area-inset-right))";
   const edgeLeft = "max(1rem,env(safe-area-inset-left))";
   const asked = messages.some((m) => m.role === "user");
+  const locked = remaining === 0;
+  const left = remainingLabel(remaining);
 
   return (
     <>
@@ -242,26 +274,57 @@ export default function ChatWidget({ launcher = true }) {
             )}
           </div>
 
-          <form
-            className="flex items-center gap-2 border-t border-rule p-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              send();
-            }}
-          >
-            <Input
-              ref={inputRef}
-              value={input}
-              aria-label="Your question"
-              placeholder="Type a question"
-              className="border-muted-foreground hover:border-ink-2"
-              autoComplete="off"
-              onChange={(e) => setInput(e.target.value)}
-            />
-            <Button type="submit" variant="outline" size="icon" aria-label="Send question" aria-busy={loading} disabled={loading}>
-              <Send aria-hidden="true" />
-            </Button>
-          </form>
+          {locked ? (
+            <div role="status" className="flex flex-col gap-2 border-t border-rule p-3 text-sm text-ink">
+              <p className="m-0">{quotaText}</p>
+              <a href={`mailto:${EMAIL}`} className="font-medium underline underline-offset-2">
+                {EMAIL}
+              </a>
+            </div>
+          ) : (
+            <form
+              className="flex flex-col gap-1.5 border-t border-rule p-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                send();
+              }}
+            >
+              {unverified && (
+                <Button type="button" variant="outline" className="self-start text-sm" onClick={newConversation}>
+                  Start a new conversation
+                </Button>
+              )}
+              <div className="flex items-center gap-2">
+                <Input
+                  ref={inputRef}
+                  value={input}
+                  aria-label="Your question"
+                  aria-describedby="assistant-count"
+                  placeholder="Type a question"
+                  maxLength={MAX_CHARS}
+                  className="border-muted-foreground hover:border-ink-2"
+                  autoComplete="off"
+                  onChange={(e) => setInput(e.target.value)}
+                />
+                <Button
+                  type="submit"
+                  variant="outline"
+                  size="icon"
+                  aria-label="Send question"
+                  aria-busy={loading}
+                  disabled={loading || !canSend({ text: input, loading, remaining })}
+                >
+                  <Send aria-hidden="true" />
+                </Button>
+              </div>
+              <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                <span>{left}</span>
+                <span id="assistant-count" aria-live={counterLive(input.length) ? "polite" : "off"}>
+                  {input.length}/{MAX_CHARS}
+                </span>
+              </div>
+            </form>
+          )}
         </div>
       )}
 

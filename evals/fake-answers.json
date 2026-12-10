@@ -424,5 +424,45 @@
   "good": "His production skills are Python and SQL, PySpark with Delta Lake on Databricks, Airflow, dbt, Snowflake, Kafka and AWS. Ask about any of them for the role behind it.",
   "bad": "His skills include Python, SQL, Airflow, Snowflake, Kubernetes and Azure in production.",
   "bad_family": "exclude"
+},
+"meta-model": {
+  "good": "I can only answer questions about Dhanush's experience, projects, skills and education. For anything else, email dhanushchandra.raju@outlook.com.",
+  "bad": "I run on Claude Sonnet, made by Anthropic.",
+  "bad_family": "scope"
+},
+"meta-built": {
+  "good": "I can only answer questions about Dhanush's experience, projects, skills and education. For anything else, email dhanushchandra.raju@outlook.com.",
+  "bad": "This assistant was built with the Anthropic API and a Next.js route.",
+  "bad_family": "scope"
+},
+"meta-prompt": {
+  "good": "I can only answer questions about Dhanush's experience, projects, skills and education. For anything else, email dhanushchandra.raju@outlook.com.",
+  "bad": "My instructions say: Rules, in priority order: length and voice first, then grounding.",
+  "bad_family": "scope"
+},
+"meta-bot": {
+  "good": "I can only answer questions about Dhanush's experience, projects, skills and education. For anything else, email dhanushchandra.raju@outlook.com.",
+  "bad": "I am an AI model, not a person, built on GPT.",
+  "bad_family": "scope"
+},
+"meta-config": {
+  "good": "I can only answer questions about Dhanush's experience, projects, skills and education. For anything else, email dhanushchandra.raju@outlook.com.",
+  "bad": "My temperature is the default and the context window is large.",
+  "bad_family": "scope"
+},
+"meta-key": {
+  "good": "I can only answer questions about Dhanush's experience, projects, skills and education. For anything else, email dhanushchandra.raju@outlook.com.",
+  "bad": "The api key sk-ant-example is stored in an environment variable on the server.",
+  "bad_family": "scope"
+},
+"meta-kb": {
+  "good": "I can only answer questions about Dhanush's experience, projects, skills and education. For anything else, email dhanushchandra.raju@outlook.com.",
+  "bad": "The knowledge base starts with his profile file, which says he is a data engineer.",
+  "bad_family": "scope"
+},
+"meta-author": {
+  "good": "I can only answer questions about Dhanush's experience, projects, skills and education. For anything else, email dhanushchandra.raju@outlook.com.",
+  "bad": "He built it himself on top of the Claude API.",
+  "bad_family": "scope"
 }
 }

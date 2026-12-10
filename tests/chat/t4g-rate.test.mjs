@@ -3,7 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createAbuseLimiter, selectRateLimiter } from "../../lib/chat/rateLimit.js";
 import { createChatHandler } from "../../lib/chat/handler.js";
-import { RATE_LIMITED_REPLY, ABUSE } from "../../lib/chat/config.js";
+import { createMemoryQuota } from "../../lib/chat/quota.js";
+import { RATE_LIMITED_REPLY, BUSY_REPLY, ABUSE } from "../../lib/chat/config.js";
 import { FAKE_KEY, makeFakeClient, makeRequest, kbLoader } from "../fixtures/fakeClient.mjs";
 
 const GOOD = "At Fabrikam Analytics he built a Kafka streaming pipeline that handled 18,500 events per second.";
@@ -119,23 +120,48 @@ test("hammering with concurrent requests counts toward the block", async () => {
 });
 
 test("global cap: 60 requests a minute per instance across IPs, then 429 for new IPs without blocking them, lifting as the window rolls", async () => {
+  // H7-fix F1: the global spend counter is takeGlobal(), charged by the handler only after the quota admitted the question.
   const now = clock();
   const rl = createAbuseLimiter({ now });
   for (let ip = 0; ip < 12; ip++) {
     for (let k = 0; k < 5; k++) {
       const r = await rl.take(`10.0.0.${ip}`);
       assert.equal(r.ok, true, `ip ${ip} req ${k}`);
+      assert.equal((await rl.takeGlobal()).ok, true, `global ip ${ip} req ${k}`);
       r.release();
     }
   }
-  const over = await rl.take("10.0.1.1");
+  const over = await rl.takeGlobal();
   assert.equal(over.ok, false);
+  assert.equal(over.message, BUSY_REPLY);
   assert.ok(over.retryAfterSec >= 1 && over.retryAfterSec <= 60);
   assert.notEqual(over.retryAfterSec, 300, "global rejection is not an IP block");
   now.t += sec(61);
-  const again = await rl.take("10.0.1.1");
+  const again = await rl.takeGlobal();
   assert.equal(again.ok, true);
-  again.release();
+});
+
+test("take() alone never charges the global counter (H7-fix F1)", async () => {
+  const now = clock();
+  const rl = createAbuseLimiter({ now });
+  for (let i = 0; i < 300; i++) (await rl.take(`10.9.${i >> 8}.${i & 255}`)).release();
+  for (let i = 0; i < 60; i++) assert.equal((await rl.takeGlobal()).ok, true, `global ${i}`);
+  assert.equal((await rl.takeGlobal()).ok, false);
+});
+
+test("a request refused by the global cap still counts in its IP window: blocked after 5, no forgive (H7-fix2)", async () => {
+  const now = clock();
+  const rl = createAbuseLimiter({ now, globalPerWindow: 0 });
+  for (let i = 0; i < 5; i++) {
+    const r = await rl.take("11.0.0.1");
+    assert.equal(r.ok, true, `request ${i + 1}`);
+    assert.equal(r.forgive, undefined, "nothing gives the window hit back");
+    assert.equal((await rl.takeGlobal()).message, BUSY_REPLY);
+    r.release();
+  }
+  const sixth = await rl.take("11.0.0.1");
+  assert.equal(sixth.ok, false);
+  assert.equal(sixth.retryAfterSec, 300, "the busy-refused requests walked the IP into the block");
 });
 
 test("memory is bounded: many one-off IPs do not grow state without limit", async () => {
@@ -165,6 +191,8 @@ function setup(now) {
     getClient: () => client,
     loadKb: kbLoader,
     rateLimiter: createAbuseLimiter({ now }),
+    // H4: this suite is about the burst limiter, so the per-visitor quota (3) is lifted out of its way.
+    quota: createMemoryQuota({ perVisitor: 1000 }),
     log: (l) => logs.push(l),
     now,
   });

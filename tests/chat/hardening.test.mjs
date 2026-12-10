@@ -10,6 +10,7 @@ import { SAFE_FALLBACK } from "../../lib/chat/prompt.js";
 import { isAllowedOrigin } from "../../lib/chat/guards.js";
 import { createChatHandler } from "../../lib/chat/handler.js";
 import { createRateLimiter } from "../../lib/chat/rateLimit.js";
+import { createMemoryQuota } from "../../lib/chat/quota.js";
 import { KB_SAMPLE, FAKE_KEY, makeFakeClient, makeRequest, kbLoader } from "../fixtures/fakeClient.mjs";
 
 const kb = { text: KB_SAMPLE, hash: "fixture-hash" };
@@ -198,6 +199,8 @@ test("handler in production refuses localhost unless ALLOWED_ORIGINS lists it", 
       getClient: () => makeFakeClient([GOOD]),
       loadKb: kbLoader,
       rateLimiter: createRateLimiter({ capacity: 5, refillPerSec: 1 }),
+      // H4: production without a shared store fails closed (503, see pipeline.test.mjs); this test is about origin.
+      quota: createMemoryQuota(),
       log: () => {},
     });
   assert.equal((await mk({ NODE_ENV: "production" })(makeRequest(body()))).status, 403);
