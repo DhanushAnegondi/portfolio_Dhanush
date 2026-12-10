@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkIslands } from '../../lib/tooling/island-markers.js';
@@ -41,6 +41,29 @@ test('a route absent from the manifest is skipped, not failed', () => {
   assert.deepEqual(r.checked, ['/v3']);
 });
 
+test('every configured route absent from the manifest: ok is false with a reason (nothing was checked)', () => {
+  const r = checkIslands([{ route: '/other', firstLoadChunkPaths: ['c/a.js'] }], config, reader({ 'c/a.js': '' }));
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.checked, []);
+  assert.deepEqual(r.skipped, ['/v3', '/']);
+  assert.match(r.reason, /no configured route/i);
+});
+
+test('an empty manifest checks nothing and fails', () => {
+  const r = checkIslands([], config, reader({}));
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.checked, []);
+});
+
+function sourceFiles(dir, out = []) {
+  for (const e of readdirSync(path.join(root, dir), { withFileTypes: true })) {
+    const rel = `${dir}/${e.name}`;
+    if (e.isDirectory()) sourceFiles(rel, out);
+    else if (/\.(js|mjs|jsx)$/.test(e.name) && !/\.test\./.test(e.name)) out.push(rel);
+  }
+  return out;
+}
+
 test('the real config markers exist in the island sources and nowhere else in components/lib/app', () => {
   const budget = JSON.parse(readFileSync(path.join(root, 'scripts/budget.json'), 'utf8'));
   assert.deepEqual(budget.islands.routes, ['/v3', '/']);
@@ -53,5 +76,11 @@ test('the real config markers exist in the island sources and nowhere else in co
   for (const [island, file] of Object.entries(src)) {
     const text = readFileSync(path.join(root, file), 'utf8');
     assert.ok(text.includes(budget.islands.markers[island]), `${island} marker missing from ${file}`);
+  }
+  const files = ['components', 'lib', 'app'].flatMap((d) => sourceFiles(d)).filter((f) => f !== 'lib/tooling/island-markers.js');
+  assert.ok(files.length > 20, `walk found only ${files.length} files`);
+  for (const [island, marker] of Object.entries(budget.islands.markers)) {
+    const hits = files.filter((f) => readFileSync(path.join(root, f), 'utf8').includes(marker));
+    assert.deepEqual(hits, [src[island]], `${island} marker "${marker}" must live only in ${src[island]}`);
   }
 });
