@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkIslands } from '../lib/tooling/island-markers.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -47,5 +48,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     for (const f of failures) console.error('FAIL ' + f);
     process.exit(1);
   }
+  const read = (p) => readFileSync(path.join(root, p));
+  const isl = checkIslands(stats, budget.islands, read);
+  for (const r of isl.skipped) console.log(`islands: route ${r} not in manifest, skipped`);
+  if (!isl.ok) {
+    for (const v of isl.violations) console.error(`FAIL island ${v.island} is in first-load JS of ${v.route}: ${v.chunk}`);
+    process.exit(1);
+  }
+  console.log(`islands absent from first-load JS (${isl.checked.join(', ')})`);
   console.log('bundle budget ok');
 }

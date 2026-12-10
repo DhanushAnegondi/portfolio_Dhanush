@@ -6,7 +6,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { shapeTree } from "../../lib/trees/core.js";
-import { blockedNames, EMPLOYER_CLIENT_NAMES, nameVariants } from "../../lib/trees/names.js";
+import { blockedNames, EMPLOYER_CLIENT_NAMES, nameVariants, isBlockedName } from "../../lib/trees/names.js";
+import { scanTreeJson } from "../../lib/trees/scan.js";
 import { BANNED_TOKENS, BANNED_NAMES, KB_BANNED_NAMES, RETIRED_NAMES, fillBanned } from "../../lib/chat/banned.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -98,4 +99,50 @@ test("employer and client constants appear in kb/experience (drift guard)", () =
   const dir = join(ROOT, "kb", "experience");
   const text = readdirSync(dir).filter((x) => x.endsWith(".md")).map((x) => readFileSync(join(dir, x), "utf8")).join("\n").toLowerCase();
   for (const n of EMPLOYER_CLIENT_NAMES) assert.ok(text.includes(n.toLowerCase()), `not in kb/experience: ${n}`);
+});
+
+// G3-A: spellings that hide a name from containment. Every spelling is built at run time from the decoded
+// list or a {{BANNED_n}} placeholder; no name is written here. Strings below were not produced by the filter.
+const squashed = (n) => [...n].filter((c) => /[A-Za-z0-9]/.test(c)).join("");
+const SPELLINGS = {
+  "zero-width space": (n) => [...n].join("\u200b"),
+  "zero-width joiner": (n) => [...n].join("\u200d"),
+  "soft hyphen": (n) => [...n].join("\u00ad"),
+  "one zero-width space mid-name": (n) => n.slice(0, 2) + "\u200b" + n.slice(2),
+  "one soft hyphen mid-name": (n) => n.slice(0, 2) + "\u00ad" + n.slice(2),
+  fullwidth: (n) => [...n].map((c) => (c > " " && c <= "~" ? String.fromCharCode(c.charCodeAt(0) + 0xfee0) : c)).join(""),
+  "one letter at a time, dotted": (n) => [...squashed(n)].join("."),
+  "one letter at a time, spaced": (n) => [...squashed(n)].join(" "),
+  "one letter at a time, underscored": (n) => [...squashed(n)].join("_"),
+};
+const holders = () => [fillBanned("{{BANNED_0}}"), fillBanned("{{BANNED_1}}"), ...blockedNames()];
+const treeJson = (name) => JSON.stringify({ rows: [{ path: `src/${name}.sql`, type: "file", depth: 2 }] });
+
+for (const [kind, spell] of Object.entries(SPELLINGS)) {
+  test(`isBlockedName catches a name spelled with ${kind}`, () => {
+    holders().forEach((n, i) => assert.ok(isBlockedName(`pre-${spell(n)}-post`), `entry ${i} not blocked (${kind})`));
+  });
+  test(`scan rawHit and filterHit catch a name spelled with ${kind}`, () => {
+    holders().slice(0, 2).forEach((n, i) => {
+      const r = scanTreeJson(treeJson(spell(n)));
+      assert.equal(r.rawHit, true, `placeholder ${i} rawHit missed (${kind})`);
+    });
+    blockedNames().forEach((n, i) => assert.equal(scanTreeJson(treeJson(spell(n))).filterHit, true, `entry ${i} filterHit missed (${kind})`));
+  });
+}
+
+test("scan rawHit sees a zero-width char written as a JSON escape in the file text", () => {
+  const n = fillBanned("{{BANNED_0}}");
+  const text = `{"rows":[{"path":"${[...n].join("\\u200b")}","type":"file","depth":1}]}`;
+  assert.equal(scanTreeJson(text).rawHit, true);
+});
+
+test("ordinary names stay kept by the filter and the scan (0 false positives)", () => {
+  const ordinary = ["md-pipeline", "src", "README.md", "docker-compose.yml", "tests", "a.b.c", "airflow_dags", "main.py", "Makefile", "data-model", "e2e", "the-docs", "ci.yml"];
+  for (const o of ordinary) {
+    assert.equal(isBlockedName(o), false, `${o} wrongly blocked`);
+    const r = scanTreeJson(treeJson(o));
+    assert.equal(r.filterHit || r.rawHit, false, `${o} wrongly hit in scan`);
+  }
+  assert.deepEqual(kept(shapeTree(ordinary.slice(0, 5).map((p) => f(p)))).sort(), ["README.md", "docker-compose.yml", "md-pipeline", "src", "tests"].sort());
 });
