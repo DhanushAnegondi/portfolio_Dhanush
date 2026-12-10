@@ -3,5 +3,13 @@
   "routes": {
     "/": 230145,
     "/v3": 229064
+  },
+  "islands": {
+    "routes": ["/v3", "/"],
+    "markers": {
+      "Chat": "Writing an answer",
+      "CommandPalette": "Turn off / shortcut",
+      "ReadmeSheet": "data-readme-ask"
+    }
   }
 }
