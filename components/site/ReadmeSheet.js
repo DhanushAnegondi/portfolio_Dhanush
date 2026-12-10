@@ -36,6 +36,7 @@ export default function ReadmeSheet({ project, onClose }) {
     el.showModal();
     closeBtn.current?.focus();
     const narrow = window.innerWidth < 520;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- viewport-dependent size is only known on the client after mount
     setSize({
       width: narrow ? 360 : 440,
       height: 640,

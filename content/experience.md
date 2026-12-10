@@ -10,17 +10,17 @@ derived_from:
 # Experience
 
 ## Talanton Technologies, Liberty Mutual engagement
-Sept 2025 – present. Senior Data Engineer, shared data platform team.
+Sept 2025 – present. Senior Data Engineer, remote, shared data platform team.
 
 - I own the claims-domain PySpark ingestion and Delta merge logic, the history tables behind reserve movement and claim cycle time, and the Airflow DAGs and dbt gold models that publish them.
 - Late-arriving corrections no longer overwrite newer claim state, and a failing dbt test blocks a publish.
 - I also contributed to the landing-zone standard and a regulatory-reporting support workflow, own the claim-activity streaming consumer, and take on-call shifts.
 
 ## Rocket Companies, Core Digital Media
-Jul 2024 – Sep 2025. Data engineer.
+Sep 2024 – Sep 2025. Data engineer.
 
 - I designed and implemented 10+ Airflow DAGs for marketing, lead and cost data, including a config-driven template that makes a new partner file feed a configuration change.
-- I moved heavy Power BI reads onto pre-aggregated Snowflake views and built 20+ reports. Partner data reached business users within 1 hour of download, replacing a manual process.
+- I moved heavy Power BI reads onto pre-aggregated Snowflake views and built Power BI reports for business users. Partner data reached them soon after download, replacing a manual process.
 - I also worked on an AWS event pipeline into Snowflake, an Oracle to Postgres migration, token-based Snowflake authentication, and an automated regression suite as a CI merge gate.
 
 ## Indiana University, HuBMAP

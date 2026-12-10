@@ -14,6 +14,7 @@ const LINE_H = "h-[clamp(5rem,11vw,8rem)]";
 export default function HeroName() {
   const tokens = useTokens(NAMES);
   const [ready, setReady] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- post-hydration mount flag; must flip after first client render
   useEffect(() => setReady(true), []);
   const live = ready && tokens;
 

@@ -75,7 +75,7 @@ A skill used in both a role and a project is labelled production, and the projec
 ## BI and visualization
 | Skill | Label | Where |
 |---|---|---|
-| Power BI | production | Rocket (20+ reports and assets), Cognizant (curated inputs only), IU (dashboard datasets) |
+| Power BI | production | Rocket (reports and assets), Cognizant (curated inputs only), IU (dashboard datasets) |
 | Tableau | production | LM: connection support only, not dashboard development |
 | D3.js, Observable HQ | production | IU (one tool per deliverable); f1-prediction-pipeline uses Observable Framework |
 | Metabase | learning | ride-lab |

@@ -55,6 +55,7 @@ export default function ChatWidget({ launcher = true }) {
   const [lift, setLift] = useState(0);
   useEffect(() => {
     if (!launcher || open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- resets lift when launcher hidden or panel open; restructuring would change behaviour
       setLift(0);
       return undefined;
     }
@@ -162,6 +163,7 @@ export default function ChatWidget({ launcher = true }) {
     }
   }
 
+  // eslint-disable-next-line react-hooks/refs -- latest-value ref (sendRef) synced during render so effects see current send
   sendRef.current = send;
 
   const edgeBottom = "max(1.5rem,env(safe-area-inset-bottom))";

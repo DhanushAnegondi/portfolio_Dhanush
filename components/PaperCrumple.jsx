@@ -298,6 +298,7 @@ const PaperCrumple = ({
     onStateChange,
     onError
   });
+  // eslint-disable-next-line react-hooks/refs -- latest-value ref synced during render; moving it to an effect would change timing
   options.current = {
     releaseBehavior,
     crumpleAmount,
@@ -335,6 +336,7 @@ const PaperCrumple = ({
     try {
       renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
     } catch (error) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- state reset on prop change, restructuring would change render behaviour
       setStatus('error');
       options.current.onError?.(error instanceof Error ? error : new Error('WebGL is unavailable.'));
       return;

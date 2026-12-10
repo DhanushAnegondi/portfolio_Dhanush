@@ -12,9 +12,9 @@ sources:
 
 ## The job
 - Employer: Cognizant Technology Solutions. The client was E*Trade Financial. The work was on E*Trade's order and account data.
-- Dates: October 2020 to July 2022, about 21 months. Location: Hyderabad, India.
+- Dates: October 2020 to July 2022. Location: Hyderabad, India.
 - Role: Data Engineer. It was his first professional data engineering role.
-- Team: an 8-person data engineering pod inside an enterprise data platform organization of about 40 people.
+- Team: an 8-person data engineering pod inside an enterprise data platform organization.
 - The role did not own org-wide platform design or multi-team strategy.
 
 ## The problem

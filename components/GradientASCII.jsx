@@ -492,6 +492,7 @@ const GradientASCII = ({
     dpr
   };
   const settingsRef = useRef(settings);
+  // eslint-disable-next-line react-hooks/refs -- latest-value ref synced during render; moving it to an effect would change timing of the render loop
   settingsRef.current = settings;
 
   useEffect(() => {
