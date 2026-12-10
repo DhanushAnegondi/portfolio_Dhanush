@@ -1,16 +1,44 @@
 {
   "flex": {
     "family": "Google Sans Flex Fallback",
-    "sizeAdjust": 101.48,
-    "ascent": 95.19,
-    "descent": 28.18,
-    "lineGap": 0
+    "bands": [
+      {
+        "weight": "100 450",
+        "face": "regular",
+        "sizeAdjust": 101.13,
+        "ascent": 95.52,
+        "descent": 28.28,
+        "lineGap": 0
+      },
+      {
+        "weight": "451 530",
+        "face": "regular",
+        "sizeAdjust": 103.71,
+        "ascent": 93.14,
+        "descent": 27.58,
+        "lineGap": 0
+      },
+      {
+        "weight": "531 1000",
+        "face": "bold",
+        "sizeAdjust": 97.53,
+        "ascent": 99.05,
+        "descent": 29.32,
+        "lineGap": 0
+      }
+    ]
   },
   "code": {
     "family": "Google Sans Code Fallback",
-    "sizeAdjust": 99.98,
-    "ascent": 96.62,
-    "descent": 28.6,
-    "lineGap": 0
+    "bands": [
+      {
+        "weight": null,
+        "face": "regular",
+        "sizeAdjust": 99.98,
+        "ascent": 96.62,
+        "descent": 28.6,
+        "lineGap": 0
+      }
+    ]
   }
 }

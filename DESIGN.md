@@ -160,10 +160,12 @@ From `results/V3/contrast.out`, all 21 checks per theme pass.
 ## Type
 
 - Faces: Google Sans Flex for everything a person reads; Google Sans Code for mono. Two families, two
-  preloaded files (D31). Self-hosted, `display: swap` (D02). Fallbacks are metric-adjusted local faces
-  (`Google Sans Flex Fallback` over Arial, `Google Sans Code Fallback` over Courier New; numbers from
-  `scripts/font-metrics.mjs`), then `system-ui`, so the swap stays under CLS 0.02. Android has no Arial
-  and falls to `system-ui` unadjusted (open risk, measure on a device before G4).
+  preloaded files (D31). Self-hosted, `display: optional` (D71, owner; supersedes the swap in D02): a face
+  that is late for first paint is not swapped in, that view keeps the fallback, and the next view uses the
+  cached face, so the font never shifts layout. Fallbacks are metric-adjusted local faces, one per weight
+  band (`Google Sans Flex Fallback` over Arial and Arial Bold, `Google Sans Code Fallback` over Courier
+  New; numbers from `scripts/font-metrics.mjs`), then `system-ui`. Android has no Arial and falls to
+  `system-ui` unadjusted (looks only, no shift under optional).
 - Sentence case everywhere. Heads one weight and one colour; no italic or coloured word inside a head.
 - Labels, captions, table heads, tags and dock labels are the body face a step smaller, untracked.
 - Mono: dates, paths, repo names, trees, fetch times, kbd. Never a head, a button or a label.
@@ -498,7 +500,7 @@ Grammar: surface (`--surface`, `--r-4` 16), the paper sheet is the one allowed s
 - Open: tab press, card hover, or focus anywhere in the card. The flap tilts back 10deg about its bottom
   edge (rotateX, perspective 800px) and fades out over 320ms while the sheet fades in with a 4px rise.
   The actions row never moves and is never covered.
-- The tree is real text in the DOM (opacity, not display: none), so screen readers reach it.
+- The tree is real text in the DOM (opacity, not display: none). At rest it is `aria-hidden` (D22: the same tree is in the README sheet); pressing the Files tab removes `aria-hidden`, so screen readers reach it there.
 - Touch: the tab is the trigger; a second tap closes. Reduced motion: opacity swap only.
 
 ### Experience timeline (D42)
@@ -526,10 +528,13 @@ Grammar: ground only; the disclosure body is a surface (`--r-2`); spine and tick
 
 Grammar: ground; item hover takes `--surface`; tooltip is a raised layer.
 - Two groups with h3 heads "At work" and "In projects" (PLAN s3), from `kb/skills.md`.
-- Items in `repeat(auto-fill, minmax(9rem, 1fr))`, 8px gap. Item: 40px tall, `--r-2`, 20px logo from
-  `simple-icons` in `--fg-subtle` plus the name in small `--fg`. On hover or focus the logo takes its
-  brand colour (Colour rules fallback applies).
-- A "where used" tooltip names the roles or projects from `kb/skills.md`, nothing else.
+- Items in `repeat(auto-fill, minmax(9rem, 1fr))`, 8px gap. Item: at least 40px tall, `--r-2`, 20px logo
+  from `simple-icons` in `--fg-subtle` plus the name in small `--fg`. A name wraps to at most two lines and
+  is clamped after that, so an item is 40px for one line and 50px for two. A clamped name is repeated in
+  full as the first line of the tooltip and of the touch bar. On hover or focus the logo takes its brand
+  colour (Colour rules fallback applies).
+- A "where used" tooltip names the roles or projects from `kb/skills.md`, nothing else, after the full
+  name when the name is clamped. Touch: a tap opens a bar under the item with the same text (D70).
 - Keyboard: one Tab stop per group, arrow keys move (roving tabindex); the tooltip shows on focus and
   closes on Escape.
 

@@ -9,10 +9,11 @@ import "./shell.css";
 
 const sans = Google_Sans_Flex({
   subsets: ["latin"],
-  display: "swap",
+  display: "optional",
   variable: "--font-sans",
   // Next has no metric table for this face (build warns), so its generated fallback is off and ours,
-  // declared in v3.css from the real font metrics, leads the list (G2-F, CLS 0.02).
+  // declared in v3.css from the real font metrics, leads the list (G2-F). Display optional (D71): the real face
+  // only replaces it when it is ready for first paint, so a late font never swaps in and shifts the layout.
   adjustFontFallback: false,
   fallback: ["Google Sans Flex Fallback", "system-ui", "sans-serif"],
 });
@@ -20,7 +21,7 @@ const sans = Google_Sans_Flex({
 // Mono face for dates, paths and year pills (Type). v3.css reads it as --font-code through --font-mono.
 const mono = Google_Sans_Code({
   subsets: ["latin"],
-  display: "swap",
+  display: "optional",
   variable: "--font-mono",
   weight: "variable",
   adjustFontFallback: false,

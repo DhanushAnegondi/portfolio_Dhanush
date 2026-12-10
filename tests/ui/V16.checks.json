@@ -1,0 +1,330 @@
+{
+  "ticket": "V16",
+  "route": "/v3",
+  "states": [
+    "d1440-light",
+    "d1440-dark",
+    "m390-light",
+    "m390-dark",
+    "d1440-light-reduced"
+  ],
+  "checks": [
+    {
+      "id": "section-id-and-label",
+      "kind": "attr",
+      "selector": "#stack",
+      "name": "aria-labelledby",
+      "equals": "stack-title"
+    },
+    {
+      "id": "h2-stack",
+      "kind": "text",
+      "selector": "#stack h2",
+      "equals": "Stack"
+    },
+    {
+      "id": "two-group-heads",
+      "kind": "count",
+      "selector": "#stack h3",
+      "op": "==",
+      "value": 2
+    },
+    {
+      "id": "head-at-work",
+      "kind": "text",
+      "selector": "#stack h3",
+      "index": 0,
+      "equals": "At work"
+    },
+    {
+      "id": "head-in-projects",
+      "kind": "text",
+      "selector": "#stack h3",
+      "index": 1,
+      "equals": "In projects"
+    },
+    {
+      "id": "items-48",
+      "kind": "count",
+      "selector": "#stack [data-stack-item]",
+      "op": "==",
+      "value": 48
+    },
+    {
+      "id": "work-items-30",
+      "kind": "count",
+      "selector": "#stack [data-group=\"work\"] [data-stack-item]",
+      "op": "==",
+      "value": 30
+    },
+    {
+      "id": "project-items-18",
+      "kind": "count",
+      "selector": "#stack [data-group=\"project\"] [data-stack-item]",
+      "op": "==",
+      "value": 18
+    },
+    {
+      "id": "tooltips-48",
+      "kind": "count",
+      "selector": "#stack [role=\"tooltip\"]",
+      "op": "==",
+      "value": 48
+    },
+    {
+      "id": "item-describedby",
+      "kind": "attr",
+      "selector": "#stack [data-stack-item]",
+      "index": 0,
+      "name": "aria-describedby",
+      "present": true
+    },
+    {
+      "id": "item-keyboard-reachable",
+      "kind": "attr",
+      "selector": "#stack [data-stack-item]",
+      "index": 0,
+      "name": "tabindex",
+      "equals": "0"
+    },
+    {
+      "id": "tooltip-hidden-at-rest",
+      "kind": "style",
+      "selector": "#stack [role=\"tooltip\"]",
+      "prop": "visibility",
+      "equals": "hidden"
+    },
+    {
+      "id": "grid-gap-8",
+      "kind": "style",
+      "selector": "#stack ul",
+      "prop": "column-gap",
+      "equals": "8px"
+    },
+    {
+      "id": "grid-is-grid",
+      "kind": "style",
+      "selector": "#stack ul",
+      "prop": "display",
+      "equals": "grid"
+    },
+    {
+      "id": "icons-24",
+      "kind": "count",
+      "selector": "#stack [data-stack-item] svg",
+      "op": "==",
+      "value": 24
+    },
+    {
+      "id": "text-tiles-24",
+      "kind": "count",
+      "selector": "#stack [data-stack-item][data-logo=\"text\"]",
+      "op": "==",
+      "value": 24
+    },
+    {
+      "id": "logo-20",
+      "kind": "box",
+      "selector": "#stack [data-stack-item] svg",
+      "prop": "w",
+      "op": "==",
+      "value": 20
+    },
+    {
+      "id": "logo-rest-fg-subtle-light",
+      "state": "d1440-light",
+      "kind": "style",
+      "selector": "#stack [data-stack-item] svg",
+      "prop": "color",
+      "equals": "rgb(126, 130, 134)"
+    },
+    {
+      "id": "logo-rest-fg-subtle-dark",
+      "state": "d1440-dark",
+      "kind": "style",
+      "selector": "#stack [data-stack-item] svg",
+      "prop": "color",
+      "equals": "rgb(114, 117, 120)"
+    },
+    {
+      "id": "no-h-scroll-390",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "html",
+      "prop": "w",
+      "op": "<=",
+      "value": 390
+    },
+    {
+      "id": "no-h-scroll-390-dark",
+      "state": "m390-dark",
+      "kind": "box",
+      "selector": "html",
+      "prop": "w",
+      "op": "<=",
+      "value": 390
+    },
+    {
+      "id": "items-are-buttons",
+      "kind": "count",
+      "selector": "#stack button[data-stack-item]",
+      "op": "==",
+      "value": 48
+    },
+    {
+      "id": "one-tab-stop-work",
+      "kind": "count",
+      "selector": "#stack [data-group=\"work\"] [data-stack-item]:not([tabindex=\"-1\"])",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "one-tab-stop-project",
+      "kind": "count",
+      "selector": "#stack [data-group=\"project\"] [data-stack-item]:not([tabindex=\"-1\"])",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "tab-stops-total-2",
+      "kind": "count",
+      "selector": "#stack [data-stack-item]:not([tabindex=\"-1\"])",
+      "op": "==",
+      "value": 2
+    },
+    {
+      "id": "item-1-not-a-tab-stop",
+      "kind": "attr",
+      "selector": "#stack [data-stack-item]",
+      "index": 1,
+      "name": "tabindex",
+      "equals": "-1"
+    },
+    {
+      "id": "no-tap-line-at-rest",
+      "kind": "count",
+      "selector": "#stack [data-used-in]",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "tooltip-python",
+      "kind": "text",
+      "selector": "#stack [data-tip-where]",
+      "index": 0,
+      "equals": "Liberty Mutual, Rocket, Indiana University, Cognizant"
+    },
+    {
+      "id": "tooltip-airflow",
+      "kind": "text",
+      "selector": "#stack [data-group=\"work\"] li:nth-child(13) [data-tip-where]",
+      "equals": "Rocket, Liberty Mutual, Streaming platform, Change data capture lakehouse"
+    },
+    {
+      "id": "tooltip-flink",
+      "kind": "text",
+      "selector": "#stack [data-group=\"project\"] li:nth-child(5) [data-tip-where]",
+      "equals": "Change data capture lakehouse"
+    },
+    {
+      "id": "tooltip-duckdb",
+      "kind": "text",
+      "selector": "#stack [data-group=\"project\"] li:nth-child(1) [data-tip-where]",
+      "equals": "F1 prediction pipeline, weatherwise"
+    },
+    {
+      "id": "item-40-min-short-name",
+      "kind": "box",
+      "selector": "#stack [data-stack-item]",
+      "index": 0,
+      "prop": "h",
+      "op": ">=",
+      "value": 40
+    },
+    {
+      "id": "item-40-min-62-char-name",
+      "kind": "box",
+      "selector": "#stack [data-group=\"work\"] li:nth-child(29) [data-stack-item]",
+      "prop": "h",
+      "op": ">=",
+      "value": 40
+    },
+    {
+      "id": "item-max-50-62-char-name-390",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "#stack [data-group=\"project\"] li:nth-child(13) [data-stack-item]",
+      "prop": "h",
+      "op": "<=",
+      "value": 51
+    },
+    {
+      "id": "item-max-50-62-char-name-1440",
+      "state": "d1440-light",
+      "kind": "box",
+      "selector": "#stack [data-group=\"project\"] li:nth-child(13) [data-stack-item]",
+      "prop": "h",
+      "op": "<=",
+      "value": 51
+    },
+    {
+      "id": "item-max-50-long-1440",
+      "state": "d1440-light",
+      "kind": "box",
+      "selector": "#stack [data-group=\"work\"] li:nth-child(29) [data-stack-item]",
+      "prop": "h",
+      "op": "<=",
+      "value": 51
+    },
+    {
+      "id": "name-clamped-2-lines",
+      "kind": "style",
+      "selector": "#stack [data-stack-item] > span",
+      "index": 0,
+      "prop": "-webkit-line-clamp",
+      "equals": "2"
+    },
+    {
+      "id": "axe",
+      "kind": "axe",
+      "max": 0
+    },
+    {
+      "id": "tip-name-line-in-every-tooltip",
+      "kind": "count",
+      "selector": "#stack [role=\"tooltip\"] > [data-tip-name]",
+      "op": "==",
+      "value": 48
+    },
+    {
+      "id": "tip-name-line-hidden-when-not-clamped",
+      "kind": "style",
+      "selector": "#stack [data-group=\"work\"] li:nth-child(1) [data-tip-name]",
+      "prop": "display",
+      "equals": "none"
+    },
+    {
+      "id": "tip-name-line-shown-when-clamped-390",
+      "state": "m390-light",
+      "kind": "style",
+      "selector": "#stack [data-group=\"project\"] li:nth-child(13) [data-tip-name]",
+      "prop": "display",
+      "equals": "block"
+    },
+    {
+      "id": "tip-name-line-shown-when-clamped-1440",
+      "state": "d1440-light",
+      "kind": "style",
+      "selector": "#stack [data-group=\"work\"] li:nth-child(29) [data-tip-name]",
+      "prop": "display",
+      "equals": "block"
+    },
+    {
+      "id": "tip-name-line-aria-hidden",
+      "kind": "attr",
+      "selector": "#stack [data-tip-name]",
+      "name": "aria-hidden",
+      "equals": "true"
+    }
+  ]
+}
