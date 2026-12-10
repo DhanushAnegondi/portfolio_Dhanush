@@ -1,6 +1,6 @@
 // Now (V18): the contribution calendar with its text summary, and the public repositories pushed in the
 // last 7 days with a fetch time. The data loads inside Suspense behind a skeleton of the same shape, so
-// the rest of the page never waits on GitHub. The right 5 of 12 columns are left for On rotation (V23w).
+// the rest of the page never waits on GitHub. The right 5 of 12 columns hold On rotation (V23w; its server gate hides the card, and the empty column).
 // When GitHub fails the calendar becomes a profile link and the list becomes "Recent work" (D21); a repos
 // failure at runtime throws inside getNowData, so the cached last-good page stays (lib/github/repos.js).
 import { Suspense } from "react";
@@ -8,6 +8,7 @@ import Reveal from "../Reveal";
 import ContentSkeleton from "../ui/content-skeleton";
 import ContributionCalendar from "../ContributionCalendar";
 import ActiveRepos from "../ActiveRepos";
+import OnRotation from "../OnRotation";
 import { getNowData } from "@/lib/github";
 import { chooseNow } from "@/lib/calendar";
 import { getProfileLinks, getProjects } from "@/lib/home/content";
@@ -49,6 +50,9 @@ async function NowData() {
             projects={view.repos.kind === "recent-work" ? getProjects() : []}
             fetchedAt={data.fetchedAt}
           />
+        </div>
+        <div className="empty:hidden md:col-span-5">
+          <OnRotation />
         </div>
       </div>
     </div>

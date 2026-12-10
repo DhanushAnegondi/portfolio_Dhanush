@@ -39,6 +39,9 @@ const snap = (s) =>
     const dr = d && d.getBoundingClientRect();
     return {
       open: !!d && d.open,
+      sheets: document.querySelectorAll("dialog[data-readme-sheet]").length,
+      display: d && getComputedStyle(d).display,
+      closeLabel: cb && cb.getAttribute("aria-label"),
       role: d && d.getAttribute("role"),
       modal: d && d.getAttribute("aria-modal"),
       label: lab && lab.textContent,
@@ -80,6 +83,8 @@ for (const st of STATES) {
     say(st.name, "opens-dialog", o.open && o.role === "dialog" && o.modal === "true", `open=${o.open} role=${o.role} aria-modal=${o.modal}`);
     say(st.name, "labelled-by-title", o.label === "ride_lab", `aria-labelledby text ${JSON.stringify(o.label)}`);
     say(st.name, "focus-inside", o.focusIn, `focus inside dialog: ${o.focusIn}`);
+    say(st.name, "one-sheet", o.sheets === 1, `dialog[data-readme-sheet] count ${o.sheets}`);
+    say(st.name, "close-label", o.closeLabel === "Close README", `close aria-label ${JSON.stringify(o.closeLabel)}`);
     say(st.name, "close-40", o.closeW >= 40 && o.closeH >= 40, `close button ${o.closeW}x${o.closeH}`);
     say(st.name, "body-lenis-prevent", o.bodyPrevent === true && o.bodyScrollable === "auto", `data-lenis-prevent=${o.bodyPrevent} overflow-y=${o.bodyScrollable}`);
     say(st.name, "tree-readable", o.treeRows > 0 && o.treeHidden == null, `${o.treeRows} tree rows, aria-hidden=${o.treeHidden}`);
@@ -113,6 +118,7 @@ for (const st of STATES) {
     wait(s, 300);
     o = snap(s);
     say(st.name, "escape-closes", !o.open, `open=${o.open}`);
+    say(st.name, "closed-display-none", o.display === "none", `closed sheet display=${o.display}`);
     say(st.name, "focus-returns", o.activeSlugBtn === `${SLUG}:readme`, `active ${o.activeSlugBtn}`);
     say(st.name, "events-modal-close", o.ev.filter((e) => e.n === "modal:close").length === 1, `events ${JSON.stringify(o.ev.map((e) => e.n))}`);
     if (!reduced) say(st.name, "lenis-restarted", !o.lenisStopped, `html.lenis-stopped=${o.lenisStopped}`);
