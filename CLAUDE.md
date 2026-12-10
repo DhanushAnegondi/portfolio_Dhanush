@@ -1,19 +1,21 @@
 # CLAUDE.md
 
 ## What this is
-- Personal portfolio for Dhanush Anegondi, Senior Data Engineer. Next.js 16 + React 19 (app router, JavaScript, Turbopack), Tailwind 3.4, a few React Bits pieces. v3 redesign plan: `docs/v3/PLAN.md`.
+- Personal portfolio for Dhanush Anegondi, Senior Data Engineer. Next.js 16 + React 19 (app router, JavaScript, Turbopack), Tailwind 3.4, GSAP and Lenis for motion. v3 redesign plan: `docs/v3/PLAN.md`.
 - Its differentiator is a grounded chat assistant (`/api/chat`, Claude) that answers only about his profile.
-- Audience and tone: `PRODUCT.md`. Visual system: `DESIGN.md` (the v3 system; tokens in `app/(v3)/v3.css`, v3 code in `components/home/`, `lib/<area>/`, `app/(v3)/`, never importing `components/ui/*` or Console tokens, D46/D54). Build history: `docs/NOTES.md`. Spec of the 2026 redesign: `docs/redesign/`.
+- Audience and tone: `PRODUCT.md`. Visual system: `DESIGN.md` (the v3 system; tokens in `app/(v3)/v3.css`, v3 code in `components/home/`, `lib/<area>/`, `app/(v3)/`, never importing Console tokens or legacy UI (deleted in V24b), D46/D54). Build history: `docs/NOTES.md`. Spec of the 2026 redesign: `docs/redesign/`.
 
 ## Commands
-- `npm ci` then `npm run dev` (http://localhost:3000). Node 22 (see `.nvmrc`).
-- `npm test`: all offline suites (`tests/chat`, `tests/evals`, `tests/kb`). No API calls, key not needed.
+- `npm ci` then `npm run dev` (http://localhost:3000/, the site at `/`; `/probe` is the dev-only probe, 404 in production). Node 22 (see `.nvmrc`).
+- `npm test`: all offline suites (`tests/**/*.test.mjs`). No API calls, key not needed. Browser suites (`tests/ui`, `tests/ui/interact`, `tests/logos/*.live.mjs`) run against the dev server.
 - `npm run eval:offline`: eval self-check with scripted answers. `npm run eval:live` spends real money; only on the owner's go-ahead.
 - `npm run check:kb`: KB structure and banned-name check. `node scripts/build-kb.mjs` rebuilds `lib/kb.generated.js` after any edit in `kb/`.
 - `npm run build`: must exit 0 before a PR.
+- `node scripts/make-covers.mjs`: builds the project card covers (sharp) into `public/work/<slug>/cover.webp` and `cover-dark.webp`.
 
 ## Layout
-- `app/`: page, layout, `/api/chat` route. `components/site/`: sections, terminal, chat widget. `components/`, `components/ui/`: React Bits and shadcn pieces on the site tokens.
+- `app/(v3)/`: home page (`/`), layout, `v3.css` (tokens; `@config` names `tailwind.config.js`), dev-only `probe/` (`/probe`). `app/api/chat/`: `/api/chat` route. `app/robots.js`, `app/sitemap.js`: SEO, policy in `lib/seo/policy.js`.
+- `components/home/`: v3 sections, dock, chat, palette, `ui/` primitives. `scripts/`: KB build and check, bundle and UI tooling, covers. `tests/`: offline suites.
 - `kb/`: ground truth. `content/`: site copy. `lib/chat/`: guards, rate limit, profile gate, prompt, claim check, 5-line cap.
 - `evals/`: chatbot eval set and graders. `tests/CATALOG.md`: every test and the defect it catches.
 - `results/` is a local, gitignored capture folder (mutation and eval runs write there); older captures are in the owner's local backup bundle, not on GitHub.

@@ -5,9 +5,14 @@ Companion files: `README.md` (run it), `DESIGN.md` (visual system), `PRODUCT.md`
 
 ## Current site
 
-One page at `/`, one API route at `/api/chat`. Next.js 14 app router, JavaScript, Tailwind, shadcn primitives restyled to the site tokens, a few React Bits pieces.
+Live site (v3, since the W15 swap, 2026-12-10): one page at `/`, one API route at `/api/chat`. Next.js 16 app router, React 19, JavaScript, Tailwind 3.4 (v3 config `tailwind.config.js`, loaded by `app/(v3)/v3.css` through `@config`), GSAP and Lenis for motion. Code: `app/(v3)/` (page, layout), `components/home/` (sections, dock, chat, palette, `ui/` primitives), `lib/<area>/`.
+- `/probe`: dev-only state probe, `notFound` in production (D72). `/v3` no longer exists.
+- Robots and sitemap: `app/robots.js` and `app/sitemap.js`, policy in `lib/seo/policy.js` (D73).
+- Project card covers: `node scripts/make-covers.mjs` (sharp) writes `public/work/<slug>/cover.webp` and `cover-dark.webp`; cards load these, not the full diagrams.
+- First-load JS for `/` is capped at 229,064 B (D31); measured 205,095 B at the W19 wave end.
+- Legacy site removed: `app/(site)` in W15 (64ee0b4); `components/site`, `components/ui`, the top-level React Bits files, `lib/content.js`, `components.json` in W16 (1bbc2d0); `lib/utils.js` in W17 (ace0eb8). The text below describes the pre-v3 site, kept for history.
 
-Sections, in order (`components/site/`):
+Pre-v3 sections, in order (`components/site/`, deleted):
 - Nav: pill navigation with a dark/light toggle (`data-theme` on the root element, tokens in `app/globals.css`). Collapses on narrow screens.
 - Hero: the name set in a split-flap style, a gradient ASCII backdrop, and an interactive terminal. Commands include `help`, `whoami`, `ls`, `about`, `experience`, `projects`, `skills`, `contact`, `open <project>`, `ask <question>`, `clear`.
 - Experience: four roles as a scroll stack with company logo watermarks. Current role is Talanton Technologies on a Liberty Mutual engagement (claims domain; PySpark, Delta, Airflow, dbt), from Sept 2025.
@@ -47,6 +52,11 @@ Redesign 2026 (branch `feature/redesign-2026`, merged into `main` in the Decembe
 - 2026-11-16, T5 to T5e: eval set, graders and four live runs: 63, 66, 71, then 77 of 78 (from local run records, not in the repo; acceptance met). The one failure was a grader false negative.
 - 2026-11-16: unused folders and result bulk removed, README rewritten.
 - 2026-12-08: lean cleanup. Repository slimmed, CI added, project `CLAUDE.md` and these notes written, history consolidated on `main` (two commits on top of the initial one: cleanup, then UI fixes), old branches deleted, rollback point kept at `rollback/site-8e131c8` (the cleanup commit, before the UI fixes).
+- 2026-12-10, W15 (64ee0b4, V24a): v3 page replaces the legacy home at `/`; `app/(site)` deleted; the probe kept at `/probe` (D72); every suite retargeted from `/v3`; 46 files in the blast radius.
+- 2026-12-10, W16 (1bbc2d0, V24b): 34 tracked legacy files deleted (`components/site`, `components/ui`, six top-level React Bits components with their CSS, `lib/content.js`, `components.json`); `tailwind.v3.config.js` renamed `tailwind.config.js`.
+- 2026-12-10, W17 (ace0eb8, V24c): eight unused packages removed (`three`, both Fontsource faces, Radix separator and slot plus two transitive Radix packages, `tailwindcss-animate`, `@gsap/react`); `lib/utils.js` deleted; `/` cap 229,064 B (D31).
+- 2026-12-10, W18 (V25, no commit): audit of the live build, `results/V25/findings.md`: 0 blocker, 5 major, 12 minor.
+- 2026-12-10, W19 (745aad6, 4156f68; V27-A to V27-G): tooltip edge fit, palette tile contrast, theme-toggle INP, card covers (`scripts/make-covers.mjs`), SEO with robots and sitemap (D73), chat focus and failed-send draft restore. Wave end: `/` 205,095 B, `npm test` 1691/1691.
 
 ## Key decisions and why
 
@@ -59,6 +69,8 @@ Redesign 2026 (branch `feature/redesign-2026`, merged into `main` in the Decembe
 - Current-role naming: the owner chose "Talanton Technologies, Liberty Mutual engagement" and retired the earlier company name everywhere.
 - Offline tests by default, live evals by explicit go-ahead: CI never needs a key and never spends money.
 - Rate limiter seam: in-memory is enough locally; a network-backed limiter has the same async shape so serverless can swap it in.
+- Probe kept at `/probe` at the swap, not deleted: it is dev-only (`notFound` in production), and the state suites that need it keep running after retargeting from `/v3` (D72).
+- SEO policy: `metadataBase` from `VERCEL_PROJECT_PRODUCTION_URL` (fallback localhost); robots allows indexing and lists the sitemap only on Vercel production, and disallows all elsewhere (D73).
 
 ## Lessons that still apply
 
@@ -84,6 +96,11 @@ Redesign 2026 (branch `feature/redesign-2026`, merged into `main` in the Decembe
 - The claim check is pattern based. Meaning-level gaps (a learning tool described as production use, blending two roles) are caught mainly by the eval set, not by code.
 - Live eval results are a point-in-time record (77 of 78 on 2026-11-16, from local run records, not in the repo) and are not rerun in CI.
 - Bachelor's and Master's dates and the KB figures depend on the owner keeping `kb/` current; the check scripts verify structure and banned names, not truth.
+- Owner, open: replace `ANTHROPIC_API_KEY` (the value is never recorded in the repo or here).
+- Owner, open: set `UPSTASH_REDIS_REST_*` on Vercel. Until then production chat fails closed (503, quota store, D66).
+- Owner, optional: `GITHUB_TOKEN` for GitHub data (D45).
+- Owner, open: real tracks in `content/rotation.json`. Local runs show placeholder rows; Vercel production hides them (D19).
+- Owner, open: confirm `VERCEL_PROJECT_PRODUCTION_URL` is exposed on Vercel. The D73 SEO policy depends on it.
 
 ## Earlier explorations (archived)
 
