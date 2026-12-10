@@ -261,7 +261,7 @@ database cylinder with a face (M08, M09).
   Which parts take which colour: Form B, Colour.
 - Upscaled with `image-rendering: pixelated` at integer scales only: 192px (3x) under 768px, 256px (4x)
   from 768px. The box has fixed `width` and `height`, so it reserves its space in SSR and adds no
-  layout shift. The canvas is `width="64" height="64"`.
+  layout shift. The 64x64 buffer is painted offscreen and drawn nearest-neighbour (smoothing off) onto the visible canvas, whose backing store is its CSS size x `devicePixelRatio` (same pixels as a 64x64 canvas at integer DPR; PLAN V13a check; lead default S3 W8).
 - Wrapper is `<button type="button" aria-label="Say hello">` holding a `<canvas aria-hidden="true">`.
   Pointer, touch, Enter and Space trigger hello. The word "hello" is announced once per press through
   a polite live region. The button has the standard focus outline.

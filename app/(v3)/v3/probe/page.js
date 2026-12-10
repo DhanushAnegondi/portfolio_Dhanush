@@ -6,6 +6,7 @@ import { Field } from "@/components/home/ui/input";
 import { Badge } from "@/components/home/ui/badge";
 import { Separator } from "@/components/home/ui/separator";
 import { Tooltip } from "@/components/home/ui/tooltip";
+import DitherCharacter from "@/components/home/DitherCharacter";
 
 export const metadata = { title: "Primitives probe" };
 
@@ -14,6 +15,16 @@ export default function ProbePage() {
   return (
     <main id="main" tabIndex={-1} data-probe="" className="mx-auto flex max-w-container flex-col gap-6 px-gutter py-12">
       <h1 className="text-h2">Primitives probe</h1>
+
+      {/* V13a: the dither character at its responsive size (256 from 768px, 192 under) and fixed at 192,
+          with a stand-in Ask button as the gaze target. The tail spacer lets a check scroll it off screen. */}
+      <section data-probe-character="" className="flex flex-wrap items-center gap-6">
+        <Button variant="primary" id="probe-ask" data-gaze-target="">Ask</Button>
+        <div className="flex flex-wrap items-end gap-6 md:ml-[320px]">
+          <DitherCharacter />
+          <DitherCharacter size={192} />
+        </div>
+      </section>
 
       <div className="flex flex-wrap items-center gap-4">
         <Button variant="primary" autoFocus data-probe-focus="">Primary</Button>
@@ -48,6 +59,7 @@ export default function ProbePage() {
       </div>
 
       <Separator decorative={false} />
+      <div aria-hidden="true" style={{ height: 2400 }} />
     </main>
   );
 }

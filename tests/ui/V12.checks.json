@@ -1,0 +1,781 @@
+{
+  "ticket": "V12",
+  "route": "/v3",
+  "states": [
+    "d1440-dark",
+    "m390-light",
+    "s360-dark",
+    "d1440-light-reduced",
+    "m390-dark-reduced"
+  ],
+  "checks": [
+    {
+      "id": "dock-exists",
+      "kind": "count",
+      "selector": "nav[aria-label=\"Sections\"][data-dock]",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "dock-wrap-fixed",
+      "kind": "style",
+      "selector": "[data-dock-wrap]",
+      "prop": "position",
+      "equals": "fixed"
+    },
+    {
+      "id": "dock-wrap-pe-none",
+      "kind": "style",
+      "selector": "[data-dock-wrap]",
+      "prop": "pointer-events",
+      "equals": "none"
+    },
+    {
+      "id": "dock-bar-pe-auto",
+      "kind": "style",
+      "selector": "[data-dock]",
+      "prop": "pointer-events",
+      "equals": "auto"
+    },
+    {
+      "id": "dock-z-50",
+      "kind": "style",
+      "selector": "[data-dock-wrap]",
+      "prop": "z-index",
+      "equals": "50"
+    },
+    {
+      "id": "link-experience",
+      "kind": "count",
+      "selector": "[data-dock] a[href=\"#experience\"]",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "link-order-experience",
+      "kind": "attr",
+      "selector": "[data-dock] a",
+      "index": 0,
+      "name": "href",
+      "equals": "#experience"
+    },
+    {
+      "id": "link-projects",
+      "kind": "count",
+      "selector": "[data-dock] a[href=\"#projects\"]",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "link-order-projects",
+      "kind": "attr",
+      "selector": "[data-dock] a",
+      "index": 1,
+      "name": "href",
+      "equals": "#projects"
+    },
+    {
+      "id": "link-stack",
+      "kind": "count",
+      "selector": "[data-dock] a[href=\"#stack\"]",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "link-order-stack",
+      "kind": "attr",
+      "selector": "[data-dock] a",
+      "index": 2,
+      "name": "href",
+      "equals": "#stack"
+    },
+    {
+      "id": "link-contact",
+      "kind": "count",
+      "selector": "[data-dock] a[href=\"#contact\"]",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "link-order-contact",
+      "kind": "attr",
+      "selector": "[data-dock] a",
+      "index": 3,
+      "name": "href",
+      "equals": "#contact"
+    },
+    {
+      "id": "link-now",
+      "kind": "count",
+      "selector": "[data-dock] a[href=\"#now\"]",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "link-order-now",
+      "kind": "attr",
+      "selector": "[data-dock] a",
+      "index": 4,
+      "name": "href",
+      "equals": "#now"
+    },
+    {
+      "id": "five-links",
+      "kind": "count",
+      "selector": "[data-dock] a",
+      "op": "==",
+      "value": 5
+    },
+    {
+      "id": "no-hero-link",
+      "kind": "count",
+      "selector": "[data-dock] a[href=\"#top\"]",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "two-buttons",
+      "kind": "count",
+      "selector": "[data-dock] button",
+      "op": "==",
+      "value": 2
+    },
+    {
+      "id": "ask-button",
+      "kind": "attr",
+      "selector": "[data-dock] button",
+      "index": 0,
+      "name": "aria-label",
+      "equals": "Ask the assistant"
+    },
+    {
+      "id": "theme-button",
+      "kind": "attr",
+      "selector": "[data-dock] button",
+      "index": 1,
+      "name": "aria-label",
+      "equals": "Toggle theme"
+    },
+    {
+      "id": "one-divider",
+      "kind": "count",
+      "selector": "[data-dock] [data-dock-divider]",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "divider-1px",
+      "kind": "box",
+      "selector": "[data-dock-divider]",
+      "prop": "w",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "at-most-one-current",
+      "kind": "count",
+      "selector": "[data-dock] [aria-current]",
+      "op": "<=",
+      "value": 1
+    },
+    {
+      "id": "current-is-true-when-set",
+      "kind": "count",
+      "selector": "[data-dock] [aria-current]:not([aria-current=\"true\"])",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "phone-link-0-w44",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 0,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-0-h44",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 0,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-1-w44",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 1,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-1-h44",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 1,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-2-w44",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 2,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-2-h44",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 2,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-3-w44",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 3,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-3-h44",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 3,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-4-w44",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 4,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-4-h44",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 4,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-btn-0-w44",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "[data-dock] button",
+      "index": 0,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-btn-0-h44",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "[data-dock] button",
+      "index": 0,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-btn-1-w44",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "[data-dock] button",
+      "index": 1,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-btn-1-h44",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "[data-dock] button",
+      "index": 1,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-dock-h52",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "[data-dock]",
+      "prop": "h",
+      "op": "==",
+      "value": 52
+    },
+    {
+      "id": "phone-link-0-w44",
+      "state": "s360-dark",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 0,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-0-h44",
+      "state": "s360-dark",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 0,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-1-w44",
+      "state": "s360-dark",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 1,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-1-h44",
+      "state": "s360-dark",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 1,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-2-w44",
+      "state": "s360-dark",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 2,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-2-h44",
+      "state": "s360-dark",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 2,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-3-w44",
+      "state": "s360-dark",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 3,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-3-h44",
+      "state": "s360-dark",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 3,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-4-w44",
+      "state": "s360-dark",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 4,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-4-h44",
+      "state": "s360-dark",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 4,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-btn-0-w44",
+      "state": "s360-dark",
+      "kind": "box",
+      "selector": "[data-dock] button",
+      "index": 0,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-btn-0-h44",
+      "state": "s360-dark",
+      "kind": "box",
+      "selector": "[data-dock] button",
+      "index": 0,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-btn-1-w44",
+      "state": "s360-dark",
+      "kind": "box",
+      "selector": "[data-dock] button",
+      "index": 1,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-btn-1-h44",
+      "state": "s360-dark",
+      "kind": "box",
+      "selector": "[data-dock] button",
+      "index": 1,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-dock-h52",
+      "state": "s360-dark",
+      "kind": "box",
+      "selector": "[data-dock]",
+      "prop": "h",
+      "op": "==",
+      "value": 52
+    },
+    {
+      "id": "phone-link-0-w44",
+      "state": "m390-dark-reduced",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 0,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-0-h44",
+      "state": "m390-dark-reduced",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 0,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-1-w44",
+      "state": "m390-dark-reduced",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 1,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-1-h44",
+      "state": "m390-dark-reduced",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 1,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-2-w44",
+      "state": "m390-dark-reduced",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 2,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-2-h44",
+      "state": "m390-dark-reduced",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 2,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-3-w44",
+      "state": "m390-dark-reduced",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 3,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-3-h44",
+      "state": "m390-dark-reduced",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 3,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-4-w44",
+      "state": "m390-dark-reduced",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 4,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-link-4-h44",
+      "state": "m390-dark-reduced",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 4,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-btn-0-w44",
+      "state": "m390-dark-reduced",
+      "kind": "box",
+      "selector": "[data-dock] button",
+      "index": 0,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-btn-0-h44",
+      "state": "m390-dark-reduced",
+      "kind": "box",
+      "selector": "[data-dock] button",
+      "index": 0,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-btn-1-w44",
+      "state": "m390-dark-reduced",
+      "kind": "box",
+      "selector": "[data-dock] button",
+      "index": 1,
+      "prop": "w",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-btn-1-h44",
+      "state": "m390-dark-reduced",
+      "kind": "box",
+      "selector": "[data-dock] button",
+      "index": 1,
+      "prop": "h",
+      "op": ">=",
+      "value": 44
+    },
+    {
+      "id": "phone-dock-h52",
+      "state": "m390-dark-reduced",
+      "kind": "box",
+      "selector": "[data-dock]",
+      "prop": "h",
+      "op": "==",
+      "value": 52
+    },
+    {
+      "id": "fits-360-left",
+      "state": "s360-dark",
+      "kind": "box",
+      "selector": "[data-dock]",
+      "prop": "x",
+      "op": ">=",
+      "value": 0
+    },
+    {
+      "id": "fits-360-right",
+      "state": "s360-dark",
+      "kind": "box",
+      "selector": "[data-dock]",
+      "prop": "right",
+      "op": "<=",
+      "value": 360
+    },
+    {
+      "id": "fits-360-html-w",
+      "state": "s360-dark",
+      "kind": "box",
+      "selector": "html",
+      "prop": "w",
+      "op": "<=",
+      "value": 360
+    },
+    {
+      "id": "fits-360-above-bottom",
+      "state": "s360-dark",
+      "kind": "box",
+      "selector": "[data-dock]",
+      "prop": "bottom",
+      "op": "<=",
+      "value": 768
+    },
+    {
+      "id": "fits-390-html-w",
+      "state": "m390-light",
+      "kind": "box",
+      "selector": "html",
+      "prop": "w",
+      "op": "<=",
+      "value": 390
+    },
+    {
+      "id": "desk-link-0-w96",
+      "state": "d1440-dark",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 0,
+      "prop": "w",
+      "op": "==",
+      "value": 96
+    },
+    {
+      "id": "desk-link-1-w96",
+      "state": "d1440-dark",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 1,
+      "prop": "w",
+      "op": "==",
+      "value": 96
+    },
+    {
+      "id": "desk-link-2-w96",
+      "state": "d1440-dark",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 2,
+      "prop": "w",
+      "op": "==",
+      "value": 96
+    },
+    {
+      "id": "desk-link-3-w96",
+      "state": "d1440-dark",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 3,
+      "prop": "w",
+      "op": "==",
+      "value": 96
+    },
+    {
+      "id": "desk-link-4-w96",
+      "state": "d1440-dark",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 4,
+      "prop": "w",
+      "op": "==",
+      "value": 96
+    },
+    {
+      "id": "desk-dock-h44",
+      "state": "d1440-dark",
+      "kind": "box",
+      "selector": "[data-dock]",
+      "prop": "h",
+      "op": "==",
+      "value": 44
+    },
+    {
+      "id": "desk-link-h36",
+      "state": "d1440-dark",
+      "kind": "box",
+      "selector": "[data-dock] a",
+      "index": 0,
+      "prop": "h",
+      "op": "==",
+      "value": 36
+    },
+    {
+      "id": "desk-ask-36",
+      "state": "d1440-dark",
+      "kind": "box",
+      "selector": "[data-dock] button",
+      "index": 0,
+      "prop": "w",
+      "op": "==",
+      "value": 36
+    },
+    {
+      "id": "desk-label-experience",
+      "state": "d1440-dark",
+      "kind": "text",
+      "selector": "[data-dock] a[href=\"#experience\"]",
+      "equals": "Experience"
+    },
+    {
+      "id": "desk-dock-12-above-bottom",
+      "state": "d1440-dark",
+      "kind": "box",
+      "selector": "[data-dock]",
+      "prop": "bottom",
+      "op": "==",
+      "value": 888
+    },
+    {
+      "id": "axe",
+      "kind": "axe",
+      "max": 0
+    }
+  ]
+}

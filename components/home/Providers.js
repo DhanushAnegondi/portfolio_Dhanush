@@ -10,6 +10,7 @@ import { ThemeProvider, useTheme } from "next-themes";
 import { LazyMotion, domAnimation } from "motion/react";
 import { bootMotion } from "@/lib/motion/boot";
 import { createLenisController } from "@/lib/motion/lenis-lifecycle";
+import { getLenis, setLenis } from "@/lib/motion/registry";
 import { prefersReducedMotion } from "@/lib/motion/reduced";
 import { bindModalScroll } from "@/lib/nav/events";
 import { createThemeSwitch } from "@/lib/theme/strategy";
@@ -21,30 +22,41 @@ async function loadController() {
     import("gsap/ScrollTrigger"),
   ]);
   gsap.registerPlugin(ScrollTrigger);
-  return createLenisController({
+  const controller = createLenisController({
     Lenis,
     gsap,
     ScrollTrigger,
     ResizeObserver: window.ResizeObserver,
     getMain: () => document.querySelector("main"),
   });
+  // Publish the instance to the registry on mount, withdraw it on cleanup (StrictMode safe: the
+  // first effect's cleanup runs before the second mount).
+  return {
+    ...controller,
+    mount() {
+      const instance = controller.mount();
+      setLenis(instance);
+      return instance;
+    },
+    cleanup() {
+      setLenis(null);
+      controller.cleanup();
+    },
+  };
 }
 
 function MotionBoot() {
   useEffect(() => {
-    let current = null;
-    const unbind = bindModalScroll(window, () => current?.get() ?? null);
+    const unbind = bindModalScroll(window, getLenis);
     const cancel = bootMotion({
       win: window,
       load: async () => {
-        current = await loadController();
-        return current;
+        return loadController();
       },
     });
     return () => {
       cancel();
       unbind();
-      current = null;
     };
   }, []);
   return null;
