@@ -7,6 +7,8 @@
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: H, judged on the specimen and the before page only; the hero (T3) is the first screen built in this system and gets the cold hero review */
 /* Hallmark · answered: [data-slot] photo rules omitted, the site has no stand-in photographs and shadcn primitives may emit data-slot */
 
+@config "../../tailwind.config.js";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
