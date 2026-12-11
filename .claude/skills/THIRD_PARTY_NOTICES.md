@@ -4,7 +4,7 @@ Skills in this folder that come from other repositories, with their licenses. So
 
 ## mattpocock/skills
 
-Skills: caveman, design-an-interface, diagnose, edit-article, git-guardrails-claude-code, grill-me, grill-with-docs, handoff, improve-codebase-architecture, migrate-to-shoehorn, obsidian-vault, prototype, qa, request-refactor-plan, review, scaffold-exercises, setup-matt-pocock-skills, setup-pre-commit, tdd, teach, to-issues, to-prd, to-spec, to-tickets, triage, ubiquitous-language, write-a-skill, writing-beats, writing-fragments, writing-shape, zoom-out
+Skills: diagnose, edit-article, grill-me, grill-with-docs, handoff, improve-codebase-architecture, prototype, qa, review, setup-matt-pocock-skills, tdd, to-issues, to-prd, to-spec, to-tickets, triage, write-a-skill, zoom-out
 
 ```
 MIT License
@@ -32,7 +32,7 @@ SOFTWARE.
 
 ## Leonxlnx/taste-skill
 
-Skills: brandkit, design-taste-frontend, design-taste-frontend-v1, full-output-enforcement, gpt-taste, high-end-visual-design, image-to-code, imagegen-frontend-mobile, imagegen-frontend-web, industrial-brutalist-ui, minimalist-ui, redesign-existing-projects, stitch-design-taste
+Skills: minimalist-ui
 
 ```
 MIT License
