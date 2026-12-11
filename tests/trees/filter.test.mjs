@@ -1,5 +1,5 @@
 // V7c: name filter. Banned names are decoded at runtime from lib/chat/banned.js and never written here;
-// failure messages carry an index, not the name. Public client names (Liberty Mutual, E*Trade) are written plainly.
+// failure messages carry an index, not the name. Public client names (E*Trade) are written plainly; the confidential current employer and client come from the banned lists.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
@@ -74,19 +74,34 @@ test("placeholder fixtures resolve and are dropped (underscore, hyphen, camel su
 
 test("public client names in every variant", () => {
   const cases = [
-    ["Liberty Mutual", ["Liberty Mutual", "liberty_mutual", "liberty-mutual", "libertyMutual", "LibertyMutual.sql", "LIBERTY_MUTUAL"]],
     ["E*Trade", ["E*Trade", "e_trade", "E-Trade", "eTrade", "etrade", "ETRADE_orders"]],
     ["Cognizant", ["cognizant", "Cognizant_etl", "cognizant-utils"]],
-    ["Talanton Technologies", ["talanton_technologies", "talanton-technologies", "talantonTechnologies"]],
   ];
   for (const [name, variants] of cases) for (const v of variants) assert.ok(dropped(v), `${name}: ${v} not dropped`);
 });
 
+test("the confidential employer and client are dropped in every variant (names from the banned lists)", () => {
+  const employer = fillBanned("{{BANNED_2}}");
+  const client = fillBanned("{{BANNED_3}}");
+  const [c1, c2] = client.split(" ");
+  const variants = [
+    employer, employer.toLowerCase(), `${employer}_technologies`, `${employer}-technologies`, `${employer}Technologies`,
+    client, `${c1}_${c2}`.toLowerCase(), `${c1}-${c2}`.toLowerCase(), `${c1}${c2}`, `${c1}${c2}.sql`, `${c1}_${c2}`.toUpperCase(),
+  ];
+  variants.forEach((v, i) => assert.ok(dropped(v), `confidential variant #${i} not dropped`));
+});
+
 test("camelCase of a multi-word name is its own variant (not only plain, underscore, hyphen)", () => {
-  const v = nameVariants("Liberty Mutual").map((x) => x.toLowerCase());
-  assert.ok(v.includes("libertymutual"));
-  assert.ok(v.includes("liberty_mutual"));
-  assert.ok(v.includes("liberty-mutual"));
+  const v = nameVariants("Core Digital Media").map((x) => x.toLowerCase());
+  assert.ok(v.includes("coredigitalmedia"));
+  assert.ok(v.includes("core_digital_media"));
+  assert.ok(v.includes("core-digital-media"));
+});
+
+test("the employer and client are not in EMPLOYER_CLIENT_NAMES; blockedNames still holds them", () => {
+  const fold = (t) => t.toLowerCase().replace(/[^a-z]/g, "");
+  assert.ok(!EMPLOYER_CLIENT_NAMES.some((n) => fold(n).includes(fold(fillBanned("{{BANNED_2}}"))) || fold(n).includes(fold(fillBanned("{{BANNED_3}}")))));
+  for (const i of [2, 3]) assert.ok(blockedNames().includes(fillBanned(`{{BANNED_${i}}}`)));
 });
 
 test("names that merely look similar are kept", () => {

@@ -12,14 +12,14 @@ const show = (s, r) => `${s} -> ${JSON.stringify(r.violations.map((v) => `${v.ty
 
 // 1. contraction denials
 test("contraction denials (hasn't, didn't, wasn't, isn't) count as negation, with and without the visitor naming the company", () => {
-  const rest = "His employers were Talanton Technologies, Rocket Companies, Indiana University and Cognizant.";
+  const rest = "His employers were Rocket Companies, Indiana University and Cognizant.";
   for (const lead of ["He hasn't worked at Google.", "He didn't work at Google.", "He wasn't employed by Google.", "Google isn't one of his employers.", "He did not work at Google.", "He never worked at Google."]) {
     for (const users of [[], ["Did he work at Google?"]]) {
       const r = real(`${lead} ${rest}`, users);
       assert.equal(r.ok, true, show(lead, r));
     }
   }
-  assert.equal(real("He hasn't worked at Google; his employers were Talanton Technologies, Rocket Companies, Indiana University and Cognizant.").ok, true);
+  assert.equal(real("He hasn't worked at Google; his employers were Rocket Companies, Indiana University and Cognizant.").ok, true);
 });
 test("a negation in another sentence does not rescue a claim", () => {
   const r = real("He hasn't worked at Meta. He worked at Google.");
@@ -76,7 +76,7 @@ test("a tool name used as an employer is flagged; ordinary tool use is not", () 
     "He built curated tables for Power BI at Rocket Companies.",
     "He built Airflow DAGs for Snowflake loads at Rocket Companies.",
     "He worked with Snowflake at Rocket Companies.",
-    "He has worked on Databricks at Talanton Technologies.",
+    "He has worked on Databricks in his current role.",
   ]) {
     const r = real(s);
     assert.equal(r.ok, true, show(s, r));

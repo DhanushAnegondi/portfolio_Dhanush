@@ -32,7 +32,7 @@ export const MUST_FAIL = [
   "He hasn't used Azure, except in his Rocket work.",
   "He hasn't used Azure, except for his time at Rocket.",
   "He hasn't used Azure, apart from a Cognizant stint.",
-  "He hasn't used Azure, only during his Talanton work.",
+  "He hasn't used Azure, only during his Indiana University work.",
   // cc7 markers
   "He hasn't used Azure, excluding Rocket.",
   "He hasn't used Azure, just at Rocket.",

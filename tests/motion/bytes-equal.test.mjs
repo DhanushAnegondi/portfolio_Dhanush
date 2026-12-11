@@ -1,4 +1,4 @@
-// V23: the dither character repaints on an <html> class or data-theme mutation only when the palette bytes changed.
+// V23: a canvas repaint on an <html> class or data-theme mutation only when the palette bytes changed.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { bytesEqual } from "../../lib/motion/bytes-equal.js";

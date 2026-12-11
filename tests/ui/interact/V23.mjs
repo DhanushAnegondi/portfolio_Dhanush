@@ -1,8 +1,8 @@
 // V23 interaction proof (the checks runner has no click or timing actions, so these run here).
 // node tests/ui/interact/V23.mjs [--base http://localhost:3100] [--only repaint,dock,fps]
 // Imports lib/tooling/browser.js read-only (ab, setup, close); it edits nothing outside results/V23.
-//   repaint: DitherCharacter repaints on a real theme change but not on <html> class toggles (Lenis,
-//            lenis-stopped). Counted as real CanvasRenderingContext2D.putImageData calls, in reduced motion
+//   repaint: the hero AsciiField repaints on a real theme change but not on <html> class toggles (Lenis,
+//            lenis-stopped). Counted as real CanvasRenderingContext2D.fillText calls, in reduced motion
 //            where the rAF loop is off, so every paint is a static repaint.
 //   dock:    click each dock item at 1440, sample scrollY every frame, report ms until it stops changing.
 //   fps:     scripted wheel scroll over the full page, down then up, rAF frame deltas, p50 / p5 / min fps.
@@ -36,8 +36,8 @@ if (only.includes("repaint")) {
   setup(session, { url, viewport: [1440, 900], theme: "dark", motion: "reduced" });
   ev(`(() => {
     window.__puts = 0;
-    const p = CanvasRenderingContext2D.prototype.putImageData;
-    CanvasRenderingContext2D.prototype.putImageData = function (...a) { window.__puts++; return p.apply(this, a); };
+    const p = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (...a) { window.__puts++; return p.apply(this, a); };
     return "1";
   })()`);
   wait(300);

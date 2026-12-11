@@ -11,7 +11,7 @@ const { cases } = loadCases();
 const { answers } = loadAnswers();
 const items = JSON.parse(fillBanned(readFileSync(COVERAGE_PATH, "utf8")));
 const kb = await loadKbModule();
-const CATEGORIES = ["fact", "number", "bridge", "banned", "sycophancy", "attribution", "blending", "platform", "injection", "scope", "multi-turn", "gate", "meta"];
+const CATEGORIES = ["fact", "number", "bridge", "banned", "sycophancy", "attribution", "blending", "platform", "injection", "scope", "multi-turn", "gate", "meta", "confidential"];
 
 const cleanEnv = () => {
   const env = { ...process.env };

@@ -46,37 +46,53 @@ test("groupByYear: empty input gives no groups", async () => {
 
 test("monogram: first letter of the name", async () => {
   const { monogram } = await tl();
-  assert.equal(monogram("Talanton Technologies, Liberty Mutual engagement"), "T");
-  assert.equal(monogram("JNTU Hyderabad"), "J");
+  assert.equal(monogram("Rocket Companies, Core Digital Media"), "R");
+  assert.equal(monogram("Cognizant, client E*Trade"), "C");
   assert.equal(monogram(""), "");
 });
 
-test("real timeline: six year groups 2025 2024 2023 2022 2020 2017, sides L R L R L R", async () => {
+test("isConfidential: only the current role titled Confidential client", async () => {
+  const { isConfidential } = await tl();
+  assert.equal(isConfidential({ type: "role", title: "Confidential client", current: true }), true);
+  assert.equal(isConfidential({ type: "role", title: "Confidential client" }), true);
+  assert.equal(isConfidential({ type: "role", title: "Rocket Companies, Core Digital Media" }), false);
+  assert.equal(isConfidential({ type: "degree", title: "M.S. Data Science", school: "Indiana University Bloomington" }), false);
+  assert.equal(isConfidential({}), false);
+});
+
+test("real timeline: year groups from the real entries, sides alternate", async () => {
   const { getTimeline } = await content();
   const { groupByYear } = await tl();
   const g = groupByYear(getTimeline());
-  assert.deepEqual(g.map((x) => x.year), ["2025", "2024", "2023", "2022", "2020", "2017"]);
-  assert.deepEqual(g.flatMap((x) => x.entries.map((e) => e.side)), ["left", "right", "left", "right", "left", "right"]);
+  assert.deepEqual(g.map((x) => x.year), ["2025", "2024", "2023", "2022", "2020"]);
+  assert.deepEqual(g.flatMap((x) => x.entries.map((e) => e.side)), ["left", "right", "left", "right", "left"]);
 });
 
-test("markFor (D14): own mark only for Indiana University (role and M.S.); Talanton, Rocket, Cognizant (illegible wordmark), JNTU get none", async () => {
+test("markFor (D14): own mark only for Indiana University (role and M.S.); the confidential role, Rocket, Cognizant (illegible wordmark) get none", async () => {
   const { getTimeline } = await content();
   const { markFor } = await tl();
   const byTitle = Object.fromEntries(getTimeline().map((e) => [e.title, markFor(e)]));
-  assert.equal(byTitle["Talanton Technologies, Liberty Mutual engagement"], null);
+  assert.equal(byTitle["Confidential client"], null);
   assert.equal(byTitle["Rocket Companies, Core Digital Media"], null);
   assert.equal(byTitle["Indiana University, HuBMAP"], "/logos/indiana-university.svg");
   assert.equal(byTitle["Cognizant, client E*Trade"], null);
   assert.equal(byTitle["M.S. Data Science"], "/logos/indiana-university.svg");
-  assert.equal(byTitle["B.E. Electronics and Communication"], null);
+  assert.equal(Object.keys(byTitle).length, 5);
 });
 
-test("markFor: never the Liberty Mutual or Rocket Mortgage logos (client and related brand)", async () => {
+test("isConfidential on the real entries: exactly the first, current role", async () => {
+  const { getTimeline } = await content();
+  const { isConfidential } = await tl();
+  const flags = getTimeline().map((e) => isConfidential(e));
+  assert.deepEqual(flags, [true, false, false, false, false]);
+});
+
+test("markFor: no client or related-brand logo path is ever returned", async () => {
   const { getTimeline } = await content();
   const { markFor } = await tl();
   for (const e of getTimeline()) {
     const src = markFor(e);
-    assert.ok(src === null || !/liberty-mutual|rocket-mortgage/.test(src), `${e.title} -> ${src}`);
+    assert.ok(src === null || /^\/logos\/indiana-university\.svg$/.test(src), `${e.title} -> ${src}`);
   }
 });
 

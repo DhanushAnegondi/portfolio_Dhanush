@@ -44,34 +44,6 @@
       "equals": "In projects"
     },
     {
-      "id": "items-48",
-      "kind": "count",
-      "selector": "#stack [data-stack-item]",
-      "op": "==",
-      "value": 48
-    },
-    {
-      "id": "work-items-30",
-      "kind": "count",
-      "selector": "#stack [data-group=\"work\"] [data-stack-item]",
-      "op": "==",
-      "value": 30
-    },
-    {
-      "id": "project-items-18",
-      "kind": "count",
-      "selector": "#stack [data-group=\"project\"] [data-stack-item]",
-      "op": "==",
-      "value": 18
-    },
-    {
-      "id": "tooltips-48",
-      "kind": "count",
-      "selector": "#stack [role=\"tooltip\"]",
-      "op": "==",
-      "value": 48
-    },
-    {
       "id": "item-describedby",
       "kind": "attr",
       "selector": "#stack [data-stack-item]",
@@ -116,35 +88,12 @@
       "value": 24
     },
     {
-      "id": "text-tiles-24",
-      "kind": "count",
-      "selector": "#stack [data-stack-item][data-logo=\"text\"]",
-      "op": "==",
-      "value": 24
-    },
-    {
       "id": "logo-20",
       "kind": "box",
       "selector": "#stack [data-stack-item] svg",
       "prop": "w",
       "op": "==",
       "value": 20
-    },
-    {
-      "id": "logo-rest-fg-subtle-light",
-      "state": "d1440-light",
-      "kind": "style",
-      "selector": "#stack [data-stack-item] svg",
-      "prop": "color",
-      "equals": "rgb(126, 130, 134)"
-    },
-    {
-      "id": "logo-rest-fg-subtle-dark",
-      "state": "d1440-dark",
-      "kind": "style",
-      "selector": "#stack [data-stack-item] svg",
-      "prop": "color",
-      "equals": "rgb(114, 117, 120)"
     },
     {
       "id": "no-h-scroll-390",
@@ -169,7 +118,7 @@
       "kind": "count",
       "selector": "#stack button[data-stack-item]",
       "op": "==",
-      "value": 48
+      "value": 31
     },
     {
       "id": "one-tab-stop-work",
@@ -212,18 +161,18 @@
       "kind": "text",
       "selector": "#stack [data-tip-where]",
       "index": 0,
-      "equals": "Liberty Mutual, Rocket, Indiana University, Cognizant"
+      "equals": "Current role, Rocket, Indiana University, Cognizant"
     },
     {
       "id": "tooltip-airflow",
       "kind": "text",
-      "selector": "#stack [data-group=\"work\"] li:nth-child(13) [data-tip-where]",
-      "equals": "Rocket, Liberty Mutual, Streaming platform, Change data capture lakehouse"
+      "selector": "#stack [data-group=\"work\"] li:nth-child(11) [data-tip-where]",
+      "equals": "Rocket, Current role, Streaming platform, Change data capture lakehouse"
     },
     {
       "id": "tooltip-flink",
       "kind": "text",
-      "selector": "#stack [data-group=\"project\"] li:nth-child(5) [data-tip-where]",
+      "selector": "#stack [data-group=\"project\"] li:nth-child(4) [data-tip-where]",
       "equals": "Change data capture lakehouse"
     },
     {
@@ -240,41 +189,6 @@
       "prop": "h",
       "op": ">=",
       "value": 40
-    },
-    {
-      "id": "item-40-min-62-char-name",
-      "kind": "box",
-      "selector": "#stack [data-group=\"work\"] li:nth-child(29) [data-stack-item]",
-      "prop": "h",
-      "op": ">=",
-      "value": 40
-    },
-    {
-      "id": "item-max-50-62-char-name-390",
-      "state": "m390-light",
-      "kind": "box",
-      "selector": "#stack [data-group=\"project\"] li:nth-child(13) [data-stack-item]",
-      "prop": "h",
-      "op": "<=",
-      "value": 51
-    },
-    {
-      "id": "item-max-50-62-char-name-1440",
-      "state": "d1440-light",
-      "kind": "box",
-      "selector": "#stack [data-group=\"project\"] li:nth-child(13) [data-stack-item]",
-      "prop": "h",
-      "op": "<=",
-      "value": 51
-    },
-    {
-      "id": "item-max-50-long-1440",
-      "state": "d1440-light",
-      "kind": "box",
-      "selector": "#stack [data-group=\"work\"] li:nth-child(29) [data-stack-item]",
-      "prop": "h",
-      "op": "<=",
-      "value": 51
     },
     {
       "id": "name-clamped-2-lines",
@@ -294,7 +208,7 @@
       "kind": "count",
       "selector": "#stack [role=\"tooltip\"] > [data-tip-name]",
       "op": "==",
-      "value": 48
+      "value": 30
     },
     {
       "id": "tip-name-line-hidden-when-not-clamped",
@@ -304,27 +218,91 @@
       "equals": "none"
     },
     {
-      "id": "tip-name-line-shown-when-clamped-390",
-      "state": "m390-light",
-      "kind": "style",
-      "selector": "#stack [data-group=\"project\"] li:nth-child(13) [data-tip-name]",
-      "prop": "display",
-      "equals": "block"
-    },
-    {
-      "id": "tip-name-line-shown-when-clamped-1440",
-      "state": "d1440-light",
-      "kind": "style",
-      "selector": "#stack [data-group=\"work\"] li:nth-child(29) [data-tip-name]",
-      "prop": "display",
-      "equals": "block"
-    },
-    {
       "id": "tip-name-line-aria-hidden",
       "kind": "attr",
       "selector": "#stack [data-tip-name]",
       "name": "aria-hidden",
       "equals": "true"
+    },
+    {
+      "id": "logo-rest-python-brand-light",
+      "state": "d1440-light",
+      "kind": "style",
+      "selector": "#stack [data-group=\"work\"] li:nth-child(1) svg",
+      "prop": "color",
+      "equals": "rgb(55, 118, 171)"
+    },
+    {
+      "id": "logo-rest-python-brand-dark",
+      "state": "d1440-dark",
+      "kind": "style",
+      "selector": "#stack [data-group=\"work\"] li:nth-child(1) svg",
+      "prop": "color",
+      "equals": "rgb(55, 118, 171)"
+    },
+    {
+      "id": "logo-rest-kafka-brand-light",
+      "state": "d1440-light",
+      "kind": "style",
+      "selector": "#stack [data-group=\"work\"] li:nth-child(13) svg",
+      "prop": "color",
+      "equals": "rgb(35, 31, 32)"
+    },
+    {
+      "id": "logo-rest-kafka-fg-dark",
+      "state": "d1440-dark",
+      "kind": "style",
+      "selector": "#stack [data-group=\"work\"] li:nth-child(13) svg",
+      "prop": "color",
+      "equals": "rgb(236, 239, 241)"
+    },
+    {
+      "id": "aws-one-tile",
+      "kind": "count",
+      "selector": "#stack [data-aws]",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "aws-tile-text",
+      "kind": "text",
+      "selector": "#stack [data-aws] [data-name-text]",
+      "equals": "AWS"
+    },
+    {
+      "id": "aws-tile-logos-alt-empty",
+      "kind": "count",
+      "selector": "#stack [data-aws] img[alt=\"\"]",
+      "op": "==",
+      "value": 2
+    },
+    {
+      "id": "aws-card-closed-at-rest",
+      "kind": "style",
+      "selector": "#stack [data-aws-card]",
+      "prop": "visibility",
+      "equals": "hidden"
+    },
+    {
+      "id": "aws-card-nine-services",
+      "kind": "count",
+      "selector": "#stack [data-aws-service]",
+      "op": "==",
+      "value": 9
+    },
+    {
+      "id": "aws-tile-described-by-card",
+      "kind": "attr",
+      "selector": "#stack [data-aws]",
+      "name": "aria-describedby",
+      "equals": "aws-services-card"
+    },
+    {
+      "id": "aws-no-separate-aws-rows",
+      "kind": "count",
+      "selector": "#stack [data-stack-item][data-name^=\"AWS \"]",
+      "op": "==",
+      "value": 0
     }
   ]
 }

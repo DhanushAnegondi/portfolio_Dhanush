@@ -7,10 +7,8 @@ test("map equals the DESIGN.md reduced column", () => {
   assert.deepEqual(REDUCED, {
     lenis: "off",
     reveals: "none",
-    blurReveal: "plain-text",
-    character: "static-frame",
+    asciiField: "static-frame",
     dockIndicator: "instant",
-    cardFolder: "opacity-swap",
     timelineDisclosure: "instant",
     listFade: "static",
     themeSwitch: "instant",
@@ -41,6 +39,6 @@ test("prefersReducedMotion reads the media query, and is false without matchMedi
 });
 
 test("every reduced value is one of the no-motion words (hand-copied from the DESIGN.md Reduced column)", () => {
-  const NO_MOTION = ["off", "none", "plain-text", "static-frame", "instant", "opacity-swap", "static"];
+  const NO_MOTION = ["off", "none", "static-frame", "instant", "static"];
   for (const [k, v] of Object.entries(REDUCED)) assert.ok(NO_MOTION.includes(v), `${k}: ${v}`);
 });

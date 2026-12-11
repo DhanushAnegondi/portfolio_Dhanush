@@ -14,7 +14,7 @@ on the new tokens, and the chat route is the old Gemini one (the new Claude back
 | T0 harness (agents, skills, Hallmark) | Done, reviewed PASS | e2d0e57 |
 | T1 grounded KB + content | Done, reviewed PASS | b0e33a7 |
 | T2 Console design system | Done, reviewed PASS | 4ab784a |
-| T1b LM stories + evidence markers | Built, review interrupted | wip branch |
+| T1b current-role stories + evidence markers | Built, review interrupted | wip branch |
 | T3 hero | Built; ui-inspector FAIL (3 small) + cold review "fix"; fixes interrupted mid-edit | wip branch |
 | T4 chat backend | 111/111 offline tests at cycle 2; review gate OPEN after 3 cycles | wip branch |
 | T4b claim-check hardening | Started, interrupted mid-edit (tests may not pass) | wip branch |
@@ -39,7 +39,7 @@ Open owner items: hero copy and the split-hero deviation (checkpoint 2); remove 
 
 | Ticket | Commit | Review |
 |---|---|---|
-| T1b LM stories, readings, markers | d6c6149 | ai-reviewer PASS (advisories applied) |
+| T1b current-role stories, readings, markers | d6c6149 | ai-reviewer PASS (advisories applied) |
 | T3 hero | 46fc32b | ui-inspector cycle 3 PASS; owner checkpoint 2 pending |
 | T4 + T4b chat backend, claim check | e190e62, 6b13be6 | gate open after 3 cycles -> T4c |
 | T4c denial exemption per mention, role/team patterns | 7898db3 | gate open after 3 cycles (low) -> T4d |

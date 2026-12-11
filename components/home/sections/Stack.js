@@ -1,19 +1,22 @@
-// Stack (V16, DESIGN.md "Stack grid"). Every row of kb/skills.md through getStack(), in two groups: "At work"
-// (production) and "In projects" (learning). A simple-icons mark in --fg-subtle, brand colour on hover or
-// focus only where lib/logos.js says it holds 3:1 on every ground (else --fg); a skill with no mark is a text
-// tile. The "where used" tooltip names the roles and projects of the kb's Where cell, nothing else
-// (lib/logos.js expandWhere). Server component; two client islands: the tooltip, and roving-group (one Tab
-// stop per group, arrow keys, the tap line for touch; D70). Items are buttons, 40px at least (44px on a coarse pointer, V25-16), the name clamped
-// to two lines (the full name stays the accessible name). V23-1: the Reveal wraps the section's inner content,
-// never the <section id="stack"> itself, so the dock jump target is not inside a translated wrapper (Lenis
-// measured it 12px low).
+// Stack (V16, O1-C; DESIGN.md "Stack grid"). Tools only, from content/stack.json through getStack() (each tile
+// a kb/skills.md row), in two groups: "At work" and "In projects". One AWS tile (components/home/AwsTile.js)
+// carries the service icons in its card. A simple-icons mark in its brand colour at rest: lib/logos.js
+// brandColours() gives a colour per theme (the brand where it holds 2:1 on that theme's --bg, else --fg),
+// set as --brand-light and --brand-dark and picked by the dark variant; hover only adds the --surface fill. A
+// tool with no mark is a text tile. The "where used" tooltip names the roles and projects of the kb's Where
+// cell, nothing else (lib/logos.js expandWhere). Server component; client islands: the tooltip, roving-group
+// (one Tab stop per group, arrow keys, the tap line for touch; D70) and the AWS tile. Items are buttons, 40px at
+// least (44px on a coarse pointer, V25-16), the name clamped to two lines (the full name stays the accessible
+// name). V23-1: the Reveal wraps the section's inner content, never the <section id="stack"> itself, so the
+// dock jump target is not inside a translated wrapper (Lenis measured it 12px low).
 // V16-2: the tooltip label is two spans, the full name (hidden and aria-hidden; the roving-group island shows it
 // for an item whose name is clamped) and the where line, so the aria-describedby text stays the where line only.
 import Reveal from "../Reveal";
+import AwsTile from "../AwsTile";
 import { Tooltip } from "../ui/tooltip";
 import { RovingGroup } from "../ui/roving-group";
 import { getStack } from "@/lib/home/content";
-import { logoFor, brandColour, readGrounds, expandWhere } from "@/lib/logos";
+import { logoFor, brandColours, readGrounds, expandWhere } from "@/lib/logos";
 
 const GROUPS = [
   { label: "work", title: "At work" },
@@ -22,8 +25,8 @@ const GROUPS = [
 
 function Item({ skill, grounds, first }) {
   const where = expandWhere(skill.where);
-  const logo = logoFor(skill.name);
-  const brand = logo.kind === "icon" ? brandColour(logo.hex, grounds) : null;
+  const logo = logoFor(skill.skill);
+  const brand = logo.kind === "icon" ? brandColours(logo.hex, grounds) : null;
   return (
     <li className="[&>span]:flex [&>span]:w-full">
       <Tooltip
@@ -43,8 +46,8 @@ function Item({ skill, grounds, first }) {
           data-name={skill.name}
           data-where={where}
           data-logo={logo.kind}
-          style={{ "--brand": brand || "var(--fg)" }}
-          className="group flex min-h-10 [@media(pointer:coarse)]:min-h-11 w-full items-center gap-2 rounded-2 px-2 py-1 text-left text-small text-fg transition-colors duration-1 ease-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-surface"
+          style={brand ? { "--brand-light": brand.light || "var(--fg)", "--brand-dark": brand.dark || "var(--fg)" } : undefined}
+          className="flex min-h-10 [@media(pointer:coarse)]:min-h-11 w-full items-center gap-2 rounded-2 px-2 py-1 text-left text-small text-fg transition-colors duration-1 ease-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-surface"
         >
           {logo.kind === "icon" ? (
             <svg
@@ -54,7 +57,7 @@ function Item({ skill, grounds, first }) {
               width="20"
               height="20"
               fill="currentColor"
-              className="size-5 shrink-0 text-fg-subtle transition-colors duration-2 ease-out [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-[color:var(--brand)] group-focus-visible:text-[color:var(--brand)]"
+              className="size-5 shrink-0 text-[color:var(--brand-light)] dark:text-[color:var(--brand-dark)]"
             >
               <path d={logo.path} />
             </svg>
@@ -68,7 +71,7 @@ function Item({ skill, grounds, first }) {
 
 export default function Stack() {
   const grounds = readGrounds();
-  const skills = getStack();
+  const stack = getStack();
   return (
     <section id="stack" aria-labelledby="stack-title">
       <Reveal>
@@ -81,9 +84,13 @@ export default function Stack() {
               labelledBy={`stack-${g.label}`}
               className="mt-4 grid list-none gap-2 p-0 [grid-template-columns:repeat(auto-fill,minmax(9rem,1fr))]"
             >
-              {skills.filter((s) => s.label === g.label).map((s, i) => (
-                <Item key={`${g.label}-${s.name}`} skill={s} grounds={grounds} first={i === 0} />
-              ))}
+              {stack[g.label].map((t, i) =>
+                t.aws ? (
+                  <AwsTile key="aws" tile={t} first={i === 0} />
+                ) : (
+                  <Item key={`${g.label}-${t.skill}`} skill={t} grounds={grounds} first={i === 0} />
+                ),
+              )}
             </RovingGroup>
           </div>
         ))}

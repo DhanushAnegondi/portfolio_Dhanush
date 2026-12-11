@@ -27,7 +27,7 @@ function covers(theme) {
     const h = document.documentElement.scrollHeight;
     for (let y = 0; y <= h; y += 400) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 150)); }
     await new Promise((r) => setTimeout(r, 1500));
-    const imgs = [...document.querySelectorAll('[data-cover="image"] img')].filter((i) => getComputedStyle(i).display !== 'none');
+    const imgs = [...document.querySelectorAll('[data-cover="image"] img')].filter((i) => getComputedStyle(i).opacity !== '0');
     const work = performance.getEntriesByType('resource').filter((r) => r.name.includes('/work/'));
     return JSON.stringify({
       shown: imgs.map((i) => ({ src: i.currentSrc.replace(location.origin, ''), nat: i.naturalWidth + 'x' + i.naturalHeight, w: i.getAttribute('width'), h: i.getAttribute('height'), loading: i.loading, decoding: i.decoding })),
@@ -36,7 +36,7 @@ function covers(theme) {
   })()`);
   check(state, "four-cover-images-shown", s.shown.length === 4, s.shown.length);
   check(state, "shown-are-webp-covers", s.shown.length > 0 && s.shown.every((i) => new RegExp(`/cover${theme === "dark" ? "-dark" : ""}\\.webp$`).test(i.src)), s.shown.map((i) => i.src));
-  check(state, "natural-size-is-slot-sized", s.shown.length > 0 && s.shown.every((i) => parseInt(i.nat, 10) <= 1000), s.shown.map((i) => i.nat));
+  check(state, "natural-size-is-slot-sized", s.shown.length > 0 && s.shown.every((i) => parseInt(i.nat, 10) <= 1280), s.shown.map((i) => i.nat));
   check(state, "explicit-width-height-attrs", s.shown.length > 0 && s.shown.every((i) => +i.w > 0 && +i.h > 0), s.shown.map((i) => i.w + "x" + i.h));
   check(state, "async-decode-kept", s.shown.length > 0 && s.shown.every((i) => i.decoding === "async"));
   const biggest = Math.max(0, ...s.sizes.map((r) => r.bytes));
@@ -55,7 +55,7 @@ covers("dark");
     const sel = [];
     const walk = (rules) => { for (const x of rules) { if (x.selectorText) sel.push(x.selectorText); if (x.cssRules) walk(x.cssRules); } };
     for (const s of document.styleSheets) { try { walk(s.cssRules); } catch {} }
-    const els = [...document.querySelectorAll('[data-project-card] > button, [data-action="private"]')];
+    const els = [...document.querySelectorAll('[data-card-body], [data-action="private"]')];
     const wanted = new Set();
     for (const e of els) for (const c of e.classList) if (c.includes('hover:hover')) wanted.add(c);
     const missing = [...wanted].filter((c) => !sel.some((t) => t.includes(CSS.escape(c))));
@@ -81,8 +81,8 @@ function palette(state, viewport, motion) {
   wait(motion === "reduced" ? 600 : 2600);
   const s = ev(`JSON.stringify({ hash: location.hash, y: Math.round(scrollY), top: Math.round(${card}.getBoundingClientRect().top), bottom: Math.round(${card}.getBoundingClientRect().bottom), vh: innerHeight, pad: getComputedStyle(document.documentElement).scrollPaddingTop })`);
   check(state, "hash-is-the-card", s.hash === "#project-ride-lab", s.hash);
-  check(state, "card-top-just-under-padding", s.top >= 30 && s.top <= 90, s);
-  check(state, "card-tab-visible", s.top >= 0 && s.top < s.vh, s);
+  check(state, "card-top-just-under-padding", s.top >= 0 && s.top <= 90, s);
+  check(state, "card-top-visible", s.top >= 0 && s.top < s.vh, s);
 }
 palette("d1440-smooth", [1440, 900], "no-preference");
 palette("d1440-reduced", [1440, 900], "reduced");

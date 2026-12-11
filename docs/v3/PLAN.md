@@ -511,7 +511,7 @@ Every session starts with: `Resume from ledger/STATE.md.` The lead reads only ST
 - `eval:live` once after V7d (costs money; D44). Asked at G1.
 - Optional `GITHUB_TOKEN` (fine-grained, no extra permissions) in Vercel env (D45). Asked before V28.
 - Fill `content/rotation.json` with real tracks (D19); until then the card stays hidden in production.
-- Optional: a Talanton logo with its source (D14); until then a monogram tile.
+- Optional: a current-employer logo with its source (D14); until then a monogram tile.
 - V28: approve the merge into `main` and the production deploy.
 
 ## 11. Review responses

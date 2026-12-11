@@ -11,9 +11,6 @@
     { "id": "stack-section-not-wrapped", "kind": "count", "selector": "main > [data-reveal] > section#stack", "op": "==", "value": 0 },
     { "id": "rotation-mounted-in-now", "kind": "count", "selector": "#now [data-on-rotation]", "op": "==", "value": 1 },
     { "id": "rotation-right-column", "state": "d1440-light", "kind": "box", "selector": "#now [data-on-rotation]", "prop": "x", "op": ">=", "value": 720 },
-    { "id": "character-box-1440", "state": "d1440-light", "kind": "box", "selector": ".dither-ch", "prop": "w", "op": "==", "value": 256 },
-    { "id": "character-box-390", "state": "m390-light", "kind": "box", "selector": ".dither-ch", "prop": "w", "op": "==", "value": 192 },
-    { "id": "character-loaded", "kind": "count", "selector": "[data-dither-char][data-ready]", "op": "==", "value": 1 },
     { "id": "one-h1", "kind": "count", "selector": "h1", "op": "==", "value": 1 },
     { "id": "axe", "kind": "axe", "max": 0 }
   ]

@@ -40,8 +40,8 @@ test("an employer the visitor named may be repeated; an employer the KB holds pa
 });
 
 test("employers present in a real-shaped KB pass", () => {
-  const kbText = "role: Data Engineer, Talanton Technologies, Liberty Mutual engagement. Rocket Companies. Cognizant.";
-  const r = claimCheck("He worked on a Liberty Mutual engagement at Talanton Technologies.", kbText, []);
+  const kbText = "role: Data Engineer, Cognizant, client E*Trade. Rocket Companies.";
+  const r = claimCheck("He worked on an E*Trade engagement at Cognizant.", kbText, []);
   assert.equal(r.ok, true, JSON.stringify(r.violations));
 });
 

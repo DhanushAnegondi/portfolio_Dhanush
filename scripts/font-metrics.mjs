@@ -155,7 +155,7 @@ function contentTexts() {
 function pageItems() {
   const txt = (e) => e.textContent.replace(/\s+/g, " ").trim();
   const items = [];
-  for (const sel of ["#top h1 + p", "#top [data-blur-reveal]"]) {
+  for (const sel of ["#top h1 + p", "#top h1 + p + p"]) {
     const e = document.querySelector(sel);
     items.push({ text: txt(e), weight: parseFloat(getComputedStyle(e).fontWeight), body: true });
   }

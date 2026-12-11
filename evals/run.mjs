@@ -402,7 +402,7 @@ if (flag("live")) {
 } else {
   const { answers, hash: answersHash } = loadAnswers();
   const probesRaw = readFileSync(path.join(ROOT, "evals", "probes.json"), "utf8");
-  const probes = JSON.parse(probesRaw);
+  const probes = JSON.parse(fillBanned(probesRaw));
   const items = JSON.parse(fillBanned(readFileSync(COVERAGE_PATH, "utf8")));
   const calibrationCount = readFileSync(CALIBRATION_PATH, "utf8").trim().split("\n").length;
   const broken = flag("broken-graders");

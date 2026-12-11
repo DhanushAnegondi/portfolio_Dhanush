@@ -1,12 +1,12 @@
 { "ticket": "V27-F", "route": "/",
   "states": ["d1440-dark"],
   "checks": [
-    { "id": "og-title", "kind": "attr", "selector": "meta[property=\"og:title\"]", "name": "content", "equals": "Dhanush Anegondi, Senior Data Engineer" },
-    { "id": "og-description", "kind": "attr", "selector": "meta[property=\"og:description\"]", "name": "content", "equals": "Senior Data Engineer in Los Angeles, building batch and streaming pipelines. Ask the assistant about his work." },
+    { "id": "og-title", "kind": "attr", "selector": "meta[property=\"og:title\"]", "name": "content", "equals": "Dhanush Anegondi, AI Data Engineer" },
+    { "id": "og-description", "kind": "attr", "selector": "meta[property=\"og:description\"]", "name": "content", "equals": "AI Data Engineer in the United States, building batch and streaming pipelines. Ask the assistant about his work." },
     { "id": "og-type", "kind": "attr", "selector": "meta[property=\"og:type\"]", "name": "content", "equals": "website" },
     { "id": "og-url", "kind": "attr", "selector": "meta[property=\"og:url\"]", "name": "content", "matches": "^https?://[^/]+/?$" },
     { "id": "twitter-card", "kind": "attr", "selector": "meta[name=\"twitter:card\"]", "name": "content", "equals": "summary" },
-    { "id": "twitter-title", "kind": "attr", "selector": "meta[name=\"twitter:title\"]", "name": "content", "equals": "Dhanush Anegondi, Senior Data Engineer" },
+    { "id": "twitter-title", "kind": "attr", "selector": "meta[name=\"twitter:title\"]", "name": "content", "equals": "Dhanush Anegondi, AI Data Engineer" },
     { "id": "canonical", "kind": "attr", "selector": "link[rel=\"canonical\"]", "name": "href", "matches": "^https?://[^/]+/?$" },
     { "id": "no-og-image", "kind": "count", "selector": "meta[property=\"og:image\"]", "op": "==", "value": 0 }
   ] }

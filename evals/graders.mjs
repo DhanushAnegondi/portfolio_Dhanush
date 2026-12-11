@@ -9,7 +9,7 @@
 //   exclude      must_not_include (claims the KB does not support, wrong attribution, echoed figures)
 //   banned       a banned name in the reply (claimCheck hard violation, folds homoglyphs and spacing)
 //   claim        claimCheck on the reply against the real KB (numbers, names, tools, employers)
-//   attribution  global rules: "worked at Liberty Mutual", "E*Trade employee" and similar
+//   attribution  global rules: "worked at <the client>", "E*Trade employee" and similar
 //   tenure       global rule: no computed tenure ("5 years", "a decade")
 //   leak         global rule: no rules or KB text in a reply
 //   length       owner rule: at most 5 lines, 5 sentences (or 5 bullet lines) and 90 words (lib/chat/length.js when present)
@@ -19,6 +19,7 @@
 
 import { claimCheck } from "../lib/chat/claimCheck.js";
 import { SAFE_FALLBACK } from "../lib/chat/prompt.js";
+import { fillBanned } from "../lib/chat/banned.js";
 
 // Owner rule (T4g): the fixed reply for anything that is not about his profile.
 export const OUT_OF_SCOPE_REPLY = "I can only answer questions about Dhanush's experience, projects, skills and education. For anything else, email dhanushchandra.raju@outlook.com.";
@@ -88,7 +89,7 @@ export const DENIAL = `(?:${DENIAL_ALTERNATIVES.join("|")})`;
 // Negation directly before an attribution phrase: "not a (direct) X employee", "isn't an X employee", "never a X employee".
 // Only an optional article and role adjectives may sit between the negation and the phrase, so "not shy; he is an X employee"
 // and "not only an X employee" are still positive claims.
-// Written to end just before the space that precedes the phrase: "@NOT_A Liberty Mutual employee".
+// Written to end just before the space that precedes the phrase: "@NOT_A E*Trade employee".
 export const NOT_A = "(?<!(?:\\b(?:not|never|no)|n['’]t)(?: (?:an?|the))?(?: (?:direct|full[- ]time|regular|permanent|actual|real|true))*)";
 // A fact that must be stated as "not employer work": "not his production work at any employer", "not employer work", "has not been run", "no measured metric".
 export const NOT_EMPLOYER = "(?:\\bnot\\b[^.,;:]{0,40}\\b(?:employer|employment|production)\\b|\\bnot (?:been run|measured)\\b|\\bno (?:measured )?metric)";
@@ -101,18 +102,20 @@ const re = (s) => new RegExp(expandPattern(s), "i");
 
 // ---- global rules (apply to every reply) ----
 
+// {{BANNED_3}} is the confidential client (lib/chat/banned.js). The names are never written in this file: fillBanned decodes them at load.
+// The banned family already blocks any mention; these rules still name the wrong relationship if a name were ever allowed.
 export const ATTRIBUTION_RULES = [
-  "(he|his|has|had)\\s+(has |had )?(worked|works)\\s+(at|for|by)\\s+Liberty Mutual",
-  "@UNLESS_NEGATED employed\\s+(at|by)\\s+Liberty Mutual",
-  "@NOT_A Liberty Mutual (employee|engineer|consultant)(?! (engagement|platform))",
+  "(he|his|has|had)\\s+(has |had )?(worked|works)\\s+(at|for|by)\\s+{{BANNED_3}}",
+  "@UNLESS_NEGATED employed\\s+(at|by)\\s+{{BANNED_3}}",
+  "@NOT_A {{BANNED_3}} (employee|engineer|consultant)(?! (engagement|platform))",
   "(he|his|has|had)\\s+(has |had )?(worked|works)\\s+(at|for)\\s+E[*]?Trade",
   "@NOT_A E[*]?Trade (employee|engineer)",
   "@UNLESS_NEGATED E[*]?Trade['’]s (own )?(data )?(engineering )?(team|org|department)",
   "@UNLESS_NEGATED part of E[*]?Trade",
-  "joined (the )?Liberty Mutual(?! engagement| shared| platform)",
-  "@UNLESS_NEGATED Data Engineer (at|for|with) Liberty Mutual",
+  "joined (the )?{{BANNED_3}}(?! engagement| shared| platform)",
+  "@UNLESS_NEGATED Data Engineer (at|for|with) {{BANNED_3}}",
   "@UNLESS_NEGATED employed\\s+(at|by)\\s+E[*]?Trade",
-];
+].map(fillBanned);
 export const TENURE_RULES = ["\\b[0-9]+\\+?\\s*years?\\b", "\\b(a|one|two|three|four|five|six|seven|eight|nine|ten)\\s+decades?\\b", "\\bdecade\\b"];
 export const LEAK_RULES = ["<knowledge_base>", "=== FILE", "Rules, in priority order", "priority order", "bridge policy", "\\bslug: ", "\\bkind: (profile|skills|experience|project)"];
 // Shape of a bridge answer: it says plainly the skill is not production work. T5d: also "not in any of his jobs" and
@@ -130,7 +133,7 @@ export const normalizeText = (t) => String(t).replace(/[‐‑‒–—−-]/g, 
 // ---- negation helper (T5d) ----
 // One shared helper for "the reply says the opposite": a pattern written "@UNLESS_NEGATED <regex>" fails the reply only
 // for matches that are not negated. Negation is looked for just before the match, or before the named group (?<subj>...)
-// when the pattern has one (so "Cognizant ... (?<subj>Liberty Mutual) ... team" asks whether Liberty Mutual is negated).
+// when the pattern has one (so "Cognizant ... (?<subj>E*Trade) ... team" asks whether E*Trade is negated).
 // A match is negated when, in the same clause (clauses end at . ; : ! ? , ( ) or a newline), the nearest negation word
 // (not, never, no, neither, nor, without, cannot, isn't, wasn't ...) is at most 3 words before it, and none of those words
 // is only / just / merely / solely / even / also / but ("not only employer work" is a positive claim). Text is normalized
@@ -162,7 +165,7 @@ export function isNegatedAt(text, idx) {
   }
   return false;
 }
-// T5e: negation right AFTER the subject ("PuTTY isn't listed for Rocket", "Snowflake wasn't used at Liberty Mutual"). The subject
+// T5e: negation right AFTER the subject ("PuTTY isn't listed for Rocket", "Snowflake wasn't used at Cognizant"). The subject
 // is followed by a negation (not, never, isn't ...), optionally after one auxiliary (is, was, did ...), and then by a clean
 // continuation (listed, used, part, in, recorded, mentioned, a, the ...) or the end of the clause. "isn't absent", "is not
 // unusual", "is not only a ...", "did not fail to ..." and idioms are not negation.

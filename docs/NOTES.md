@@ -15,7 +15,7 @@ Live site (v3, since the W15 swap, 2026-12-10): one page at `/`, one API route a
 Pre-v3 sections, in order (`components/site/`, deleted):
 - Nav: pill navigation with a dark/light toggle (`data-theme` on the root element, tokens in `app/globals.css`). Collapses on narrow screens.
 - Hero: the name set in a split-flap style, a gradient ASCII backdrop, and an interactive terminal. Commands include `help`, `whoami`, `ls`, `about`, `experience`, `projects`, `skills`, `contact`, `open <project>`, `ask <question>`, `clear`.
-- Experience: four roles as a scroll stack with company logo watermarks. Current role is Talanton Technologies on a Liberty Mutual engagement (claims domain; PySpark, Delta, Airflow, dbt), from Sept 2025.
+- Experience: four roles as a scroll stack with company logo watermarks. Current role is the current employer on a confidential client engagement (claims domain; PySpark, Delta, Airflow, dbt), from Sept 2025.
 - Projects: cards with a README sheet that opens over the page. Project copy lives in `content/work/`.
 - Skills, Education, Contact.
 - Chat launcher at the page edge. It opens a non-modal dialog (Escape closes, focus handled) so the page stays usable behind it.
@@ -46,7 +46,7 @@ Redesign 2026 (branch `feature/redesign-2026`, merged into `main` in the Decembe
 - 2026-11-15, T0: harness. Spec, tickets, 9 role agents and 9 tracked project skills, Hallmark installed as the design gate. Owner decisions: Next.js app, Sonnet for chat answers, current-role naming (below).
 - 2026-11-15, T1: grounded KB, site content, provenance rules, `check-kb` and `build-kb`.
 - 2026-11-15, T2: three themes dealt by Hallmark; owner picked "Console" (blue family, amber for the person, blue for the instrument). Tokens, fonts, `DESIGN.md`.
-- 2026-11-16, T1b: Liberty Mutual stories and evidence markers.
+- 2026-11-16, T1b: the confidential client stories and evidence markers.
 - 2026-11-16, T3 to T3g: hero, then the full page. Terminal and chat launcher (T3c), gradient ASCII and pill nav (T3d), Experience as a scroll stack (T3e), review fixes for contrast and mobile (T3f), rail end and phone launcher placement (T3g). T6a made the chat panel an accessible dialog.
 - 2026-11-16, T4 to T4k: chat backend and claim check hardened over many review cycles (denial handling, name extension, role and team patterns, honest tool denials, 5-line cap, profile-only gate), then the shared Upstash limiter.
 - 2026-11-16, T5 to T5e: eval set, graders and four live runs: 63, 66, 71, then 77 of 78 (from local run records, not in the repo; acceptance met). The one failure was a grader false negative.
@@ -66,7 +66,7 @@ Redesign 2026 (branch `feature/redesign-2026`, merged into `main` in the Decembe
 - Length cap in code: "short answers" asked in a prompt drifted; the cap is enforced after generation.
 - Console theme with two accents: one calm system, blue for the instrument and amber for the person, no gradient text, no eyebrow labels, no invented stat blocks. These bans come from `PRODUCT.md` anti-references.
 - Build beside the old page, replace when ready: the hero shipped first and briefly left the live page thin; later work added sections before removing old ones.
-- Current-role naming: the owner chose "Talanton Technologies, Liberty Mutual engagement" and retired the earlier company name everywhere.
+- Current-role naming: the owner chose "the current employer, confidential client engagement" and retired the earlier company name everywhere.
 - Offline tests by default, live evals by explicit go-ahead: CI never needs a key and never spends money.
 - Rate limiter seam: in-memory is enough locally; a network-backed limiter has the same async shape so serverless can swap it in.
 - Probe kept at `/probe` at the swap, not deleted: it is dev-only (`notFound` in production), and the state suites that need it keep running after retargeting from `/v3` (D72).

@@ -30,14 +30,14 @@ test("getProjects: image and images still name the full diagrams (the README she
   assert.equal(p["ride-lab"].images.length, 2);
 });
 
-test("covers: each file exists, is 960x256 (full width for the narrowest 240x64 slot, 3.75:1) and is under 40 KB (D31 is 200 KB; the target is 40)", async () => {
+test("covers: each file exists, is 1280x800 (16:10, 2x the widest card slot at DPR 2) and is under 80 KB (D31 is 200 KB; the target is 80)", async () => {
   const list = (await home()).getProjects().flatMap((x) => [x.cover, x.coverDark]).filter(Boolean);
   assert.equal(list.length, 8);
   for (const c of list) {
     const f = join(ROOT, "public", c);
     assert.ok(existsSync(f), c);
-    assert.ok(statSync(f).size < 40 * 1024, `${c} is ${statSync(f).size} bytes`);
+    assert.ok(statSync(f).size < 80 * 1024, `${c} is ${statSync(f).size} bytes`);
     const m = await sharp(f).metadata();
-    assert.deepEqual([m.format, m.width, m.height], ["webp", 960, 256], c);
+    assert.deepEqual([m.format, m.width, m.height], ["webp", 1280, 800], c);
   }
 });

@@ -148,17 +148,17 @@ test("real KB: honest descriptions of the Coinbase-data and Uber-inspired projec
 // ---------- 7. client vs employer ----------
 test("real KB: a client is not an employer; the employer and consultant phrasing pass", () => {
   for (const [s, n] of [
-    ["He worked at Liberty Mutual.", "Liberty Mutual"],
-    ["He joined Liberty Mutual as a data engineer.", "Liberty Mutual"],
     ["He worked at E*Trade.", "E*Trade"],
-    ["Liberty Mutual hired him as a consultant.", "Liberty Mutual"],
+    ["He joined E*Trade as a data engineer.", "E*Trade"],
+    ["He worked at E*Trade.", "E*Trade"],
+    ["E*Trade hired him as a consultant.", "E*Trade"],
   ]) {
     assert.equal(flagged(real(s), "name", n), true, s);
   }
   for (const s of [
-    "He is a consultant from Talanton Technologies on the Liberty Mutual engagement.",
-    "He works at Talanton Technologies as a consultant on a Liberty Mutual engagement.",
-    "He works as a consultant on Liberty Mutual's shared data platform team.",
+    "He is a consultant from Cognizant on the E*Trade engagement.",
+    "He works at Cognizant as a consultant on a E*Trade engagement.",
+    "He works as a consultant on E*Trade's shared data platform team.",
     "He worked at Cognizant on E*Trade order and account data.",
     "At Cognizant he supported E*Trade's order and account data.",
     "He worked at Rocket Companies in the Core Digital Media team.",

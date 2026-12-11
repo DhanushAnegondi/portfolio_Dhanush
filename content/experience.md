@@ -1,7 +1,7 @@
 ---
 slug: experience
 derived_from:
-  - kb/experience/talanton-liberty-mutual.md
+  - kb/experience/current-role.md
   - kb/experience/rocket-cdm.md
   - kb/experience/indiana-university-hubmap.md
   - kb/experience/cognizant-etrade.md
@@ -9,7 +9,7 @@ derived_from:
 
 # Experience
 
-## Talanton Technologies, Liberty Mutual engagement
+## Confidential client
 Sept 2025 – present. Senior Data Engineer, remote, shared data platform team.
 
 - I own the claims-domain PySpark ingestion and Delta merge logic, the history tables behind reserve movement and claim cycle time, and the Airflow DAGs and dbt gold models that publish them.

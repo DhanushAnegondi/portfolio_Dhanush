@@ -1,13 +1,15 @@
 // Contribution calendar (DESIGN.md "Now and contributions"). Server component, ground only, no panel.
 // Square 10px cells with 2px gaps, no radius, 53 week columns from 768px and the last 26 below (the first
-// 27 columns are `hidden md:flex`). Level ladder: surface, border, border-strong, fg-muted, fg (M13). The
-// grid is aria-hidden and carries no focus stop; the text summary beside it holds the source's own total
-// and the fetch time. When the source failed (D21) a plain profile link stands in, with no error text.
+// 27 columns are `hidden md:flex`). Level ladder (O1-E, owner): GitHub's greens, --cal-0 (the surface) to
+// --cal-4, per theme in v3.css. Each cell carries its fetched date and count for the hover island
+// (CalendarHover). The grid is aria-hidden and carries no focus stop; the text summary beside it holds the
+// source's own total and the fetch time. When the source failed (D21) a plain profile link stands in, with no error text.
 import { cn } from "@/lib/ui/cn";
+import CalendarHover from "./CalendarHover";
 import { PHONE_WEEKS, buildGrid, formatFetched, monthLabels, summarize } from "@/lib/calendar";
 
 // Whole class names so Tailwind generates them.
-const LEVEL = ["bg-surface", "bg-border", "bg-border-strong", "bg-fg-muted", "bg-fg"];
+const LEVEL = ["bg-cal-0", "bg-cal-1", "bg-cal-2", "bg-cal-3", "bg-cal-4"];
 
 export function FetchedAt({ fetchedAt, className }) {
   const text = formatFetched(fetchedAt);
@@ -24,26 +26,35 @@ function Grid({ data }) {
   const labels = new Map(monthLabels(grid).map((l) => [l.col, l.label]));
   const hiddenBefore = Math.max(0, grid.length - PHONE_WEEKS);
   return (
-    <div data-calendar-grid="" aria-hidden="true" className="flex shrink-0 gap-0.5 self-start">
-      {grid.map((col, i) => (
-        <div key={i} data-week="" className={cn("flex-col gap-0.5", i < hiddenBefore ? "hidden md:flex" : "flex")}>
-          <span className="relative block h-5">
-            {labels.has(i) && (
-              <span data-month-label="" className="absolute left-0 top-0 whitespace-nowrap text-caption text-fg-muted">
-                {labels.get(i)}
-              </span>
+    <CalendarHover className="shrink-0 self-start">
+      <div data-calendar-grid="" aria-hidden="true" className="flex gap-0.5">
+        {grid.map((col, i) => (
+          <div key={i} data-week="" className={cn("flex-col gap-0.5", i < hiddenBefore ? "hidden md:flex" : "flex")}>
+            <span className="relative block h-5">
+              {labels.has(i) && (
+                <span data-month-label="" className="absolute left-0 top-0 whitespace-nowrap text-caption text-fg-muted">
+                  {labels.get(i)}
+                </span>
+              )}
+            </span>
+            {col.map((cell, r) =>
+              cell ? (
+                <span
+                  key={r}
+                  data-cell=""
+                  data-level={cell.level}
+                  data-date={cell.date}
+                  data-count={cell.count}
+                  className={cn("block size-2.5", LEVEL[cell.level])}
+                />
+              ) : (
+                <span key={r} className="block size-2.5" />
+              ),
             )}
-          </span>
-          {col.map((cell, r) =>
-            cell ? (
-              <span key={r} data-cell="" data-level={cell.level} className={cn("block size-2.5", LEVEL[cell.level])} />
-            ) : (
-              <span key={r} className="block size-2.5" />
-            ),
-          )}
-        </div>
-      ))}
-    </div>
+          </div>
+        ))}
+      </div>
+    </CalendarHover>
   );
 }
 

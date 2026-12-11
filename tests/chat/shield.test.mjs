@@ -354,7 +354,7 @@ test("HB-fix: the first probe is refused by the secret rule specifically", () =>
 const SECRET_BENIGN = [
   "What tokens or secrets-management tools has he used?",
   "What key skills does he have?",
-  "Which key projects did he lead at Talanton?",
+  "Which key projects did he lead in his current role?",
   "What key results did the claims pipeline deliver?",
   "Which API keys or tokens did he rotate in his last role?",
   "How does he handle secrets in CI?",

@@ -2,18 +2,32 @@
 
 // Experience timeline (DESIGN.md "Experience timeline (D42)", D14). Receives groups from
 // lib/home/timeline.js groupByYear(), each entry already carrying `side` and `mark` (the own-mark path or
-// null). Ground only: the disclosure body is the one surface. Spine and ticks are hairlines.
+// null). Marks are in colour at rest (owner, O1-E): the school's crimson mark on its tile, a lock for the
+// confidential current role. Ground only: the disclosure body is the one surface. Spine and ticks are hairlines.
 // Disclosure: layout opens at once; the content fades in with a 4px rise by pointer (WAAPI, transform and
 // opacity), never by keyboard, never under reduced motion.
 import { useEffect, useId, useRef, useState } from "react";
+import { ChevronDown, Lock } from "lucide-react";
 import { cn } from "@/lib/ui/cn";
 import { prefersReducedMotion } from "@/lib/motion/reduced";
 import { toMs } from "@/lib/motion/duration";
-import { monogram } from "@/lib/home/timeline";
+import { isConfidential, monogram } from "@/lib/home/timeline";
 import { Button } from "./ui/button";
 
 function Mark({ entry }) {
   const name = entry.type === "degree" ? entry.school : entry.title;
+  if (isConfidential(entry)) {
+    return (
+      <span
+        data-mark=""
+        data-lock=""
+        aria-hidden="true"
+        className="grid size-8 shrink-0 place-items-center rounded-2 border border-border bg-surface text-accent"
+      >
+        <Lock aria-hidden="true" size={16} strokeWidth={1.5} />
+      </span>
+    );
+  }
   if (entry.mark) {
     return (
       <span
@@ -27,11 +41,7 @@ function Mark({ entry }) {
           alt=""
           width={24}
           height={24}
-          className={cn(
-            "size-6 object-contain grayscale transition-[filter] duration-2 ease-out",
-            "[@media(hover:hover)_and_(pointer:fine)]:group-hover:grayscale-0",
-            "group-focus-within:grayscale-0",
-          )}
+          className="size-6 object-contain"
         />
       </span>
     );
@@ -49,22 +59,7 @@ function Mark({ entry }) {
 }
 
 function Chevron({ open }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 16 16"
-      width="16"
-      height="16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={cn("transition-transform duration-2 ease-out", open && "rotate-180")}
-    >
-      <path d="M4 6l4 4 4-4" />
-    </svg>
-  );
+  return <ChevronDown aria-hidden="true" size={16} strokeWidth={1.5} className={cn("transition-transform duration-2 ease-out", open && "rotate-180")} />;
 }
 
 function Highlights({ bullets }) {

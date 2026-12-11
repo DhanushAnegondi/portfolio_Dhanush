@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## What this is
-- Personal portfolio for Dhanush Anegondi, Senior Data Engineer. Next.js 16 + React 19 (app router, JavaScript, Turbopack), Tailwind 3.4, GSAP and Lenis for motion. v3 redesign plan: `docs/v3/PLAN.md`.
+- Personal portfolio for Dhanush Anegondi, AI Data Engineer. Next.js 16 + React 19 (app router, JavaScript, Turbopack), Tailwind 3.4, GSAP and Lenis for motion. v3 redesign plan: `docs/v3/PLAN.md`.
 - Its differentiator is a grounded chat assistant (`/api/chat`, Claude) that answers only about his profile.
 - Audience and tone: `PRODUCT.md`. Visual system: `DESIGN.md` (the v3 system; tokens in `app/(v3)/v3.css`, v3 code in `components/home/`, `lib/<area>/`, `app/(v3)/`, never importing Console tokens or legacy UI (deleted in V24b), D46/D54). Build history: `docs/NOTES.md`. Spec of the 2026 redesign: `docs/redesign/`.
 
@@ -24,7 +24,8 @@
 ## Content honesty
 - `kb/` is the ground truth for the site and the chatbot. Every fact on the site traces to it.
 - Never invent a metric, employer, tool, date or credential. A number not in `kb/` is absent, not estimated.
-- Experience canon is 4 roles. The current role is Talanton Technologies, on a Liberty Mutual engagement, since Sept 2025.
+- Experience canon is 4 roles. The current role (Senior Data Engineer, since Sept 2025) is with a confidential client: the employer and client are never named on the site, in the chatbot, or in any tracked file (owner, 2026-12-10). Their names are encoded in `lib/chat/banned.js` (`CONFIDENTIAL_NAMES`); the real names live only in the gitignored `kb/NOTES.md`.
+- The site shows the M.S. only (owner, 2026-12-10).
 - Names on the banned-name list in `lib/chat/banned.js` must never appear in plain text anywhere (site, kb, prompts, tests, docs). The list is stored encoded there; fixtures use `{{BANNED_n}}` placeholders.
 - Never copy `kb/NOTES.md` or `kb/PROVENANCE.md` content into public files; both are local-only.
 - Chat changes: run the claim check against the real built KB, not only fixtures. Exemptions cover exactly the span their pattern matched.

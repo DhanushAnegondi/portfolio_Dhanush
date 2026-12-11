@@ -14,7 +14,7 @@ export const MUST_FAIL = [
   "He joined the Indiana University Meta team.",
   "He was on the Cognizant Snowflake team.",
   "He worked in the Rocket Flink team.",
-  "He was on the Talanton E*Trade team.",
+  "He was on the Rocket E*Trade team.",
   "He was on the Indiana University Globex team.",
 ];
 export const MUST_PASS = [

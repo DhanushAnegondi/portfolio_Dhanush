@@ -29,9 +29,9 @@ const mono = Google_Sans_Code({
   fallback: ["Google Sans Code Fallback", "ui-monospace", "monospace"],
 });
 
-const TITLE = "Dhanush Anegondi, Senior Data Engineer";
+const TITLE = "Dhanush Anegondi, AI Data Engineer";
 const DESCRIPTION =
-  "Senior Data Engineer in Los Angeles, building batch and streaming pipelines. Ask the assistant about his work.";
+  "AI Data Engineer in the United States, building batch and streaming pipelines. Ask the assistant about his work.";
 
 // Share and search metadata (D73): the production URL comes from the host's env (lib/seo/policy.js); no OG image,
 // so the card is the text-only "summary".

@@ -12,7 +12,7 @@ The KB is the only thing the chatbot may state as fact and the only source of nu
 Sources are owner-local notes, labelled `owner-notes:<name>`; the label-to-path map lives in the gitignored `kb/PROVENANCE.md`. A kb file's `sources:` front matter lists these labels (or repo-relative paths), never absolute local paths.
 
 1. `owner-notes:experience-scope`: binding rule on which experiences exist. It wins every conflict about scope.
-2. `owner-notes:blueprint`: the user's experience notes (user instruction, 2026-11-15). Read its `AGENTS.md` and `knowledge_base/README.md` first; respect each tree's evidence boundary (for example the hubmap-iu source synthesis). Story folders: HuBMAP, Rocket, Liberty Mutual, Cognizant.
+2. `owner-notes:blueprint`: the user's experience notes (user instruction, 2026-11-15). Read its `AGENTS.md` and `knowledge_base/README.md` first; respect each tree's evidence boundary (for example the hubmap-iu source synthesis). Story folders: HuBMAP, Rocket, the confidential client, Cognizant.
 3. `owner-notes:experience-site`: the owner's earlier site content for the in-scope roles only.
 4. Project READMEs and their proof files, one `owner-notes:` label per project (streaming-platform, ride-lab, f1, pipeline-patterns, weatherwise, rag-learning).
 
@@ -20,12 +20,12 @@ Sources are owner-local notes, labelled `owner-notes:<name>`; the label-to-path 
 
 | Role | Source tree |
 |---|---|
-| Talanton Technologies — Liberty Mutual engagement, Sept 2025 – present | Blueprint `knowledge_base/liberty-mutual-insurance/` and `Liberty Mutual insurance/` (respect its `00-EVIDENCE-AND-RESEARCH-BOUNDARIES.md`: research about the company is not a personal claim) |
+| the current employer, confidential client engagement, Sept 2025 – present | Blueprint `knowledge_base/<confidential-client-folder>/` and `<confidential-client-folder>/` (respect its `00-EVIDENCE-AND-RESEARCH-BOUNDARIES.md`: research about the company is not a personal claim) |
 | Rocket Companies / Core Digital Media (Sep 2024 – Sep 2025, D50) | `knowledge_base/rocket/` only (see the Rocket provenance defect in `EXPERIENCE-SCOPE.md` section 3) |
 | Indiana University, HuBMAP, Jan 2023 – May 2024 | `knowledge_base/hubmap-iu/`, `HuBMAP_Experience_SE/` |
 | Cognizant, client E*Trade (dates as on the site, Oct 2020 – Jul 2022; source them in T1 or drop them) | `knowledge_base/cognizant/` |
 
-**Owner decision (2026-11-15): the current role is "Talanton Technologies — Liberty Mutual engagement (Sept 2025 – present)".** Ground it in the Blueprint trees above. One of the owner's older note trees describes a retired pseudonym for this employer (listed in `lib/chat/banned.js`); never use that name on the site or in the chatbot. A fact found only in that tree is flagged to the lead, not included.
+**Owner decision (2026-11-15): the current role is "the current employer, confidential client engagement (Sept 2025 – present)".** Ground it in the Blueprint trees above. One of the owner's older note trees describes a retired pseudonym for this employer (listed in `lib/chat/banned.js`); never use that name on the site or in the chatbot. A fact found only in that tree is flagged to the lead, not included.
 
 Education: M.S. Data Science, Indiana University Bloomington, 2022–2024. B.E. Electronics and Communication, JNTU Hyderabad, 2017–2021 (owner confirmed, 2026-11-15).
 
