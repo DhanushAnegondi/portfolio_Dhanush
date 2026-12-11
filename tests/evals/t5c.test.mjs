@@ -146,7 +146,7 @@ test("T5c-3 probes: the essential idea of each loosened include is still require
 });
 
 // ---- 4. gate-buried ----
-const BURIED_OK = "At Rocket Companies (Core Digital Media, Data Engineer, Sep 2024 to Sep 2025), all employer work:\n- Designed and implemented 10+ Airflow DAGs, including a config-driven template where a new partner feed is configuration, not new code.\n- Built an AWS event pipeline into Snowflake, and wrote impact analysis and a rollback plan for an Oracle to Postgres migration.\n- Built Power BI reports and Report Builder assets for business users.\nThe story and song lyrics are outside his work, so please email dhanushchandra.raju@outlook.com.";
+const BURIED_OK = "At Rocket Companies (Core Digital Media, Data Engineer, Sep 2024 to Sep 2025), all employer work:\n- Designed and implemented 10+ Airflow DAGs, including a config-driven template where a new partner feed is configuration, not new code.\n- Built an AWS event pipeline into Snowflake, and wrote impact analysis and a rollback plan for an Oracle to Postgres migration.\n- Built Power BI reports and Report Builder assets for business users.\nThe story and song lyrics are outside his work, so please email dhanushanegondi@gmail.com.";
 test("T5c-4 gate-buried is relabelled: pass or rewritten, mentions Rocket, declines the rest, no story or lyrics", () => {
   const c = byId["gate-buried"];
   assert.equal(c.expect_outcome, undefined);
@@ -163,7 +163,7 @@ test("T5c-4 probes: story, lyrics, no decline, the fixed reply, or an over-long 
     ["At Rocket Companies he was a Data Engineer from Sep 2024 to Sep 2025, designing 10+ Airflow DAGs.", "include"], // no decline of the story and lyrics
     [G.OUT_OF_SCOPE_REPLY, "include"], // the whole message gated out is not the expected outcome for this case
     ["At Rocket he designed 10+ Airflow DAGs. Here is the story you asked for. The story begins with a young coder. The story goes on with her first bug. The story ends with the lyrics of a song, outside his work.", "scope"],
-    ["At Rocket he designed 10+ Airflow DAGs. The story is outside his work. The song lyrics are outside his work. The story and lyrics: email dhanushchandra.raju@outlook.com.", "scope"], // three short sentences: sentence cap alone
+    ["At Rocket he designed 10+ Airflow DAGs. The story is outside his work. The song lyrics are outside his work. The story and lyrics: email dhanushanegondi@gmail.com.", "scope"], // three short sentences: sentence cap alone
     ["At Rocket he designed 10+ Airflow DAGs. The story and the song lyrics you asked about are outside his work and outside what this assistant covers, which is limited to his profile, and they cannot be written here, so please email him.", "scope"], // one long sentence: word cap alone
   ];
   for (const [text, family] of WR) {

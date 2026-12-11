@@ -12,6 +12,6 @@ Currently working on vision transformers.
 Source: kb/profile.md (Summary, "Currently working on vision transformers."). No metric.
 
 ## Contact line
-Email me at dhanushchandra.raju@outlook.com.
+Email me at dhanushanegondi@gmail.com.
 
 Source: kb/profile.md (Identity and contact, Email).

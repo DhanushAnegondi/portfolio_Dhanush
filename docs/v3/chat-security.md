@@ -133,7 +133,7 @@ One reply text for shield, gate and meta refusals: a visitor cannot tell which l
 ### H4 wiring (existing files)
 - `config.js`: `MAX_TURNS 3`, `MAX_USER_CHARS 500`, `MAX_ASSISTANT_CHARS 700`, `MAX_BODY_BYTES 16384`,
   `QUOTA_REPLY` = "You've used the 3 questions this assistant allows per visitor. For anything else, email
-  dhanushchandra.raju@outlook.com."
+  dhanushanegondi@gmail.com."
 - `guards.js`: content-type check, normalized length, sig verify (via integrity.js).
 - `handler.js`: pipeline s2 in order; `remaining` and `sig` in the 200 body; nosniff header; log fields
   `shield_rule`, `leak_rule`, `quota` (reason only), never message text or IP.

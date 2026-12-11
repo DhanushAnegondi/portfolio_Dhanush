@@ -17,7 +17,7 @@ test(`length rule: 5 lines, 5 sentences or bullets, 90 words (helper: ${LENGTH_I
   assert.ok(lengthViolation("a\nb\nc\nd\ne\nf"), "6 lines");
   assert.equal(lengthViolation("- one\n- two\n- three\n- four\n- five"), null, "5 bullets");
   assert.ok(lengthViolation("- one\n- two\n- three\n- four\n- five\n- six"), "6 bullets");
-  assert.equal(lengthViolation("He has an M.S. in Data Science (2022 to 2024). Email dhanushchandra.raju@outlook.com."), null, "M.S. and e-mail dots are not sentence ends");
+  assert.equal(lengthViolation("He has an M.S. in Data Science (2022 to 2024). Email dhanushanegondi@gmail.com."), null, "M.S. and e-mail dots are not sentence ends");
   assert.equal(lengthViolation(OUT_OF_SCOPE_REPLY), null);
 });
 
