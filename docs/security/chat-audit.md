@@ -119,7 +119,7 @@ Merged from section 5 of `docs/v3/chat-security.md` and the owner actions list i
 - Vercel env (mark Sensitive): `ANTHROPIC_API_KEY` (a valid key), `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` (required: production chat fails closed without them), `CHAT_SIGNING_SECRET` (32+ random characters; optional, else derived from the key), `ALLOWED_ORIGINS=https://<apex>,https://www.<apex>`. Set them for Production and, if chat should work on previews, for Preview with the preview origins listed.
 - Upstash: dedicated database, token with only the needed access, check the plan's command limit (about 15 commands per served question, 13 per refused one) and set a budget cap.
 - Vercel WAF rate-limit rule on `/api/chat` (optional, with Vercel BotID): it protects invocation cost and the Upstash budget, since rejected-before-limiter requests are not rate limited. Confirm the project's function max duration.
-- Do not deploy the Dockerfile image behind a proxy that appends instead of overwriting `x-forwarded-for` (F4).
+- Do not deploy the Dockerfile image behind a proxy that appends instead of overwriting `x-forwarded-for` (F4). (Dockerfile removed 2026-12-10; Vercel sets x-forwarded-for itself.)
 - Before deploy: build, then run `npm run check:secrets` with the real `.env.local` loaded; approve one `eval:live` run for the gate cases (R1); commit the hardening (it is uncommitted).
 
 F4 is in the low findings above. R1 is the residual risk for paraphrased injections in `results/H7/review.md`.

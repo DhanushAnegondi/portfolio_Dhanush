@@ -12,13 +12,7 @@ without them, and the chat widget falls back to a static reply.
 nvm use && npm ci && npm run dev     # http://localhost:3000
 ```
 
-Docker alternative:
-
-```bash
-docker build -t portfolio . && docker run --rm -p 3000:3000 portfolio
-```
-
-Production mode (`NODE_ENV=production`, which the Docker image sets) rejects `/api/chat` calls from any origin not listed in `ALLOWED_ORIGINS`; only localhost is accepted outside production. When running the container locally, pass the origin, for example `-e ALLOWED_ORIGINS=http://localhost:3000`.
+Production mode (`NODE_ENV=production`, as on Vercel) rejects `/api/chat` calls from any origin not listed in `ALLOWED_ORIGINS`; only localhost is accepted outside production.
 
 ## Environment variables (all optional)
 
