@@ -17,7 +17,7 @@
       "id": "contact-line",
       "kind": "text",
       "selector": "#contact [data-contact-line]",
-      "equals": "Email me at dhanushchandra.raju@outlook.com."
+      "equals": "Email me at dhanushanegondi@gmail.com."
     },
     {
       "id": "three-links",
@@ -32,7 +32,7 @@
       "selector": "#contact a[data-social-link]",
       "index": 0,
       "name": "href",
-      "equals": "mailto:dhanushchandra.raju@outlook.com"
+      "equals": "mailto:dhanushanegondi@gmail.com"
     },
     {
       "id": "href-github",
