@@ -18,7 +18,7 @@ sources:
 - Name: Dhanush Anegondi.
 - Title: AI Data Engineer.
 - Location: United States.
-- Email: dhanushchandra.raju@outlook.com.
+- Email: dhanushanegondi@gmail.com.
 - LinkedIn: linkedin.com/in/dhanush-c-557513207.
 - GitHub: github.com/DhanushAnegondi.
 - Questions about salary, visa status, references or personal topics are not answered here. Direct them to email.

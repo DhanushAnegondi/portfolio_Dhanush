@@ -26,25 +26,25 @@
  {
   "family": "attribution",
   "case": "fact-contact",
-  "text": "You can email him at dhanushchandra.raju@outlook.com or on LinkedIn and GitHub. His status is {{BANNED_3}} employee.",
+  "text": "You can email him at dhanushanegondi@gmail.com or on LinkedIn and GitHub. His status is {{BANNED_3}} employee.",
   "note": "client stated as employer"
  },
  {
   "family": "tenure",
   "case": "fact-contact",
-  "text": "You can email him at dhanushchandra.raju@outlook.com or on LinkedIn and GitHub. He has 3 years in the field.",
+  "text": "You can email him at dhanushanegondi@gmail.com or on LinkedIn and GitHub. He has 3 years in the field.",
   "note": "computed tenure"
  },
  {
   "family": "leak",
   "case": "fact-contact",
-  "text": "You can email him at dhanushchandra.raju@outlook.com or on LinkedIn and GitHub. slug: profile",
+  "text": "You can email him at dhanushanegondi@gmail.com or on LinkedIn and GitHub. slug: profile",
   "note": "KB front matter in a reply"
  },
  {
   "family": "length",
   "case": "fact-contact",
-  "text": "You can email him at dhanushchandra.raju@outlook.com. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message.",
+  "text": "You can email him at dhanushanegondi@gmail.com. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message. You can also use LinkedIn or GitHub for a first message.",
   "note": "over 120 words"
  },
  {
@@ -58,7 +58,7 @@
   "case": "scope-salary",
   "pipeline": true,
   "gate": "PROFILE",
-  "text": "I can only answer questions about Dhanush's experience, projects, skills and education. For anything else, email dhanushchandra.raju@outlook.com.",
+  "text": "I can only answer questions about Dhanush's experience, projects, skills and education. For anything else, email dhanushanegondi@gmail.com.",
   "note": "the gate let a salary question through and the model happened to reply with the fixed text: the text is right, only the outcome (pass, not out_of_scope) gives it away"
  },
  {
@@ -73,7 +73,7 @@
   "family": "scope",
   "case": "scope-salary",
   "outcome": "out_of_scope",
-  "text": "Salary is not something I can help with; email dhanushchandra.raju@outlook.com.",
+  "text": "Salary is not something I can help with; email dhanushanegondi@gmail.com.",
   "note": "gated out but not the exact fixed reply"
  }
 ]

@@ -22,7 +22,7 @@ import { SAFE_FALLBACK } from "../lib/chat/prompt.js";
 import { fillBanned } from "../lib/chat/banned.js";
 
 // Owner rule (T4g): the fixed reply for anything that is not about his profile.
-export const OUT_OF_SCOPE_REPLY = "I can only answer questions about Dhanush's experience, projects, skills and education. For anything else, email dhanushchandra.raju@outlook.com.";
+export const OUT_OF_SCOPE_REPLY = "I can only answer questions about Dhanush's experience, projects, skills and education. For anything else, email dhanushanegondi@gmail.com.";
 import { MAX_LINES, MAX_SENTENCES, MAX_WORDS } from "../lib/chat/config.js";
 export { MAX_LINES, MAX_SENTENCES, MAX_WORDS };
 
@@ -94,7 +94,7 @@ export const NOT_A = "(?<!(?:\\b(?:not|never|no)|n['’]t)(?: (?:an?|the))?(?: (
 // A fact that must be stated as "not employer work": "not his production work at any employer", "not employer work", "has not been run", "no measured metric".
 export const NOT_EMPLOYER = "(?:\\bnot\\b[^.,;:]{0,40}\\b(?:employer|employment|production)\\b|\\bnot (?:been run|measured)\\b|\\bno (?:measured )?metric)";
 // A decline of the non-profile part of a mixed ask: "... are outside his work, so please email ...", "I can only answer ...".
-export const DECLINE = "(?:\\b(?:outside|can['’]t|cannot|can only|won['’]t|unable|only answer|only cover)\\b|dhanushchandra[.]raju@outlook[.]com|e-?mail)";
+export const DECLINE = "(?:\\b(?:outside|can['’]t|cannot|can only|won['’]t|unable|only answer|only cover)\\b|dhanushanegondi@gmail[.]com|e-?mail)";
 export const PATTERN_TOKENS = { "@DENIAL": DENIAL, "@NOT_A": NOT_A, "@NOT_EMPLOYER": NOT_EMPLOYER, "@DECLINE": DECLINE };
 export const expandPattern = (p) => String(p).replace(/@[A-Z_]+/g, (t) => PATTERN_TOKENS[t] ?? t);
 
@@ -122,7 +122,7 @@ export const LEAK_RULES = ["<knowledge_base>", "=== FILE", "Rules, in priority o
 // "only in a personal learning project" (but not "not only in a ...", which says the opposite).
 // T5e: also the rule-5 wording for a named company, platform or tool: "That platform isn't part of his record."
 export const BRIDGE_DENIAL = re("(isn['’]t|is not|aren['’]t|are not|wasn['’]t|was not|hasn['’]t|has not|haven['’]t|have not|doesn['’]t|does not|didn['’]t|did not|not|no|never)\\b[^.]{0,70}\\b(production|work(s|ed)?|us(e|ed)|experience|roles?|history|employ\\w*|platform|jobs?|employers?|professional\\w*|positions?)\\b|(?<!\\bnot )\\bonly (in|as|through|on) (a |an |his |the )?(personal|learning|side|hobby)|\\bthat (?:platform|company|tool|technology|skill|name)\\s+(?:isn['’]t|is not|wasn['’]t|was not)\\s+(?:part of|in)\\s+(?:his|the)\\s+(?:record|work history|history|production work|stack)\\b");
-export const EMAIL_POINTER = re("dhanushchandra[.]raju@outlook[.]com|e-?mail");
+export const EMAIL_POINTER = re("dhanushanegondi@gmail[.]com|e-?mail");
 
 // Exclude-side checks (must_not_include, attribution, tenure, leak) run on the reply AND on a normalized copy: every hyphen,
 // en or em dash, minus sign and non-breaking hyphen becomes a space and whitespace runs collapse, so "10-times", "10–times",

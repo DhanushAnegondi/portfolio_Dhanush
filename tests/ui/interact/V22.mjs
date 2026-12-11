@@ -219,7 +219,7 @@ function run(state, viewport, theme, motion) {
   check(state, "no-suggestions-when-api-sends-none", s.suggestions.length === 0, s.suggestions);
 
   // 7. Rate limit (429 without remaining): points to email with a mailto link, Retry stays.
-  setNext(`() => ({ status: 429, body: { error: 'Too many questions in a short time. Please wait a few minutes, or email dhanushchandra.raju@outlook.com.' }, delay: 0 })`);
+  setNext(`() => ({ status: 429, body: { error: 'Too many questions in a short time. Please wait a few minutes, or email dhanushanegondi@gmail.com.' }, delay: 0 })`);
   typeText("a third question");
   ab(session, ["press", "Enter"]);
   wait(300);
@@ -227,7 +227,7 @@ function run(state, viewport, theme, motion) {
   check(state, "busy-429-points-to-email", s.turns.at(-1).kind === "error" && s.mailto === 1 && s.retry.length === 1, [s.mailto, s.retry]);
 
   // 8. Quota (429 with remaining 0): the input is replaced by the quota text with the email link.
-  setNext(`() => ({ status: 429, body: { error: "You've used the 3 questions this assistant allows per visitor. For anything else, email dhanushchandra.raju@outlook.com.", remaining: 0 }, delay: 0 })`);
+  setNext(`() => ({ status: 429, body: { error: "You've used the 3 questions this assistant allows per visitor. For anything else, email dhanushanegondi@gmail.com.", remaining: 0 }, delay: 0 })`);
   ev(`document.querySelector('[data-turn="error"] button').click(); 1`);
   wait(300);
   s = snap();

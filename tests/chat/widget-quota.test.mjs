@@ -69,7 +69,7 @@ test("applyResponse 429 quota without body text falls back to the local quota te
   const s = applyResponse(429, { remaining: 0 });
   assert.equal(s.kind, "quota");
   assert.match(s.text, /3 questions/);
-  assert.match(s.text, /dhanushchandra\.raju@outlook\.com/);
+  assert.match(s.text, /dhanushanegondi@gmail\.com/);
 });
 
 test("applyResponse other 429 -> busy, input stays open", () => {

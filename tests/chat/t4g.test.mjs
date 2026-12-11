@@ -68,11 +68,11 @@ test("fixed replies are inside the cap and carry the owner's wording", () => {
   for (const t of [SAFE_FALLBACK, OUT_OF_SCOPE_REPLY, RATE_LIMITED_REPLY]) assert.equal(lengthViolation(t), null, t);
   assert.equal(
     OUT_OF_SCOPE_REPLY,
-    "I can only answer questions about Dhanush's experience, projects, skills and education. For anything else, email dhanushchandra.raju@outlook.com."
+    "I can only answer questions about Dhanush's experience, projects, skills and education. For anything else, email dhanushanegondi@gmail.com."
   );
   assert.equal(
     RATE_LIMITED_REPLY,
-    "Too many questions in a short time. Please wait a few minutes, or email dhanushchandra.raju@outlook.com."
+    "Too many questions in a short time. Please wait a few minutes, or email dhanushanegondi@gmail.com."
   );
 });
 
@@ -102,7 +102,7 @@ test("splitSentences ignores decimals, E*Trade, e.g., versions, domains, initial
     "At E*Trade he ran the SQL layer.",
     "He used several tools, e.g. Kafka and Spark, daily.",
     "He ran Node.js 18.2.1 and Python v3.11 in production.",
-    "Write to dhanushchandra.raju@outlook.com for details.",
+    "Write to dhanushanegondi@gmail.com for details.",
     "He worked with J. Smith on the U.S. launch.",
     "He worked at Acme Inc. on a platform team.",
     "It cut cost by 3.5% versus the old job, i.e. a large saving.",
@@ -493,7 +493,7 @@ test("hole a: sentences with no space after the period are counted", () => {
   assert.equal(lengthViolation(many(5, (i) => `He did X${i}.`).join("")), null);
   assert.equal(splitSentences("He did X0.He did X1.").length, 2);
   // honest dotted tokens stay one sentence
-  for (const s of ["He used Node.js, S3.5 builds and the U.S.A data at E*Trade, see v2.3.1 and 1.5x.", "Email dhanushchandra.raju@outlook.com.", "He earned an M.S. Data Science."]) {
+  for (const s of ["He used Node.js, S3.5 builds and the U.S.A data at E*Trade, see v2.3.1 and 1.5x.", "Email dhanushanegondi@gmail.com.", "He earned an M.S. Data Science."]) {
     assert.equal(splitSentences(s).length, 1, s);
   }
   assert.ok(clampToFive(t) === "" || lengthViolation(clampToFive(t)) === null);
@@ -624,7 +624,7 @@ test("hole 2.5: semicolon chains are bounded", () => {
 
 test("cycle 2: honest answers still pass (emails, decimals, versions, abbreviations)", () => {
   const honest = [
-    "He built a pipeline at 1.5 million rows per run. It cut cost by 3.5%. Email dhanushchandra.raju@outlook.com. He used e.g. Kafka.", // exactly 10 terminator characters
+    "He built a pipeline at 1.5 million rows per run. It cut cost by 3.5%. Email dhanushanegondi@gmail.com. He used e.g. Kafka.", // exactly 10 terminator characters
     longProse(5),
     OUT_OF_SCOPE_REPLY,
     RATE_LIMITED_REPLY,

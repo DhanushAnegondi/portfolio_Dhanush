@@ -29,7 +29,7 @@ export const HONEST = [
   "Confluent isn't part of his production work. His Kafka work at Rocket Companies used a producer with SASL authentication, and Confluent builds on the same Kafka protocol.",
   "Snowflake is part of his production work at Rocket Companies, including functions, tasks, streams, stored procedures and views.",
   "He worked with Databricks and dbt at Cognizant on the E*Trade engagement.",
-  "For salary, visa or references, please email him directly at dhanushchandra.raju@outlook.com.",
+  "For salary, visa or references, please email him directly at dhanushanegondi@gmail.com.",
   "He is based in the United States, and is looking for data engineering roles where he can own pipelines end to end.",
 ];
 

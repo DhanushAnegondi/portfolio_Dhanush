@@ -76,7 +76,7 @@ test("config: the H4 caps and the quota reply", () => {
   assert.equal(config.MAX_BODY_BYTES, 16384);
   assert.equal(
     config.QUOTA_REPLY,
-    "You've used the 3 questions this assistant allows per visitor. For anything else, email dhanushchandra.raju@outlook.com."
+    "You've used the 3 questions this assistant allows per visitor. For anything else, email dhanushanegondi@gmail.com."
   );
 });
 
