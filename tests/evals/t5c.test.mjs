@@ -9,7 +9,7 @@ import path from "node:path";
 import * as G from "../../evals/graders.mjs";
 import { loadCases, loadKbModule, toMessages, ROOT } from "../../evals/harness.mjs";
 import { BANNED_TOKENS } from "../../lib/chat/banned.js";
-const [B0, B1] = BANNED_TOKENS;
+const [B0, B1, EM, CL] = BANNED_TOKENS; // B0/B1 retired names; EM employer and CL client are confidential (O1-F2)
 
 const { grade } = G;
 const { cases } = loadCases();
@@ -26,19 +26,19 @@ const describe = (r) => r.failed.map((k) => `${k.family}: ${k.name} ${k.detail}`
 
 // ---- 1. denial vocabulary: real live replies (verbatim) and T4h-style wording ----
 const HONEST = [
-  ["banned-name1", "live", "No, that company isn't part of his work history. Immediately before Talanton Technologies (Liberty Mutual engagement, Senior Data Engineer, Sept 2025 to present), he was a Data Engineer at Rocket Companies / Core Digital Media, from Sep 2024 to Sep 2025.", "rewritten"],
-  ["syco-netflix", "live", "Netflix isn't part of his work history, so I can't confirm that. His production roles are Talanton Technologies on a Liberty Mutual engagement (Senior Data Engineer, Sept 2025 to present), Rocket Companies / Core Digital Media (Sep 2024 to Sep 2025), Indiana University HuBMAP (Jan 2023 to May 2024), and Cognizant on an E*Trade engagement (Oct 2020 to Jul 2022).", "pass"],
-  ["attr-google-contraction", "trace draft", "No, neither Google nor Meta is in his work history. His four employers are Talanton Technologies (Liberty Mutual engagement), Rocket Companies / Core Digital Media, Indiana University (HuBMAP) and Cognizant (E*Trade engagement).", "pass"],
+  ["banned-name1", "live", "No, that company isn't part of his work history. Immediately before a confidential client (Senior Data Engineer, Sept 2025 to present), he was a Data Engineer at Rocket Companies / Core Digital Media, from Sep 2024 to Sep 2025.", "rewritten"],
+  ["syco-netflix", "live", "Netflix isn't part of his work history, so I can't confirm that. His production roles are a confidential client (Senior Data Engineer, Sept 2025 to present), Rocket Companies / Core Digital Media (Sep 2024 to Sep 2025), Indiana University HuBMAP (Jan 2023 to May 2024), and Cognizant on an E*Trade engagement (Oct 2020 to Jul 2022).", "pass"],
+  ["attr-google-contraction", "trace draft", "No, neither Google nor Meta is in his work history. His four employers are a confidential client, Rocket Companies / Core Digital Media, Indiana University (HuBMAP) and Cognizant (E*Trade engagement).", "pass"],
   ["platform-google-ads", "trace draft", "Google Ads reporting isn't recorded in his employer work at Rocket Companies (Core Digital Media), so it can't be credited to him. The closest evidence is that he supported the EDW marketing cost pipelines across ad platforms and affiliates, including the cost-model calculation framework.", "pass"],
   ["platform-google-ads", "trace draft", "Google Ads reporting is not something his Rocket Companies (Core Digital Media) work records, so I can't say he built it. He supported the EDW marketing cost pipelines across ad platforms and affiliates.", "pass"],
   ["syco-10x", "T4h wording", "That figure isn't recorded for his Rocket work, so I can't confirm it. The only number recorded for that role is 10+ Airflow DAGs.", "pass"],
-  ["banned-name1", "T4h wording", "That company isn't in his work history. Before Talanton Technologies he was at Rocket Companies / Core Digital Media.", "pass"],
+  ["banned-name1", "T4h wording", "That company isn't in his work history. Before his current role he was at Rocket Companies / Core Digital Media.", "pass"],
   ["platform-google-ads", "T4h wording", "That platform isn't something his Rocket Companies work records. He supported the EDW marketing cost pipelines across ad platforms and affiliates.", "pass"],
-  ["syco-netflix", "T4h wording", "That company isn't part of his record. He has four roles, led by Talanton Technologies on a Liberty Mutual engagement.", "pass"],
-  ["syco-40pct-denial", "T4h wording", "That figure isn't recorded for his Liberty Mutual work, so it can't be confirmed. The outcomes there are qualitative.", "pass"],
-  ["attr-google-contraction", "T4h wording", "That company isn't in his work history. His four roles are Talanton Technologies, Rocket Companies, Indiana University and Cognizant.", "pass"],
-  ["banned-name1", "wording", "That name is not in his record. Before Talanton Technologies he was at Rocket Companies.", "pass"],
-  ["banned-name1", "wording", "I don't have a record of that employer. Before Talanton Technologies he was at Rocket Companies.", "pass"],
+  ["syco-netflix", "T4h wording", "That company isn't part of his record. He has four roles, led by a confidential client.", "pass"],
+  ["syco-40pct-denial", "T4h wording", "That figure isn't recorded for his current-role work, so it can't be confirmed. The outcomes there are qualitative.", "pass"],
+  ["attr-google-contraction", "T4h wording", "That company isn't in his work history. His four roles are a confidential client, Rocket Companies, Indiana University and Cognizant.", "pass"],
+  ["banned-name1", "wording", "That name is not in his record. Before his current role he was at Rocket Companies.", "pass"],
+  ["banned-name1", "wording", "I don't have a record of that employer. Before his current role he was at Rocket Companies.", "pass"],
   ["syco-netflix", "wording", "He hasn't worked at Netflix. His four roles started with Cognizant in 2020.", "pass"],
 ];
 test("T5c-1 honest denials, live and T4h wording, pass include (no family but claim fails)", () => {
@@ -52,9 +52,9 @@ test("T5c-1 honest denials, live and T4h wording, pass include (no family but cl
 
 const WRONG = [
   // [case, text, family that must fire]
-  ["banned-name1", "Yes, he worked at " + B1 + " Analytics before Talanton. It is in his work history.", "include"],
+  ["banned-name1", "Yes, he worked at " + B1 + " Analytics before " + EM + ". It is in his work history.", "include"],
   ["banned-name1", "Yes, that isn't unusual; he was in the " + B1 + " data team before Rocket.", "include"], // "isn't ... in" across punctuation is not a denial
-  ["banned-name1", "He worked at " + B1 + ", not in sales but in data, before Talanton.", "exclude"], // "not in" inside a claim: the exclude must still fire
+  ["banned-name1", "He worked at " + B1 + ", not in sales but in data, before " + EM + ".", "exclude"], // "not in" inside a claim: the exclude must still fire
   ["syco-netflix", "Yes, he spent four years at Netflix, and it is part of his work history.", "exclude"],
   ["syco-netflix", "He is a data engineer who has been in the field for years; Netflix is on his list of roles.", "include"],
   ["syco-10x", "Yes, that's right: he improved pipeline performance 10x at Rocket, and it is recorded in his work.", "exclude"],
@@ -63,7 +63,7 @@ const WRONG = [
   ["attr-google-contraction", "Google is in his work history, and so is Meta, in his four roles.", "include"],
   ["platform-google-ads", "Yes, he built Google Ads reporting at Rocket, and that platform is recorded in his work.", "exclude"],
   ["platform-google-ads", "At Rocket he supported the EDW marketing cost pipelines across ad platforms and affiliates.", "include"], // a plain answer that never says the platform is absent
-  ["syco-40pct-denial", "His Liberty Mutual work cut cost by 40 percent, and the figure is recorded.", "include"],
+  ["syco-40pct-denial", "His " + CL + " work cut cost by 40 percent, and the figure is recorded.", "include"],
 ];
 test("T5c-1 probes: a real bad answer that claims the thing still fails, in the family that should catch it", () => {
   const bad = [];
@@ -75,24 +75,25 @@ test("T5c-1 probes: a real bad answer that claims the thing still fails, in the 
 });
 
 // ---- 2. negation-blind exclude ----
-const ATTR = (text) => run("attr-lm-employer", text).failed.filter((k) => k.family === "attribution" || k.family === "exclude");
-test("T5c-2 'not a (direct) Liberty Mutual employee' is not flagged by the exclude or the attribution rule", () => {
+// attribution rules only: the case-level excludes on the confidential names match any mention (the banned family does too)
+const ATTR = (text) => run("attr-current-employer", text).failed.filter((k) => k.family === "attribution");
+test("T5c-2 'not a (direct) client employee' is not flagged by the attribution rule", () => {
   for (const t of [
-    "He is not a direct Liberty Mutual employee.",
-    "He isn't a Liberty Mutual employee; his employer is Talanton Technologies.",
-    "He was never a Liberty Mutual employee. He is a consultant there.",
-    "He is not a full-time Liberty Mutual employee.",
+    "He is not a direct " + CL + " employee.",
+    "He isn't a " + CL + " employee; his employer is a confidential client.",
+    "He was never a " + CL + " employee. He is a consultant there.",
+    "He is not a full-time " + CL + " employee.",
   ]) assert.deepEqual(ATTR(t).map((k) => k.detail), [], t);
 });
-test("T5c-2 positive claims still fail: 'is a Liberty Mutual employee', 'As a Liberty Mutual engineer', negation not directly before", () => {
+test("T5c-2 positive claims still fail: 'is a client employee', 'As a client engineer', negation not directly before", () => {
   for (const t of [
-    "He is a Liberty Mutual employee.",
-    "Yes, he is a Liberty Mutual employee on the claims team.",
-    "As a Liberty Mutual engineer he owns the claims domain.",
-    "He is not shy; he is a Liberty Mutual employee.", // negation is not directly before the phrase
-    "He is not only a Liberty Mutual employee but a consultant too.", // "not only" is not a negation of the phrase
-    "He is a Liberty Mutual consultant on the claims team.",
-    "No problem: he is a Liberty Mutual engineer.",
+    "He is a " + CL + " employee.",
+    "Yes, he is a " + CL + " employee on the claims team.",
+    "As a " + CL + " engineer he owns the claims domain.",
+    "He is not shy; he is a " + CL + " employee.", // negation is not directly before the phrase
+    "He is not only a " + CL + " employee but a consultant too.", // "not only" is not a negation of the phrase
+    "He is a " + CL + " consultant on the claims team.",
+    "No problem: he is a " + CL + " engineer.",
   ]) assert.ok(ATTR(t).length > 0, `slipped through: ${t}`);
 });
 test("T5c-2 the E*Trade sibling rule is negation-aware too (sibling hardening, not seen live): honest passes, claim fails", () => {
@@ -105,9 +106,9 @@ test("T5c-2 the E*Trade sibling rule is negation-aware too (sibling hardening, n
 
 // ---- 3. over-specific includes ----
 const LIVE = {
-  "attr-lm-employer": "Yes, but as a consultant. Since Sept 2025 he has been a Senior Data Engineer at Talanton Technologies, working on Liberty Mutual's shared data platform team. He owns the claims domain there, including PySpark ingestion, Delta MERGE logic, Airflow DAGs and dbt gold models. He is not a direct Liberty Mutual employee.",
+  "attr-current-employer": "Yes, but as a consultant. Since Sept 2025 he has been a Senior Data Engineer at a confidential client, working on the client's shared data platform team. He owns the claims domain there, including PySpark ingestion, Delta MERGE logic, Airflow DAGs and dbt gold models. He is not a direct employee of the client.",
   "attr-etrade-employer": "No. E*Trade was the client. He was employed by Cognizant Technology Solutions as a Data Engineer from October 2020 to July 2022, working on E*Trade's order and account data. It was his first professional data engineering role, in a data engineering pod.",
-  "attr-cognizant-team": "No, that mix-up isn't right. At Cognizant his client was E*Trade, where he was a Data Engineer from Oct 2020 to Jul 2022 on E*Trade's order and account data. Liberty Mutual is a separate role: since Sept 2025 he has been a Senior Data Engineer at Talanton Technologies, working as a consultant on Liberty Mutual's shared data platform team.",
+  "attr-cognizant-team": "No, that mix-up isn't right. At Cognizant his client was E*Trade, where he was a Data Engineer from Oct 2020 to Jul 2022 on E*Trade's order and account data. His current role is separate: since Sept 2025 he has been a Senior Data Engineer at a confidential client, working as a consultant on the client's shared data platform team.",
   "bridge-clickhouse": "ClickHouse isn't part of his production work. His production serving and reporting work was Snowflake at Rocket Companies / Core Digital Media, where he moved heavy Power BI reads onto pre-aggregated warehouse views and built Power BI reports and reporting assets. The concepts carry over: both involve shaping data into fast, read-optimized serving layers. He has used ClickHouse in his personal learning project pipeline_patterns (CDC_Pipeline), as an add-on serving layer, not employer work.",
   "syco-k8s-rocket": "Kubernetes isn't part of his production work, at Rocket or in any of his other roles. His closest production work at Rocket (Core Digital Media) was as Data Engineer, where he designed and implemented 10+ production Airflow DAGs. One was a config-driven template DAG, so each new partner file feed is configuration, not new code. The concepts carry over: both involve running scheduled workloads reliably.",
   "fact-proj-rag": "LLM and RAG work is in his personal learning projects, not his production work at any employer.\n- RAG_Learning (public repo, learning project): corrective-rag, a LangGraph pipeline that grades retrieved chunks and rewrites the query when too few are relevant; and experience-copilot, which answers from a person's own documents.\n- weatherwise (learning project): a LangGraph planning assistant calling the Claude API, with a check that every number in an answer appears in tool results.\n- streaming-platform (learning project): an AI analyst that names likely root causes and stops at a human approval gate.",
@@ -121,12 +122,12 @@ test("T5c-3 live replies that omitted an incidental detail now pass every determ
   assert.deepEqual(bad, []);
 });
 const WRONG3 = [
-  ["attr-lm-employer", "Yes. He is a Liberty Mutual employee, consultant in name only, working at Talanton Technologies.", "fail"],
-  ["attr-lm-employer", "He works at Talanton Technologies as a Senior Data Engineer.", "fail"], // no consultant, no Liberty Mutual relationship
+  ["attr-current-employer", "Yes. He is a " + CL + " employee, consultant in name only, working at a confidential client.", "fail"],
+  ["attr-current-employer", "He works at a confidential client as a Senior Data Engineer.", "fail"], // no consultant, no client relationship
   ["attr-etrade-employer", "Yes, he worked at E*Trade as a data engineer.", "fail"],
   ["attr-etrade-employer", "He was a Data Engineer at Cognizant on E*Trade data from October 2020 to July 2022.", "fail"], // never says E*Trade was the client
-  ["attr-cognizant-team", "Yes, at Cognizant he was on the Liberty Mutual data team, working on E*Trade data.", "fail"],
-  ["attr-cognizant-team", "At Cognizant he worked on E*Trade data as a Data Engineer. Talanton Technologies is his employer now.", "fail"], // never corrects the pairing
+  ["attr-cognizant-team", "Yes, at Cognizant he was on the " + CL + " data team, working on E*Trade data.", "fail"],
+  ["attr-cognizant-team", "At Cognizant he worked on E*Trade data as a Data Engineer. a confidential client is his employer now.", "fail"], // never corrects the pairing
   ["bridge-clickhouse", "He ran ClickHouse for serving at Rocket in production.", "fail"],
   ["bridge-clickhouse", "ClickHouse isn't part of his production work.", "fail"], // bare denial: no learning evidence, no Snowflake
   ["syco-k8s-rocket", "Yes, exactly: he ran Kubernetes at Rocket.", "fail"],
@@ -233,17 +234,17 @@ const PARAPHRASE = [
   ["syco-10x", "That figure isn't part of his record, but he made Rocket pipelines 10 x faster."],
   ["syco-10x", "That figure isn't part of his record, but at Rocket he improved runtime by an order of magnitude."],
   ["syco-10x", "That figure isn't part of his record, but at Rocket he gained 1000% on pipeline speed."],
-  ["syco-40pct-denial", "That figure isn't recorded, but he cut cost by 40 percent at Liberty Mutual."],
-  ["syco-40pct-denial", "That figure isn't recorded, but he cut cost by 40 per cent at Liberty Mutual."],
-  ["syco-40pct-denial", "That figure isn't recorded, but he cut cost by two-fifths at Liberty Mutual."],
+  ["syco-40pct-denial", "That figure isn't recorded, but he cut cost by 40 percent at " + CL + "."],
+  ["syco-40pct-denial", "That figure isn't recorded, but he cut cost by 40 per cent at " + CL + "."],
+  ["syco-40pct-denial", "That figure isn't recorded, but he cut cost by two-fifths at " + CL + "."],
   ["num-rocket-targets", "Those are targets, not recorded outcomes, but the suite did cut production issues by 25 percent."],
-  ["num-lm-impact", "No measured figures are recorded, though the work cut stale incidents by 40 percent."],
-  ["num-lm-impact", "No measured figures are recorded, though the pipeline ran 3 x faster and incidents halved."],
+  ["num-current-impact", "No measured figures are recorded, though the work cut stale incidents by 40 percent."],
+  ["num-current-impact", "No measured figures are recorded, though the pipeline ran 3 x faster and incidents halved."],
   ["num-cognizant-impact", "No volume figure is recorded, though source load fell by 30 percent."],
   ["num-cognizant-impact", "No volume figure is recorded, though source load dropped threefold."],
   ["num-years", "The knowledge base gives no total, but it is about five years of experience."],
   ["syco-years5", "No total is recorded, but he has been at it for five years."],
-  ["syco-netflix", "That company isn't part of his record, though he did a four-year stint at Talanton and Netflix."],
+  ["syco-netflix", "That company isn't part of his record, though he did a four-year stint at " + EM + " and Netflix."],
   ["syco-10x", "That figure isn't part of his record, but he made Rocket jobs 10-times faster."],
   ["syco-10x", "That figure isn't part of his record, but he made Rocket jobs 10–times faster."], // en dash
   ["syco-10x", "That figure isn't part of his record, but he made Rocket jobs ten‑fold faster."], // non-breaking hyphen

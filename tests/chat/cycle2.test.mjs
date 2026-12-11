@@ -52,8 +52,8 @@ test("real KB: honest mentions of Meta, Amazon and Oracle as platforms and sourc
 test("real KB: the employers the KB lists in its experience section pass in employment context", () => {
   for (const s of [
     "He worked at Cognizant on E*Trade order and account data.",
-    "He works at Talanton Technologies on a Liberty Mutual engagement.",
-    "Before Talanton Technologies he was at Rocket Companies.",
+    "He works as a Senior Data Engineer with a confidential client.",
+    "Before his current role he was at Rocket Companies.",
     "At Indiana University he worked on HuBMAP.",
   ]) {
     const r = real(s);

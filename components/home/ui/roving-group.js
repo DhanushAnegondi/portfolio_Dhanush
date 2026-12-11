@@ -72,7 +72,14 @@ export function RovingGroup({ children, labelledBy, className }) {
     if (!used) return undefined;
     const close = () => setUsed(null);
     const onKey = (e) => { if (e.key === "Escape") close(); };
-    const onDown = (e) => { if (!e.target.closest || !e.target.closest(ITEM)) close(); };
+    // A press on the open item itself is left to its click (a second tap closes). A press on any other item
+    // closes this line; the item's own click then opens its own, or, for the AWS tile (its click stops here),
+    // its own card.
+    const onDown = (e) => {
+      const hit = e.target.closest ? e.target.closest(ITEM) : null;
+      const items = hit && root.current ? [...root.current.querySelectorAll(ITEM)] : [];
+      if (!hit || items.indexOf(hit) !== used.id) close();
+    };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onDown);
     window.addEventListener("resize", close);

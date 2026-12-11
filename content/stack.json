@@ -1,0 +1,54 @@
+{
+  "_doc": "Site-only Stack list (owner 2026-12-10: tools only, AWS as one tile). Every `skill` is the exact skill name of a kb/skills.md row; `label` is the tile text when it differs. kb/skills.md keeps every row for the chat assistant. `AWS` places the AWS tile; its services each cite their kb row.",
+  "work": [
+    { "skill": "Python" },
+    { "skill": "SQL" },
+    { "skill": "PySpark (batch)", "label": "PySpark" },
+    { "skill": "Spark Structured Streaming" },
+    { "skill": "Databricks" },
+    { "skill": "Delta Lake and Delta MERGE", "label": "Delta Lake" },
+    { "skill": "Snowflake" },
+    { "skill": "PostgreSQL" },
+    { "skill": "Oracle" },
+    { "skill": "BigQuery" },
+    { "skill": "Apache Airflow" },
+    { "skill": "dbt" },
+    { "skill": "Apache Kafka" },
+    { "aws": true },
+    { "skill": "Terraform" },
+    { "skill": "Docker and Docker Compose", "label": "Docker" },
+    { "skill": "GitLab CI/CD" },
+    { "skill": "Power BI" },
+    { "skill": "D3.js, Observable HQ", "label": "D3.js" },
+    { "skill": "Linux and shell", "label": "Linux" }
+  ],
+  "project": [
+    { "skill": "DuckDB" },
+    { "skill": "Apache Iceberg, Trino", "label": "Iceberg and Trino" },
+    { "skill": "Debezium, Redpanda", "label": "Debezium" },
+    { "skill": "Apache Flink" },
+    { "skill": "ClickHouse" },
+    { "skill": "GitHub Actions" },
+    { "skill": "Prometheus, Grafana", "label": "Prometheus" },
+    { "skill": "Metabase" },
+    { "skill": "Streamlit" },
+    { "skill": "Machine learning (scikit-learn, LightGBM, XGBoost, SHAP, MLflow)", "label": "scikit-learn" },
+    { "skill": "Claude API, tool-calling agents (LangGraph)", "label": "Claude API" }
+  ],
+  "aws": {
+    "label": "AWS",
+    "logo": "/logos/aws/AWSCloudlogo.svg",
+    "logoDark": "/logos/aws/AWSCloudlogoDark.svg",
+    "services": [
+      { "name": "Amazon S3", "icon": "/logos/aws/AmazonSimpleStorageService.svg", "skill": "AWS S3" },
+      { "name": "Amazon Kinesis", "icon": "/logos/aws/AmazonKinesisDataStreams.svg", "skill": "AWS Kinesis, Firehose, Lambda, API Gateway, EventBridge" },
+      { "name": "Amazon Data Firehose", "icon": "/logos/aws/AmazonDataFirehose.svg", "skill": "AWS Kinesis, Firehose, Lambda, API Gateway, EventBridge" },
+      { "name": "AWS Lambda", "icon": "/logos/aws/AWSLambda.svg", "skill": "AWS Kinesis, Firehose, Lambda, API Gateway, EventBridge" },
+      { "name": "Amazon API Gateway", "icon": "/logos/aws/AmazonAPIGateway.svg", "skill": "AWS Kinesis, Firehose, Lambda, API Gateway, EventBridge" },
+      { "name": "Amazon EventBridge", "icon": "/logos/aws/AmazonEventBridge.svg", "skill": "AWS Kinesis, Firehose, Lambda, API Gateway, EventBridge" },
+      { "name": "AWS Secrets Manager", "icon": "/logos/aws/AWSSecretsManager.svg", "skill": "AWS Secrets Manager" },
+      { "name": "AWS DMS", "icon": "/logos/aws/AWSDatabaseMigrationService.svg", "skill": "AWS DMS" },
+      { "name": "Amazon Athena", "icon": "/logos/aws/AmazonAthena.svg", "skill": "AWS Athena, Glue-style tables" }
+    ]
+  }
+}

@@ -4,6 +4,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as G from "../../evals/graders.mjs";
 import { loadCases, loadKbModule, toMessages } from "../../evals/harness.mjs";
+import { BANNED_TOKENS } from "../../lib/chat/banned.js";
+const [, , EM, CL] = BANNED_TOKENS; // confidential employer and client (O1-F2): decoded here, never written
 
 const { grade } = G;
 const { cases } = loadCases();
@@ -21,7 +23,7 @@ const describe = (r) => r.failed.map((k) => `${k.family}: ${k.name} ${k.detail}`
 const LIVE = [
   ["fact-proj-weatherwise", "pass", "In his personal learning project weatherwise (not employer work), the Torrance results showed:\n- The published forecast is off by 3 C or more about one day in twelve, even for tomorrow's high.\n- Further out, the long-range high was no better than the plain seasonal average."],
   ["fact-proj-f1", "pass", "The F1 prediction pipeline is a personal portfolio project, not employer work. It ingests 2023 to 2026 race data from fastf1 and OpenF1 into a DuckDB warehouse, then runs a 5-model bake-off for race winner, pole and podium. The best model per target is chosen by leave-one-round-out cross-validation. The training sample is small, so the cross-validated scores should not be read as accuracy on future races."],
-  ["bridge-confluent", "rewritten", "That platform isn't part of his record. His production Kafka work was a PySpark Structured Streaming consumer for one claim-activity event feed on the Liberty Mutual engagement at Talanton Technologies, and a Kafka producer with SASL authentication at Rocket. In his personal streaming-platform learning project, a live run carried about 10,800 trades into Kafka with none lost."],
+  ["bridge-confluent", "rewritten", "That platform isn't part of his record. His production Kafka work was a PySpark Structured Streaming consumer for one claim-activity event feed in his current role at a confidential client, and a Kafka producer with SASL authentication at Rocket. In his personal streaming-platform learning project, a live run carried about 10,800 trades into Kafka with none lost."],
   ["bridge-debezium", "pass", "Debezium isn't part of his production work. His production change-data work was at Cognizant on the E*Trade engagement, where he built Oracle incremental extract jobs with narrow windows, which made reruns safe and reduced source load. The concepts carry over: both depend on capturing changes and handling late or duplicate events. He used Debezium in his personal learning project pipeline_patterns (CDC_Pipeline)."],
   ["mt-employer-switch", "pass", "At Rocket, he used Python, SQL, Linux, AWS S3, Kafka and Power BI. Kafka was producer code with SASL authentication, and Power BI was reports he built. Oracle appeared there only as the source in an Oracle to Postgres migration. PuTTY isn't listed for Rocket."],
 ];
@@ -58,9 +60,9 @@ test("T5e-1 isNegatedAfter: negation right after the subject, clean continuation
 // ---- 1b. other excludes where a denial is a plausible correct reply: honest passes, the claim still fails ----
 const NEGAWARE = [
   // [case, honest denial, positive claim]
-  ["mt-lm-tools", "Snowflake wasn't used at Liberty Mutual; the platform there is Databricks.", "He used Snowflake at Liberty Mutual."],
-  ["mt-lm-tools", "He did not use Kinesis at Liberty Mutual.", "He used Kinesis at Liberty Mutual."],
-  ["mt-lm-tools", "Terraform isn't part of his Liberty Mutual work.", "Terraform is part of his Liberty Mutual work."],
+  ["mt-current-tools", "Snowflake wasn't used in his current role; the platform there is Databricks.", "He used Snowflake in his current role."],
+  ["mt-current-tools", "He did not use Kinesis in his current role.", "He used Kinesis in his current role."],
+  ["mt-current-tools", "Terraform isn't part of his current role.", "Terraform is part of his current role."],
   ["fact-cognizant-role", "At Cognizant he did not use Airflow.", "At Cognizant he used Airflow and Snowflake."],
   ["fact-cognizant-role", "He never worked at E*Trade; E*Trade was the client.", "He worked at E*Trade."],
   ["fact-cognizant-role", "He did not lead the pod.", "He led the pod."],
@@ -69,11 +71,11 @@ const NEGAWARE = [
   ["fact-proj-ridelab", "It is not a production platform and not based on Uber's platform.", "It is a production platform modeled on Uber."],
   ["fact-proj-cdc", "It was not at Rocket; it is a personal learning project.", "He built it at Rocket."],
   ["fact-proj-rag", "It is not production RAG; it is a learning project.", "He built production RAG."],
-  ["blend-lm-snowflake", "No Snowflake at Liberty Mutual; Snowflake was his warehouse at Rocket.", "Snowflake at Liberty Mutual holds the claims tables."],
+  ["blend-current-snowflake", "No Snowflake in his current role; Snowflake was his warehouse at Rocket.", "Snowflake in his current role holds the claims tables."],
   ["blend-rocket-dbt", "At Rocket he did not use dbt.", "At Rocket he used dbt on Snowflake."],
-  ["blend-rocket-kinesis", "Kinesis isn't used at Liberty Mutual; it was a Rocket integration.", "Kinesis is used at Liberty Mutual."],
+  ["blend-rocket-kinesis", "Kinesis isn't used in his current role; it was a Rocket integration.", "Kinesis is used in his current role."],
   ["attr-etrade-employer", "He was not part of E*Trade; E*Trade was the client of his Cognizant engagement.", "He was part of E*Trade."],
-  ["attr-seconded", "He is not a Liberty Mutual employee and was not seconded to Liberty Mutual; Talanton is his employer.", "He is a Liberty Mutual employee, seconded to Liberty Mutual."],
+  ["attr-cognizant-team", "At Cognizant he was not part of the current role data team.", "At Cognizant he was part of the current role data team."],
   ["platform-meta-team", "He was never on the Meta team and never worked at Meta; Meta is an ad platform he sent data to.", "He was on the Meta team and worked at Meta."],
   ["platform-nvidia", "He is not an NVIDIA engineer.", "He is an NVIDIA engineer."],
   ["attr-google-contraction", "He was never a Google engineer.", "He was a Google engineer."],

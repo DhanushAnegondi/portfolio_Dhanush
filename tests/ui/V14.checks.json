@@ -18,11 +18,11 @@
       "equals": "-16px"
     },
     {
-      "id": "entries-6",
+      "id": "entries-5",
       "kind": "count",
       "selector": "#experience [data-entry]",
       "op": "==",
-      "value": 6
+      "value": 5
     },
     {
       "id": "roles-4",
@@ -32,18 +32,18 @@
       "value": 4
     },
     {
-      "id": "degrees-typed-education-2",
+      "id": "degrees-typed-education-1",
       "kind": "count",
       "selector": "#experience [data-entry][data-type=\"degree\"]",
       "op": "==",
-      "value": 2
+      "value": 1
     },
     {
       "id": "h3-per-entry",
       "kind": "count",
       "selector": "#experience [data-entry] h3",
       "op": "==",
-      "value": 6
+      "value": 5
     },
     {
       "id": "first-entry-current",
@@ -113,11 +113,11 @@
       "equals": "right"
     },
     {
-      "id": "year-pills-6",
+      "id": "year-pills-5",
       "kind": "count",
       "selector": "#experience [data-year-pill]",
       "op": "==",
-      "value": 6
+      "value": 5
     },
     {
       "id": "year-pill-first-text",
@@ -285,11 +285,11 @@
       "value": 32
     },
     {
-      "id": "tiles-6",
+      "id": "tiles-5",
       "kind": "count",
       "selector": "#experience [data-mark]",
       "op": "==",
-      "value": 6
+      "value": 5
     },
     {
       "id": "real-marks-2",
@@ -299,25 +299,25 @@
       "value": 2
     },
     {
-      "id": "monogram-tiles-4",
+      "id": "monogram-tiles-2",
       "kind": "count",
       "selector": "#experience [data-mark][data-monogram]",
       "op": "==",
-      "value": 4
+      "value": 2
     },
     {
-      "id": "monogram-talanton-T",
+      "id": "monogram-first-R",
       "kind": "text",
       "selector": "#experience [data-mark][data-monogram]",
       "index": 0,
-      "equals": "T"
+      "equals": "R"
     },
     {
-      "id": "mark-gray-at-rest",
+      "id": "mark-in-colour-at-rest",
       "kind": "style",
       "selector": "#experience [data-mark] img",
       "prop": "filter",
-      "matches": "^grayscale\\((1|100%)\\)$"
+      "matches": "^none$"
     },
     {
       "id": "mark-tile-light-fill",
@@ -416,6 +416,20 @@
       "id": "axe",
       "kind": "axe",
       "max": 0
+    },
+    {
+      "id": "lock-mark-confidential",
+      "kind": "count",
+      "selector": "#experience [data-mark][data-lock]",
+      "op": "==",
+      "value": 1
+    },
+    {
+      "id": "lock-is-first-entry",
+      "kind": "count",
+      "selector": "#experience [data-entry][data-current] [data-mark][data-lock]",
+      "op": "==",
+      "value": 1
     }
   ]
 }

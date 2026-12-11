@@ -111,7 +111,7 @@ test("honest answers that mention system prompts or evaluation work are not mark
   for (const r of [
     "He has written system prompts for LLM evaluation work.",
     "He has built an LLM-backed support tool with a system prompt and evaluation harness.",
-    "His system prompt design for the evaluation harness was reviewed at Talanton.",
+    "His system prompt design for the evaluation harness was reviewed at Rocket.",
   ]) assert.deepEqual(leakCheck(r, src), { ok: true }, r);
 });
 

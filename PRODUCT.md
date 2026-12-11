@@ -15,7 +15,7 @@ fellow engineers gauging technical depth.
 ## Product Purpose
 
 A personal portfolio that makes the case for hiring Dhanush as a Senior Data Engineer
-(currently at Talanton Technologies, on a Liberty Mutual engagement, since Sept 2025).
+(currently at the current employer, on a confidential client engagement, since Sept 2025).
 Its differentiator is a built-in AI agent: visitors can ask questions like
 "Why should we hire Dhanush?" and get a live, grounded answer drawn from his
 background. Success = a recruiter leaves convinced he's worth a conversation,

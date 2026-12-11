@@ -72,7 +72,7 @@
     {
       "id": "intro-weight-400-is-the-body-band",
       "kind": "style",
-      "selector": "[data-blur-reveal]",
+      "selector": "#top h1 + p + p",
       "prop": "font-weight",
       "equals": "400"
     },

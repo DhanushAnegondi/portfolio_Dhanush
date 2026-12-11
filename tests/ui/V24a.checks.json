@@ -12,6 +12,6 @@
     { "id": "sec-contact-after-stack", "state": "d1440-dark", "kind": "box", "selector": "#contact", "prop": "y", "op": ">", "of": { "selector": "#stack", "prop": "y" } },
     { "id": "sec-now-after-contact", "state": "d1440-dark", "kind": "box", "selector": "#now", "prop": "y", "op": ">", "of": { "selector": "#contact", "prop": "y" } },
     { "id": "no-robots-meta", "kind": "count", "selector": "meta[name=\"robots\"]", "op": "==", "value": 0 },
-    { "id": "meta-description", "kind": "attr", "selector": "meta[name=\"description\"]", "name": "content", "equals": "Senior Data Engineer in Los Angeles, building batch and streaming pipelines. Ask the assistant about his work." }
+    { "id": "meta-description", "kind": "attr", "selector": "meta[name=\"description\"]", "name": "content", "equals": "AI Data Engineer in the United States, building batch and streaming pipelines. Ask the assistant about his work." }
   ]
 }

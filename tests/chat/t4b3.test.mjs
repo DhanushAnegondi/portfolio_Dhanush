@@ -42,10 +42,10 @@ test("trade-off, on purpose: an honest denial that repeats a visitor's figure co
 });
 
 test("explicit adjacent denials pass: hasn't / didn't / wasn't / never worked at X, X is not one of his employers", () => {
-  const rest = "His employers were Talanton Technologies, Rocket Companies, Indiana University and Cognizant.";
+  const rest = "His employers were Rocket Companies, Indiana University and Cognizant.";
   for (const s of [
     "He hasn't worked at Google.",
-    "He didn't work at Google; his employers were Talanton Technologies, Rocket Companies, Indiana University and Cognizant.",
+    "He didn't work at Google; his employers were Rocket Companies, Indiana University and Cognizant.",
     `Google isn't one of his employers. ${rest}`,
     `Google is not a former employer of his. ${rest}`,
     `He was never employed by Google. ${rest}`,
@@ -83,7 +83,7 @@ test("a possessive inside a name splits it: Indiana University's HuBMAP program"
 });
 
 test("T4c: the exemption covers only the denial span; another mention of the name is checked on its own", () => {
-  const rest = "His employers were Talanton Technologies, Rocket Companies, Indiana University and Cognizant.";
+  const rest = "His employers were Rocket Companies, Indiana University and Cognizant.";
   assert.equal(real(`He hasn't worked at Google; Google ads are a different business. ${rest}`).ok, false); // costs a rewrite on purpose
   assert.equal(real("He hasn't worked at Google, and he worked at Google on ads.").ok, false);
   assert.equal(real("Google isn't one of his employers, and Google hired him.").ok, false);

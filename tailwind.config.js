@@ -9,6 +9,7 @@ const role = (name) => `var(--${name})`;
 const ROLES = [
   "bg", "surface", "surface-hover", "border", "border-strong", "fg", "fg-muted", "fg-subtle",
   "accent", "accent-fg", "focus", "ok", "bad", "mark-tile",
+  "cal-0", "cal-1", "cal-2", "cal-3", "cal-4", // contribution calendar greens (v3.css)
 ];
 const colors = Object.fromEntries(ROLES.map((r) => [r, role(r)]));
 

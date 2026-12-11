@@ -20,7 +20,8 @@ choice went through antialgorithm and is logged with its rejected default in
 - Material, real only: name and facts from `kb/`, company marks from `public/logos/` (D14), repo trees
   from `content/trees/` (D23), the owner's own repo diagrams in `public/work/` where they exist, live
   GitHub data (D20). Absent: photographs of the owner, quotes, logo walls, any number beyond D49.
-- Signature: the dither character (D06), drawn in the same 17 ink levels as every neutral on the page.
+- Signature: the centred name over the hero's faint ASCII field (owner correction 2026-12-10; the dither
+  character, D06, is removed, see Hero and Character).
 - Files: tokens in `app/(v3)/v3.css`, Tailwind names in `tailwind.config.js` loaded through
   `@config` (D54), components in `components/home/`, primitives in `components/home/ui/` (D46).
   Builders' usage rules live in the `portfolio-design` skill, rewritten from this file in W5.
@@ -34,11 +35,11 @@ Stated once. Every anatomy entry below cites it as "Grammar:" and adds nothing t
 | Level | Fill | Edge | Shadow | Used by |
 |---|---|---|---|---|
 | Ground | `--bg` | none | none | the page |
-| Surface | `--surface` | optional hairline | none | in-flow containers: project folder card, timeline disclosure body, visitor turns in chat, kbd and inline code |
+| Surface | `--surface` | optional hairline | none | in-flow containers: project card, timeline disclosure body, visitor turns in chat, kbd and inline code |
 | Raised | `--bg` | hairline `--border` | `--elev` | floating layers only: dock, tooltip, hover card, palette, chat panel, toast |
 
 - A surface never holds another surface (no card in a card). The only fill allowed inside a surface is a
-  step back down to `--bg`: the folder card's paper sheet and an input well.
+  step back down to `--bg`: the project card's cover box and an input well.
 - Hover: on ground, an interactive row or tile takes `--surface`; on a surface it takes
   `--surface-hover`. Edges never change on hover.
 - In-flow content never casts a shadow. `--elev` is the one elevation and belongs to raised layers.
@@ -57,13 +58,13 @@ Stated once. Every anatomy entry below cites it as "Grammar:" and adds nothing t
 | Token | px | Used by |
 |---|---|---|
 | `--r-1` | 4 | kbd, inline code, the send button inside the chat input |
-| `--r-2` | 8 | buttons, inputs, dock items, palette rows, mark tiles, stack items, the folder's paper sheet, tooltips, timeline disclosure body |
-| `--r-3` | 12 | dock, hover card |
-| `--r-4` | 16 | project folder card, palette, chat panel |
+| `--r-2` | 8 | buttons, inputs, dock items, palette rows, mark tiles, stack items, the project card's cover box, tooltips, timeline disclosure body |
+| `--r-3` | 12 | dock, hover card, AWS services card |
+| `--r-4` | 16 | project card, palette, chat panel |
 | `--r-full` | 9999 | sticky year pills only |
 
 - Outer = inner + padding whenever an inner rounded element sits 8px or less from the outer edge:
-  dock 12 = item 8 + padding 4; folder card 16 = sheet 8 + inset 8; palette 16 = row 8 + padding 8;
+  dock 12 = item 8 + padding 4; project card 16 = cover 8 + inset 8; palette 16 = row 8 + padding 8;
   chat input 8 = send button 4 + inset 4. With more padding the outer takes the step for its size
   (small floating 12, large containers 16).
 - Why 4px steps: at 4x scale one character pixel is 4 CSS px, so every corner is a whole number of
@@ -96,12 +97,12 @@ Ship the hex values below; the k/16 column records how they were made. Any chang
 
 | Role | Value | Made as | Used for |
 |---|---|---|---|
-| `--bg` | `#fafbfc` | paper, oklch(0.988 0.002 250) | ground, raised fills, the character's paper |
+| `--bg` | `#fafbfc` | paper, oklch(0.988 0.002 250) | ground, raised fills |
 | `--surface` | `#eaebed` | ink 1/16 | in-flow containers, hover on ground |
 | `--surface-hover` | `#dadbde` | ink 2/16 | hover on a surface, phone dock active fill |
 | `--border` | `#caccce` | ink 3/16 | hairlines, spine, ticks |
 | `--border-strong` | `#7e8286` | ink 8/16 | control edges, link underline |
-| `--fg` | `#161b21` | ink, oklch(0.22 0.014 250) | heads, body, primary button fill, the character's ink |
+| `--fg` | `#161b21` | ink, oklch(0.22 0.014 250) | heads, body, primary button fill |
 | `--fg-muted` | `#54595e` | ink 11/16 | secondary lines, captions, inactive dock labels |
 | `--fg-subtle` | `#7e8286` | ink 8/16 | icons only, never text |
 | `--accent` | `#0063bd` | oklch(0.5 0.165 252) | focus, link hover, active dock item, current-role tick |
@@ -111,6 +112,8 @@ Ship the hex values below; the k/16 column records how they were made. Any chang
 | `--bad` | `#be2323` | oklch(0.52 0.19 27) | error text and error edges, always with a word |
 | `--elev` | see Elevation | | raised layers |
 | `--mark-tile` | `#fafbfc` | paper | fill behind company marks |
+| `--cal-0` | `var(--surface)` | ink 1/16 | contribution day with no contributions |
+| `--cal-1` to `--cal-4` | `#9be9a8`, `#40c463`, `#30a14e`, `#216e39` | GitHub's own light greens | contribution levels 1 to 4 (owner correction 2026-12-10) |
 
 ### Colour roles, dark theme
 
@@ -131,6 +134,8 @@ Ship the hex values below; the k/16 column records how they were made. Any chang
 | `--bad` | `#f87e77` | oklch(0.73 0.15 25) | as light |
 | `--elev` | see Elevation | | raised layers |
 | `--mark-tile` | `#e6e8ea` | oklch(0.93 0.004 250) | light tile behind multi-colour marks (D14) |
+| `--cal-0` | `var(--surface)` | ink 1/16 | as light |
+| `--cal-1` to `--cal-4` | `#0e4429`, `#006d32`, `#26a641`, `#39d353` | GitHub's own dark greens | as light |
 
 ### Contrast, computed
 
@@ -144,14 +149,36 @@ From `results/V3/contrast.out`, all 21 checks per theme pass.
   `--focus` light 5.76 / 5.00; dark 8.95 / 8.11. `--fg-subtle` equals `--border-strong`. Accent icon on
   the phone dock's active fill: light 4.31, dark 7.13.
 - The focus ring never sits against an ink button: its 2px offset always puts `--bg` between them.
+- Owner correction 2026-12-10, pairs added by O1 (`results/O1-J/pairs.out`; `results/V3/contrast.mjs`
+  rerun, `results/O1-J/contrast.out`, all 21 checks still pass because no existing role changed):
+  - Lock mark, `--accent` on `--surface`: light 5.00, dark 8.11 (3:1 non-text floor).
+  - Calendar greens on `--bg`, levels 1 to 4: light 1.39, 2.18, 3.20, 6.04; dark 1.71, 2.94, 6.01, 9.65.
+    Adjacent levels differ by 1.20 to 2.05. Levels 1 and 2 are under 3:1 in both themes; the grid is
+    `aria-hidden` and its text summary carries the total, so the greens are supplementary, as on GitHub.
+  - Hero ASCII field: the darkest glyph pixel (`--fg-subtle` at the full 0.22 alpha over `--bg`) keeps `--fg`
+    at 13.11 light, 13.17 dark and `--fg-muted` at 5.36 light, 5.85 dark. Behind the name the alpha is about a
+    third of that.
+  - Stack marks: each brand hex is tested at 2:1 against `--bg` of a theme (the mark sits beside its name, so
+    this is a shape-visibility floor, not a text-contrast claim). Light: 3 of the 24 marks fall back to `--fg`
+    (Linux, ClickHouse, DuckDB); dark: 1 does (Kafka).
 
 ### Colour rules
 
-- The accent hue is the only hue outside ok and bad, and it has exactly four jobs: focus, link hover,
-  active dock item, current-role tick (M04, M05). Never a button fill, badge, rule or heading.
+- Owner correction 2026-12-10. The accent hue is the only UI hue outside ok and bad, and it has exactly five
+  jobs: focus, link hover, active dock item, current-role tick (M04, M05), and the lock mark of the
+  confidential current role in the timeline (owner-approved exception, O1-E). Never a button fill, badge,
+  rule or heading. The lock and the tick sit on the same entry, so the accent still marks one thing: the
+  current role.
 - ok and bad are status only and always carry a word; colour never carries meaning alone.
-- Brand colours appear only inside a mark, as image data from `public/logos/` or `simple-icons`; a
-  brand hex under 3:1 on the current `--bg` falls back to `--fg`.
+- Owner correction 2026-12-10: marks are in colour at rest (owner direction: the page read black and white).
+  Brand colours appear only inside a mark, as image data from `public/logos/` or `simple-icons`. A
+  `simple-icons` mark takes its brand hex in a theme when that hex reaches 2:1 on that theme's `--bg`
+  (a shape-visibility floor: the mark sits beside its name), else that theme's `--fg` (`lib/logos.js` `brandColours`,
+  `MIN_CONTRAST` 2). Image marks (`public/logos/`, the AWS files) show as drawn; a mark with a light and a dark
+  file swaps by theme.
+- Data colour (owner correction 2026-12-10): the contribution calendar uses GitHub's own greens, `--cal-1`
+  to `--cal-4` per theme, `--cal-0` = `--surface`. They are data levels, not an accent: used by the calendar
+  cells only, never on text, controls or rules.
 - Themes (D12): next-themes, `data-theme` on `<html>`, default system. Light values on
   `:root, [data-theme="light"]`, dark on `[data-theme="dark"]`, and dark again inside
   `@media (prefers-color-scheme: dark) { :root:not([data-theme]) }` so the page is right with scripting
@@ -210,13 +237,18 @@ character. V13a measures the real width. All other sizes are PLAN's starting val
 ## Motion
 
 - Library: motion 12, LazyMotion and `m` only (D01). GSAP for section reveals, Lenis for scroll (PLAN s4).
-- Durations: `--dur-1` 120ms (press, colour), `--dur-2` 200ms (tooltip, hover card, dock indicator,
-  disclosure content), `--dur-3` 320ms (chat panel, folder open), `--dur-4` 560ms (section reveal),
-  `--dur-5` 1100ms (the intro blur-reveal from first word to last). One named exception:
-  `--dur-theme` 240ms root crossfade (D12).
+- Owner correction 2026-12-10: the blur-reveal intro and the folder flap are removed with the character and
+  the folder card.
+- Durations: `--dur-1` 120ms (press, colour), `--dur-2` 200ms (tooltip, hover card, AWS services card,
+  dock indicator, disclosure content), `--dur-3` 320ms (chat panel), `--dur-4` 560ms (section reveal).
+  `--dur-5` 1100ms is still declared in `v3.css` but has no user since the blur-reveal went. One named
+  exception: `--dur-theme` 240ms root crossfade (D12). Under reduced motion every `--dur-*` is 0ms.
 - Easing: `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` for entries and exits;
-  `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)` for on-screen movement (folder flap). Dock indicator:
-  spring tuned to settle in `--dur-2` (200ms), bounce 0; reduced motion makes it instant.
+  `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)` for on-screen movement (now only the skeleton pulse). Dock
+  indicator: spring tuned to settle in `--dur-2` (200ms), bounce 0; reduced motion makes it instant.
+- Hero ASCII field (owner correction 2026-12-10): a canvas loop, not a token duration. At most 24 frames a
+  second; types the field in once, then re-types one whole word every 420ms. It runs no frames off screen or
+  in a hidden tab. Values in Hero.
 - Only transform, opacity and filter animate. Never `transition: all`; never width, height, top, left.
 - Exits are one duration step faster than entries. Nothing enters from `scale(0)`; popovers scale from
   0.98 at their trigger (origin-aware); dialogs centred.
@@ -229,23 +261,32 @@ character. V13a measures the real width. All other sizes are PLAN's starting val
 
 ### Reduced motion
 
-| Effect | Normal | Reduced |
-|---|---|---|
-| Lenis | inertial scroll | off, native jumps |
-| GSAP reveals | fade-up 12px once | none; content visible from first paint; `<noscript>` style forces visible |
-| blur-reveal (intro) | per-word blur rise, 1100ms total | plain text |
-| Dither character (Form B) | eyes bob, blink, follow the gaze target, lean on hover or focus; hello rises from the bore | one static frame, pupils aimed at Ask, no bob, blink or lean; hello bubble in place at once, holds 1.6s, clears |
-| Dock indicator, highlight | spring | instant |
-| Card folder tilt | flap tilt + sheet crossfade | no tilt, opacity swap |
-| Timeline disclosure | content fades in with a 4px rise | instant |
-| animated-list, fade-through, skeleton | stagger, fade + blur, pulse | static, instant, static |
-| Theme switch | 240ms crossfade | instant |
-| Hover card, chat | scale 0.98 + fade | instant |
-| Palette | none by keyboard, 120ms fade by pointer | instant |
+Owner correction 2026-12-10: the blur-reveal, dither character and card folder rows are gone with their
+effects; the hero ASCII field row is new; the AWS services card joins the hover card row. The `Key` column
+is the key in `lib/motion/reduced.js` (`REDUCED`), which `tests/motion/reduced.test.mjs` holds to this table.
+
+| Effect | Key | Normal | Reduced |
+|---|---|---|---|
+| Lenis | `lenis` | inertial scroll | off, native jumps |
+| GSAP reveals | `reveals` | fade-up 12px once | none; content visible from first paint; `<noscript>` style forces visible |
+| Hero ASCII field | `asciiField` | types in row by row at up to 24fps, then re-types one whole word every 420ms | static-frame: the full field painted once, no loop |
+| Dock indicator, highlight | `dockIndicator` | spring | instant |
+| Timeline disclosure | `timelineDisclosure` | content fades in with a 4px rise | instant |
+| animated-list, fade-through, skeleton | `listFade` | stagger, fade + blur, pulse | static, instant, static |
+| Theme switch | `themeSwitch` | 240ms crossfade | instant |
+| Hover card, AWS services card, chat | `hoverCardChat` | scale 0.98 + fade | instant |
+| Palette | `palette` | none by keyboard, 120ms fade by pointer | instant |
+
+The project card has no hover state and the calendar tooltip has no motion (an instant show), so they
+need no row.
 
 ## Character
 
-The dither character (D06). Built: Form B, the pipe mouth (D59, the owner's pick at G1 from the V3b
+Owner correction 2026-12-10: removed. The character, its gaze and its hello are no longer on the page; the
+code (`components/home/DitherCharacter.js`, `lib/dither/*`) is deleted. Everything below is a record of
+what was built at G1 and G2 and binds nothing. The hero's decoration is now the ASCII field (Hero).
+
+The dither character (D06). Was built: Form B, the pipe mouth (D59, the owner's pick at G1 from the V3b
 prototypes, `results/V3b/arena.md`). G2 checks the build against this section. Form A stays below as
 a record only. The default this moves away from is a round blob or robot mascot with big eyes, or a
 database cylinder with a face (M08, M09).
@@ -413,53 +454,69 @@ only; no ticket builds it and nothing above depends on it.
 
 ## Hero
 
-Built: Composition B, the gaze (D59). Composition A stays below as a record only.
+Owner correction 2026-12-10 (built in O1-B). The dither character, its gaze and the blur-reveal intro are
+removed. The name is centred over a faint ASCII field. Code: `components/home/sections/Hero.js` (server
+component, all copy), `components/home/HeroShell.js` (the section, the Ask click, the field mount),
+`components/home/AsciiField.js` (the canvas), `lib/hero/ascii.js` (pure logic: grid, tokens, typing order,
+weight, re-type).
 
 Rules
-- Contents: the h1 name, one title line (title and location in words, for example the role and city
-  from `kb/profile.md`, no middle dot), the intro line from `content/home.md` (blur-reveal, D17), and two
-  actions: Ask (primary, ink fill, opens the chat panel) and Email (secondary). The character.
-- The h1 renders in SSR as plain, visible text at full opacity (D17). The intro also paints visible in SSR; at 390 it is the larger paint and the measured LCP node (G2: 60-336ms at 4x CPU), so neither the h1 nor the intro may start hidden in SSR. Only the intro
-  line blur-reveals.
-- No eyebrow, no rotating copy, no stat, no scroll cue, no backdrop. About 40 words on the first screen.
-- At 1280 x 800 the name, the intro and both actions are visible above the dock without scrolling.
-- Hero top padding 96px desktop, 48px phone. Ground only: no surface behind the hero.
+- Contents, in this order: the h1 name; the title line, the `kb/profile.md` title and location joined by a
+  comma ("AI Data Engineer, United States"; no middle dot); the hero sentence from `content/home.md`
+  ("Currently working on vision transformers."); two actions, Ask (primary, ink fill, opens the chat panel
+  through `assistant:open` with source `hero`) and Email (secondary, the `kb/profile.md` mailto link). About
+  14 words.
+- The h1 is plain, visible, full-opacity text in the SSR HTML and is never inside a Reveal (D17). Nothing in
+  the hero starts hidden.
+- No eyebrow, no rotating copy, no stat, no scroll cue. The ASCII field is the hero's one backdrop (owner
+  override 2026-12-10 of "no backdrop"; see Banned).
+- At 1280 x 800 the name, both lines and both actions are visible above the dock without scrolling.
+- Ground only: no surface behind the hero.
 
-### Composition B, the gaze (built)
+Layout
+- `<section id="top" aria-labelledby="top-title">`, `position: relative` and `isolation: isolate`, a flex
+  column centred on both axes, text centred.
+- Height: at least 48svh under 768px and 60svh from 768px, the content centred inside. The section is pulled
+  up 48px (phone) and 32px (from 768px) against `main`'s top padding, so the hero still starts 48px and 96px
+  from the top.
+- Text order: h1 (display, `text-wrap: balance`, `--fg`), 12px, title line (body 16, `--fg-muted`), 8px, hero
+  sentence (body 16, `--fg`, max width the 36rem measure, `text-wrap: pretty`), 32px, actions in a centred
+  row with a 12px gap that wraps when it has to.
 
-- Desktop, from 768px: a 12-column grid inside the container, column gap 24px. Text on columns 1 to 7;
-  the character button at 256px (4x) on columns 9 to 12, centred in that span and vertically centred on
-  the text block.
-- Text order: h1, 12px, title line (small, `--fg-muted`), 16px, intro (body, `--fg`), 32px, actions in
-  a row with 12px gap.
-- Phone, under 768px: one column. The character at 192px (3x) comes first, right aligned, 24px above
-  the h1; then the text. V3b measured the Ask bottom edge at 525px at 390 x 844, clear of the 780px dock
-  line.
-- Gaze target: the hero's Ask button, the centre of its `getBoundingClientRect()`, read on every drawn
-  frame. Same element at 1440 and at 390; nothing else is ever the resting target.
-- Gaze vector: origin = the eye-pair centre in CSS px, (rect.left + 40s, rect.top + 38.5s) on the canvas
-  rect with s = rect.width / 64. d = target - origin; g = (d / |d|) * min(1, |d| / 100px), g = 0 when
-  |d| = 0. g eases toward that value (Shared contract); pupils and lean come from g (Form B). Computed from the
-  V3b rects (`results/V3b/measures.json`), it rests at pupils (-1, 0) at 1440 and (-1, 1) at 390; V13b
-  re-measures on the build.
-- Pointer move (mouse, pen): while the pointer is inside the hero `<section>`, the target is the
-  pointer. On `pointerleave` the target returns to Ask and the eyes ease back.
-- Touch: a tap inside the hero makes the tap point the target for 1600ms, then Ask.
-- Ask off screen: no special case. The target stays Ask's rect centre wherever it is, so with Ask below
-  the fold the eyes look down toward it. If Ask has no box (width 0), g = 0. When the character itself
-  leaves the viewport the loop stops.
-- Reduced motion: one static frame, pupils aimed at Ask by the same rule with no easing, lean 0, bob 0,
-  no blink, no pointer or tap follow. It is redrawn, not animated, on resize, `theme-change` and hello.
-  The obvious choice, centred eyes, was rejected: the gaze is this composition's point and a still
-  frame that looks at Ask is not motion.
-- Hello bubble: inside the canvas (Form B), so it never sits over the text column.
-- Why (M11): the assistant is the site's differentiator (PRODUCT.md); gaze points the eye at Ask
-  without an arrow or a label.
+ASCII field
+- What: a monospace grid of code-like tokens (SQL keywords, operators, brackets and a few short words; the
+  `TOKENS` list in `lib/hero/ascii.js`) drawn on one canvas behind the text. Decorative only: the tokens are
+  never a name, a claim or a number given as a fact. The wrapper is `aria-hidden`, `pointer-events: none`,
+  `position: absolute; inset: 0`, `z-index: -10` inside the isolated section, clipped to it.
+- Grid: cells 10 x 16 CSS px in the mono face at mono 13; `ceil(width / 10)` columns by `ceil(height / 16)`
+  rows of the section. Each row is its own seeded run of tokens separated by spaces; the seed is fixed (20),
+  so every load shows the same field. The canvas backing store is its CSS size times `devicePixelRatio`,
+  capped at 2.
+- Colour: `--fg-subtle`, read with `getComputedStyle`, at alpha 0.22 times a weight. No new role. The weight
+  multiplies two terms:
+  - Radial dim behind the name: an ellipse centred at 50% across and 42% down the field, radii 30% and 22%
+    of its width and height. The weight is 0.35 at the centre and rises by smoothstep to 1 at the rim and
+    beyond.
+  - Edge fade on all four sides: smoothstep over the outer 18% of each axis, so the field has no visible box.
+  The glyph alpha therefore runs from 0 at the edges to about 0.077 behind the name and 0.22 at most.
+  Contrast over it: Colour, Contrast computed.
+- Typing: the field types in left to right, row by row, `max(8, ceil(0.6 x columns))` cells per frame. Once
+  full, every 420ms one random cell is picked and the whole run of non-space characters under it (same row)
+  is replaced by another token word of the same length. A re-type never writes a partial word; a cell on a
+  space, or a word with no same-length partner, is skipped.
+- Frame budget: at most 24 frames a second. Zero frames while the section is off screen
+  (IntersectionObserver) or the tab is hidden; it resumes when either changes back.
+- Loading: `next/dynamic` with `ssr: false`, so the field is not in the SSR HTML and mounts after hydration;
+  it adds nothing to first paint or LCP. With scripting off the hero is the text alone.
+- Resize: re-laid out 120ms after the last ResizeObserver change, keeping how far it had typed. Theme: a
+  MutationObserver on `data-theme` and `class` of `<html>` re-reads `--fg-subtle` and repaints what is typed.
+- Reduced motion: read once at mount; the full field is painted once (`data-mode="static"`) and no loop runs.
 
-### Composition A, the page icon (not built, G1, D59)
-
-The character at 128px in a Notion page's icon slot above one left-aligned column, the right of the
-container left empty (M10). Runner-up at G1 (`results/V3b/arena.md`). Record only; no ticket builds it.
+Records (superseded 2026-12-10, nothing builds them)
+- Composition B, the gaze (D59, built at G1 and G2): the character at 256px beside a left-aligned text
+  column, its eyes aimed at Ask (M11). Removed by the owner correction.
+- Composition A, the page icon (D59, never built): the character at 128px in a page-icon slot above one
+  left-aligned column (M10).
 
 ## Anatomy
 
@@ -482,28 +539,39 @@ Grammar: raised layer, `--r-3` 12 around `--r-2` 8 items at 4px padding.
 - Hidden only while the chat input has focus on phones, or while the palette is open.
 - Focus is never obscured by the dock: see Layers and scroll.
 
-### Project card: the folder card
+### Project card
 
-Grammar: surface (`--surface`, `--r-4` 16), the paper sheet is the one allowed step back to `--bg`
-(`--r-2` 8 at 8px inset). No shadow, no ring, no blur.
-- Grid: two columns from 768px (`minmax(0, 1fr)` tracks, 24px gap), one below. Six cards (D53). All
-  cards in a row share the tallest height, so opening never shifts layout.
-- Shape: a folder. A tab on the top left edge, joined to the body (the tab is part of the same surface,
-  not a second container). The tab is a real `<button aria-expanded aria-controls>` labelled with the
-  project name and "files".
-- Front face (the flap): title (h3), kind line (small, `--fg-muted`: learning or portfolio project, as
-  `content/work/` says), one-line summary (body), stack as up to four plain words in small
-  `--fg-muted`. Actions row: GitHub link, or a disabled "Private" for a private repo; README; Ask.
-- Behind the flap: the paper sheet (`--bg`) holding the repo's top-level tree from
-  `content/trees/<slug>.json` in mono 13, at most 12 lines, then "and N more" where N is counted from
-  the JSON. Where the repo has its own diagram in `public/work/`, it is the first sheet instead.
-- Open: tab press, card hover, or focus anywhere in the card. The flap tilts back 10deg about its bottom
-  edge (rotateX, perspective 800px) and fades out over 320ms while the sheet fades in with a 4px rise.
-  The actions row never moves and is never covered.
-- The tree is real text in the DOM (opacity, not display: none). At rest it is `aria-hidden` (D22: the same tree is in the README sheet); pressing the Files tab removes `aria-hidden`, so screen readers reach it there.
-- Touch: the tab is the trigger; a second tap closes. Reduced motion: opacity swap only.
+Owner correction 2026-12-10 (built in O1-D): a plain surface card. The folder shape, the Files tab, the file
+tree sheet, the flap and every hover transform are removed. The repo tree lives only in the README sheet
+(D22). Code: `components/home/ProjectCard.js`, covers from `scripts/make-covers.mjs`.
+
+Grammar: surface (`--surface`, `--r-4` 16, padding 8). The cover box is the one allowed step back to `--bg`
+(`--r-2` 8 at 8px inset, so 16 = 8 + 8). No shadow, no ring, no blur, no transform.
+- Grid: two columns from 768px (`minmax(0, 1fr)` tracks, 24px gap), one below. Six cards (D53). All cards in
+  a row share the tallest height.
+- Order: the cover; then an info block (padding 16, 12px gap) with title (h3, `--fg`), kind line (small,
+  `--fg-muted`: learning or portfolio project, as `content/work/` says), one-line summary (body, `--fg`) and
+  the stack as up to four plain words (small, `--fg-muted`, 12px apart, wrapping); then the actions row.
+- Cover: the full width of the card's inner box at 16:10. The image is the card-size derivative of the
+  project's first own diagram in `public/work/<slug>/`, made at 1280 x 800 webp: the full diagram width and
+  its top 16:10; a diagram wider than 16:10 is kept whole and padded in its own ground colour. Shown with
+  `object-fit: cover`, `object-position: top`, `width` and `height` set, `loading="lazy"`,
+  `decoding="async"`, `alt=""` (the h3 names the project). The light and dark files are stacked in the same
+  box and switched by opacity, never `display: none`, so the other theme's lazy file is still fetched and a
+  theme switch never shows an empty box. A project with no diagram shows its monogram (h2, `--fg-muted`)
+  centred on `--bg` in the same box, `aria-hidden`.
+- Actions row (unchanged): padding 8 16 16, 8px gap, secondary buttons. GitHub (a link, new tab, labelled
+  "<title> on GitHub, opens in a new tab"), or for a private repo a "Private" button (`aria-disabled`, 60%
+  opacity, a tooltip saying the repository is private and the README quotes the proof); README (opens the
+  README sheet); Ask (opens the chat panel with the project).
+- No card-level hover (owner 2026-12-10, review): the card is not a link or button, so its fill never changes
+  on hover. Nothing moves. The buttons keep their own hover; they are the only interactive parts.
 
 ### Experience timeline (D42)
+
+Owner correction 2026-12-10 (built in O1-E): four roles and the M.S. only, five entries; the current role is
+shown as "Confidential client" with a lock mark; marks are in colour at rest. Code:
+`components/home/Timeline.js`, `lib/home/timeline.js`.
 
 Grammar: ground only; the disclosure body is a surface (`--r-2`); spine and ticks are hairlines.
 - A 1px `--border` spine. Desktop: centred spine, entries alternate left and right in two columns with
@@ -516,35 +584,89 @@ Grammar: ground only; the disclosure body is a surface (`--r-2`); spine and tick
   alone.
 - Sticky year pills: `--bg` fill, hairline `--border`, `--r-full`, mono 13 tabular, z 10, pinned 8px
   from the top (M16).
-- Entry: mark tile (32px, `--r-2`, hairline, `--mark-tile` fill; the employer's own mark from
-  `public/logos/`, else a monogram in h3 weight; grayscale at rest, colour on entry hover or focus-within
-  by `filter`, 200ms) (D14). Company as h3. Role and dates in mono 13 `--fg-muted`. One-line summary in
-  body. A disclosure button "Highlights" (`aria-expanded`, chevron rotates by transform) opening a
-  surface body with the highlights.
-- Four roles and two degrees, nothing else (content canon). At most one sourced, rounded number per
-  role (D49), and only in the disclosure.
+- Entries: the four roles from `content/experience.md` and the M.S. from `content/education.md`, sorted
+  newest start first. Nothing else (content canon).
+- Entry: a 32px mark tile (`--r-2`, hairline `--border`), 12px gap, then the company (or the degree) as h3;
+  the role (or the school) in mono 13 `--fg-muted`; the dates in mono 13 tabular `--fg-muted`; a
+  disclosure button "Highlights" (`aria-expanded`, chevron rotates by transform) opening a surface body
+  with the highlights (small, `--fg`, bulleted).
+- Mark tile, three kinds, all in colour at rest; no grayscale, no hover or focus filter (D14 as amended):
+  - Own mark: the employer's or school's own file from `public/logos/` at 24px on `--mark-tile`. Today only
+    the Indiana University entries have one, its crimson mark.
+  - Lock: the confidential current role (title "Confidential client"). A 16px lock glyph, 1.5px stroke, in
+    `--accent` on `--surface`, `aria-hidden`; the h3 carries the meaning. This is the accent's fifth job
+    (Colour rules).
+  - Monogram: every other entry. The first letter of the name in h3 weight, `--fg` on `--surface`,
+    `aria-hidden`.
+- At most one sourced, rounded number per role (D49), and only in the disclosure. The current role's
+  employer and client are never named on the page.
 
 ### Stack grid
 
-Grammar: ground; item hover takes `--surface`; tooltip is a raised layer.
-- Two groups with h3 heads "At work" and "In projects" (PLAN s3), from `kb/skills.md`.
-- Items in `repeat(auto-fill, minmax(9rem, 1fr))`, 8px gap. Item: at least 40px tall, `--r-2`, 20px logo
-  from `simple-icons` in `--fg-subtle` plus the name in small `--fg`. A name wraps to at most two lines and
-  is clamped after that, so an item is 40px for one line and 50px for two. A clamped name is repeated in
-  full as the first line of the tooltip and of the touch bar. On hover or focus the logo takes its brand
-  colour (Colour rules fallback applies).
-- A "where used" tooltip names the roles or projects from `kb/skills.md`, nothing else, after the full
-  name when the name is clamped. Touch: a tap opens a bar under the item with the same text (D70).
+Owner correction 2026-12-10 (built in O1-C): tools only, marks in brand colour at rest, AWS as one tile
+whose card shows its services. Code: `components/home/sections/Stack.js`, `components/home/AwsTile.js`,
+`lib/logos.js`, `content/stack.json`.
+
+Grammar: ground; item hover takes `--surface`; the tooltip and the AWS services card are raised layers.
+- Source: `content/stack.json`, tools only, in its order: "At work" 20 tiles (AWS among them), "In projects"
+  11. Every item names the exact skill of a `kb/skills.md` row and may give a shorter tile label; a name that
+  is not a row stops the build (`getStack` throws). `kb/skills.md` keeps its concept rows for the chat
+  assistant; they are not on the page. Two groups with h3 heads "At work" and "In projects" (PLAN s3), 16px
+  under each head, 32px between groups.
+- Items in `repeat(auto-fill, minmax(9rem, 1fr))`, 8px gap. Item: a button at least 40px tall (44px under
+  `pointer: coarse`), `--r-2`, padding 4 8, 8px gap: a 20px `simple-icons` mark and the name in small `--fg`.
+  A name wraps to at most two lines and is clamped after that; a clamped name is repeated in full as the
+  first line of the tooltip and of the touch bar.
+- Mark colour at rest (owner): the brand hex per theme where it holds 2:1 on that theme's `--bg`
+  (shape visibility, not a text claim), else that theme's `--fg` (Colour rules; `lib/logos.js` `brandColours`, set on the item as
+  `--brand-light` and `--brand-dark`). Hover adds only the `--surface` fill (colour, `--dur-1`); the mark never
+  changes on hover.
+- Text tile: a tool whose brand is not in `simple-icons`, or whose nearest mark is another company's, shows
+  its name only (SQL, Delta Lake, Oracle, dbt, Power BI, Debezium).
+- A "where used" tooltip names the roles or projects from the item's `kb/skills.md` row, nothing else, after
+  the full name when the name is clamped; the current role reads "Current role", never an employer or client.
+  Touch: a tap opens a bar under the item with the same text (D70).
 - Keyboard: one Tab stop per group, arrow keys move (roving tabindex); the tooltip shows on focus and
-  closes on Escape.
+  closes on Escape. The AWS tile is a roving item of its group.
+
+AWS tile
+- The tile: same box as an item; the official AWS logo (`public/logos/aws/`, 20px, `alt=""`, a light and a
+  dark file swapped by theme) and the text "AWS". It has no "where used" tooltip; its card is its detail.
+- Card content: the AWS services from `content/stack.json`, each with its official service icon (28px,
+  `--r-1`) above its name (caption, `--fg`), in a `repeat(auto-fill, minmax(4.5rem, 1fr))` grid with 8px
+  gaps. Grouped "At work" and "In projects" by the service's own `kb/skills.md` row (production or
+  learning); the group heads (caption, `--fg-muted`) show only when both groups have services.
+- Card shell: raised layer, `--r-3` 12, hairline `--border`, `--bg`, `--elev`, padding 12, 12px between
+  groups; 22rem wide, capped at 352px and at the width of `main` cut to the viewport, 16px clear of both.
+  Above the tile with an 8px gap, below when there is no room above; shifted sideways to stay inside. z 60.
+  Measured on open and on resize while open.
+- Open: fine pointer, after 120ms of hover; it stays open while the pointer is on the tile or the card and
+  closes 250ms after it leaves both. Keyboard: at once on `:focus-visible`. Touch and pen: a tap toggles it,
+  a tap elsewhere closes it. Escape closes it (focus stays). Its timing has its own tooltip group, so it never
+  waits on or skips with a neighbour tooltip.
+- Semantics: the card is always in the DOM, `role="tooltip"`, linked by `aria-describedby`, hidden with
+  `visibility` while closed, so the service names are real text.
+- Motion: opens from the tile's side (origin bottom when above, top when below), scale 0.98 to 1 with
+  opacity at `--dur-2`; closes at `--dur-1`. Reduced motion: instant, no scale.
 
 ### Now and contributions
 
+Owner correction 2026-12-10 (built in O1-E): GitHub's greens and a per-day tooltip. Code:
+`components/home/ContributionCalendar.js`, `components/home/CalendarHover.js`, `lib/calendar.js`.
+
 Grammar: ground; no panels; rows separated by space, not rules.
 - Contribution calendar, full width: square cells (no radius, they are pixels), 10px with 2px gaps, 53
-  weeks from 768px, the last 26 weeks below. Levels in the ink ladder: empty `--surface`, then
-  `--border`, `--border-strong`, `--fg-muted`, `--fg` (M13). The grid is `aria-hidden`; a text summary
-  beside it carries the API's own total and the fetch time in mono caption.
+  weeks from 768px, the last 26 weeks below. Month labels (caption, `--fg-muted`) on a 20px row above the
+  columns. Levels: `--cal-0` (= `--surface`) for a day with none, then `--cal-1` to `--cal-4`, GitHub's own
+  greens per theme (Colour). The grid is `aria-hidden` and has no focus stop; a text summary beside it
+  carries the source's own total and the fetch time in mono. When the source failed (D21) a plain sentence
+  with the GitHub profile link stands in, with no error text.
+- Day tooltip: pointer over a cell shows "<count> contributions on <Mon D, YYYY>" ("1 contribution on ...",
+  "No contributions on ..." for zero), built from the cell's fetched date and count; a malformed cell shows
+  nothing. The hovered cell gets a 1px `--fg` outline. Raised layer: `--r-2`, hairline `--border`, `--bg`,
+  `--elev`, padding 4 12, small `--fg`, one line, z 60. Placed 6px above the cell, centred, clamped to `main`
+  cut to the viewport, below the cell when there is no room. It shows at once, with no transition. Hides on
+  pointer leave and Escape. Touch: a tap on a cell shows it, a tap elsewhere hides it.
 - Below, two columns from 768px (7 and 5 of 12), stacked on phone:
   - "Pushed in the last 7 days": public repos from D20, each a row of repo name (mono, link),
     description (small `--fg-muted`), pushed date (mono tabular, right). Empty state says no public
@@ -632,9 +754,10 @@ Target WCAG 2.2 AA, checked in both themes and with reduced motion.
 - Targets: 44px on touch, at least 24px with spacing on desktop (SC 2.5.8).
 - Keyboard: skip link to `main`; every control reachable; palette traps focus and restores it; chat
   panel non-modal.
-- Real text stays in the DOM wherever a canvas draws; the character is a labelled button.
+- Real text stays in the DOM wherever a canvas draws. Owner correction 2026-12-10: the only canvas is the
+  hero ASCII field, decorative, `aria-hidden` and `pointer-events: none`; the h1 and lines are DOM text.
 - Reflow at 320px with no horizontal scroll; checked at 320, 360, 390, 768, 1280, 1440, 1920.
-- Forced colours: focus uses `outline`; the character reads system colours.
+- Forced colours: focus uses `outline`.
 
 ## Banned
 
@@ -649,8 +772,15 @@ Target WCAG 2.2 AA, checked in both themes and with reduced motion.
   config (D46, D54).
 - Top navigation, full-page backdrops, wave grids, rotating hero copy, stat blocks, gradient text,
   purple-to-blue gradients, glows, glassmorphism, a card inside a card, emoji as icons.
-- A second accent hue; accent on anything beyond its four jobs; brand colour outside a mark; literal
-  colours or `font-family` outside the token block.
+- Owner override 2026-12-10, hero ASCII field: allowed as specified in Hero, and only there: inside the
+  hero section, `--fg-subtle` at 0.22 alpha at most, edges faded, no gradient fill, no scroll scrim, never
+  behind other sections. The v2 ASCII gradient backdrop and full-page backdrops stay banned.
+- A second accent hue; accent on anything beyond its five jobs (Colour rules); brand colour outside a
+  mark; literal colours or `font-family` outside the token block.
+- Owner override 2026-12-10, colour at rest: marks in their brand colour at rest are allowed (they replace
+  the earlier grayscale-at-rest timeline marks and the hover-only stack colour), under the 2:1 fallback in
+  Colour rules. The contribution greens (`--cal-1` to `--cal-4`) are data colour, not a second accent; they
+  are banned anywhere but the calendar cells.
 - Shadows on in-flow content; borders thicker than 1px except focus and the current-role tick.
 - `transition: all`; animating width, height, top, left or grid rows; `overflow-x: hidden`; `100vw`;
   `100vh` heroes; animation on keyboard-opened UI; scroll event listeners.
@@ -667,11 +797,23 @@ Target WCAG 2.2 AA, checked in both themes and with reduced motion.
 - `sloplint --render` runs at the hero stage and on the page before handback.
 - Each UI ticket writes `tests/ui/<ticket>.checks.json` and runs it red first (D56).
 - Budgets (D31): LCP 2.0s or less, CLS 0.02 or less, INP 200ms or less on a 390px phone profile; two font
-  files preloaded; character frame 2ms or less and zero frames off screen.
+  files preloaded. Owner correction 2026-12-10: the character budget is replaced by the hero ASCII field's:
+  at most 24 frames a second, zero frames off screen or in a hidden tab, mounted after first paint.
 
 ## Decisions history
 
 Newest first.
+
+- 2026-12-10, O1-J (spec of the owner corrections built in O1-B to O1-E). Hero: name centred, title and
+  location line, the hero sentence, Ask and Email centred, over a faint ASCII field; the dither character,
+  gaze and blur-reveal intro removed (Character and both compositions kept as records). Stack: tools only
+  from `content/stack.json`, marks in brand colour at rest with a per-theme 2:1 fallback, one AWS tile with a
+  services card. Project card: plain surface with a 16:10 cover; the folder, Files tab, tree sheet and flap
+  removed. Timeline: four roles and the M.S.; the current role as "Confidential client" with an accent lock
+  (the accent's fifth job); marks in colour at rest. Calendar: GitHub greens as `--cal-0` to `--cal-4` and a
+  per-day tooltip. Reduced-motion table: rows for the blur-reveal, character and card folder removed, the
+  ASCII field added, keys named. Owner overrides recorded in Banned. No design choice was opened here: the
+  owner made each one, so no theme deal and no antialgorithm move.
 
 - 2026-12-09, V3c. G1 pick recorded: Form B, the pipe mouth, in Composition B, the gaze (D59). Closed
   the five gaps in `results/V3b/arena.md`: the bubble lives inside the buffer (x 28-62, y 2-18), upper

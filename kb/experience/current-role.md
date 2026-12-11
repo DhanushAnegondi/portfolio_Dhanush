@@ -1,22 +1,18 @@
 ---
-slug: talanton-liberty-mutual
+slug: current-role
 kind: experience
 sources:
-  - owner-notes:liberty-mutual-insurance-source-synthesis
-  - owner-notes:liberty-mutual-insurance-impacts
-  - owner-notes:liberty-mutual-insurance-interview-points
-  - owner-notes:liberty-mutual-insurance-system-design
-  - owner-notes:liberty-mutual-insurance-provenance
-  - owner-notes:liberty-mutual-evidence-boundaries
+  - owner-notes:current-role-sources (names withheld, see kb/NOTES.md)
   - owner-notes:experience-scope
+  - owner-notes:2026-12-10-corrections
   - docs/v3/decisions.tsv (D49, D50)
   - drive:Experience_KB_foundation/profile/timeline.md
 ---
 
-# Talanton Technologies, Liberty Mutual engagement (Sept 2025 to present)
+# Confidential client (Sept 2025 to present)
 
 ## The engagement
-- Employer: Talanton Technologies. Title: Senior Data Engineer. He works as a consultant on Liberty Mutual's shared data platform team.
+- Employer and client: confidential. Title: Senior Data Engineer. He works as a consultant on the client's shared data platform team.
 - Dates: Sept 2025 to present. Work mode: remote.
 - The team is a shared platform team, not a product team. Engineers own domains (claims, policy and premium), not pipelines for one consumer.
 - The platform builds the governed analytical layer for claims, premium and reserve data. Consumers are internal business teams: claims operations, finance, actuarial and regulatory reporting.

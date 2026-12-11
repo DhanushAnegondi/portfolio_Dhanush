@@ -124,6 +124,6 @@ call), new photography, and the Aero/OS kits beyond retiring them from the live 
 Resolved 2026-11-15: model is Sonnet 5.5; bachelor's is 2017–2021; experience summaries
 come from the owner's experience notes.
 
-Resolved 2026-11-15: the current role is **Talanton Technologies — Liberty Mutual engagement
+Resolved 2026-11-15: the current role is **the current employer, confidential client engagement
 (Sept 2025 – present)**, grounded in the owner's experience notes. The retired employer pseudonym (see `lib/chat/banned.js`) is gone from the
 site and the chatbot.

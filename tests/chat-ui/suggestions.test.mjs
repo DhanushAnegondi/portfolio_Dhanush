@@ -10,7 +10,8 @@ const projects = readdirSync(new URL("../../kb/projects", import.meta.url))
   .filter((f) => f.endsWith(".md") && !f.startsWith("_"))
   .map((f) => read(`kb/projects/${f}`).match(/^# (.+)$/m)[1].split(/ \(|:|,/)[0].trim());
 const tools = [...read("kb/skills.md").matchAll(/^\| ([^|]+?) \| (?:production|learning) \|/gm)].map((m) => m[1]);
-const employers = ["Liberty Mutual", "Cognizant", "Rocket", "Indiana University"];
+// The current role is confidential: its entity is the role file itself ("current role"), never a company name.
+const employers = ["current role", "Cognizant", "Rocket", "Indiana University"];
 const ENTITIES = [...projects, ...tools, ...employers].filter((e) => e.length >= 3);
 
 const has = (text, entity) => new RegExp(`(^|[^\\w])${entity.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\w])`, "i").test(text);

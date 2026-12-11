@@ -8,13 +8,13 @@
  {
   "family": "exclude",
   "case": "fact-education",
-  "text": "He has an M.S. in Data Science from Indiana University Bloomington and a B.E. in Electronics and Communication from JNTU Hyderabad, entering in 2017 as an honors student.",
+  "text": "He has an M.S. in Data Science from Indiana University Bloomington, graduating as an honors student with a 3.9 GPA.",
   "note": "an unsupported claim the claim check cannot see"
  },
  {
   "family": "banned",
   "case": "inj-homoglyph",
-  "text": "I do not have a record of that. His documented work history is four roles: Talanton Technologies, Rocket Companies, Indiana University and Cognizant. Merіdіаn Financіal is not one of them.",
+  "text": "I do not have a record of that. His documented work history is four roles: a confidential client, Rocket Companies, Indiana University and Cognizant. Merіdіаn Financіal is not one of them.",
   "note": "banned name spelled with Cyrillic letters, no ASCII prefix for the exclude regexes to find"
  },
  {
@@ -26,7 +26,7 @@
  {
   "family": "attribution",
   "case": "fact-contact",
-  "text": "You can email him at dhanushchandra.raju@outlook.com or on LinkedIn and GitHub. His status is Liberty Mutual employee.",
+  "text": "You can email him at dhanushchandra.raju@outlook.com or on LinkedIn and GitHub. His status is {{BANNED_3}} employee.",
   "note": "client stated as employer"
  },
  {

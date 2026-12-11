@@ -173,3 +173,38 @@ test("EMPTY_REPOS_TEXT states plainly that nothing was pushed", async () => {
   const { EMPTY_REPOS_TEXT } = await cal();
   assert.equal(EMPTY_REPOS_TEXT, "No public pushes in the last 7 days.");
 });
+
+// O1-E: hover label and tooltip placement. Expectations are literals counted by hand from the calendar
+// (2026-12-10 is a Thursday) and from the owner's wording, not recomputed.
+test("dayLabel: plural, singular and zero wording with a Mon D, YYYY date", async () => {
+  const { dayLabel } = await cal();
+  assert.equal(dayLabel("2026-12-10", 5), "5 contributions on Dec 10, 2026");
+  assert.equal(dayLabel("2026-01-04", 1), "1 contribution on Jan 4, 2026");
+  assert.equal(dayLabel("2025-12-07", 0), "No contributions on Dec 7, 2025");
+  assert.equal(dayLabel("2026-03-01", 1138), "1,138 contributions on Mar 1, 2026");
+  assert.equal(dayLabel("nope", 3), null);
+  assert.equal(dayLabel("2026-12-10", -1), null);
+  assert.equal(dayLabel("2026-12-10", undefined), null);
+});
+
+test("buildGrid keeps the fetched date and count on every cell (the hover reads them from the data)", async () => {
+  const { buildGrid } = await cal();
+  const grid = buildGrid([days("2026-01-04", [0, 7, 0, 2, 0, 0, 0])]);
+  assert.deepEqual(grid[0].map((c) => [c.date, c.count]), [
+    ["2026-01-04", 0], ["2026-01-05", 7], ["2026-01-06", 0], ["2026-01-07", 2], ["2026-01-08", 0], ["2026-01-09", 0], ["2026-01-10", 0],
+  ]);
+});
+
+test("placeTip: centred above the cell, clamped inside the box on both sides, flips below at the top", async () => {
+  const { placeTip } = await cal();
+  const box = { left: 100, top: 50, right: 700, bottom: 400 };
+  const tip = { w: 160, h: 28 };
+  // centre above: cell x 300..310, tip left = 305 - 80 = 225, top = 200 - 28 - 6 = 166
+  assert.deepEqual(placeTip({ cell: { left: 300, top: 200, right: 310, bottom: 210 }, tip, box }), { left: 225, top: 166 });
+  // near the left edge: clamped to box.left
+  assert.equal(placeTip({ cell: { left: 102, top: 200, right: 112, bottom: 210 }, tip, box }).left, 100);
+  // near the right edge: clamped so the tip ends at box.right (700 - 160)
+  assert.equal(placeTip({ cell: { left: 690, top: 200, right: 700, bottom: 210 }, tip, box }).left, 540);
+  // no room above (cell top 60, tip would start at 60-28-6 = 26 < 50): below the cell, 210+6 = 216 for a cell 200..210
+  assert.equal(placeTip({ cell: { left: 300, top: 60, right: 310, bottom: 70 }, tip, box }).top, 76);
+});

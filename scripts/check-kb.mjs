@@ -10,7 +10,7 @@
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, relative, dirname, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { KB_BANNED_NAMES, RETIRED_NAMES } from "../lib/chat/banned.js";
+import { KB_BANNED_NAMES, RETIRED_NAMES, CONFIDENTIAL_NAMES } from "../lib/chat/banned.js";
 
 // Names come from lib/chat/banned.js (stored encoded there); whole words, any case.
 const BANNED_NAMES = KB_BANNED_NAMES;
@@ -25,6 +25,10 @@ const BANNED_PATHS = [
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const wordRe = (s) => new RegExp(`(?<![A-Za-z0-9_])${escape(s)}(?![A-Za-z0-9_])`, "i");
 const NAME_RES = [...BANNED_NAMES, ...RETIRED].map((n) => [n, wordRe(n)]);
+// kb/NOTES.md and kb/PROVENANCE.md are gitignored and local-only; they are where the confidential current employer
+// and client are recorded, so only those names are exempt there. Every other name is still checked in them.
+const LOCAL_ONLY = new Set(["kb/NOTES.md", "kb/PROVENANCE.md"]);
+const CONFIDENTIAL = new Set(CONFIDENTIAL_NAMES);
 
 function walk(dir, out = []) {
   if (!existsSync(dir)) return out;
@@ -42,6 +46,7 @@ function scanNames(file, text, rel, errors) {
   const lines = text.split("\n");
   lines.forEach((line, i) => {
     for (const [name, re] of NAME_RES) {
+      if (LOCAL_ONLY.has(rel) && CONFIDENTIAL.has(name)) continue;
       if (re.test(line)) errors.push(`${rel}:${i + 1}: banned name "${name}"`);
     }
     for (const re of BANNED_PATHS) {

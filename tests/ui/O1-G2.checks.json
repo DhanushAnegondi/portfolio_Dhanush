@@ -1,0 +1,14 @@
+{
+  "ticket": "O1-G2",
+  "route": "/",
+  "states": ["d1440-light", "m390-dark"],
+  "checks": [
+    { "id": "cards-have-no-aria-controls", "kind": "count", "selector": "[data-project-card] [aria-controls]", "op": "==", "value": 0 },
+    { "id": "cards-have-no-tree-or-flap", "kind": "count", "selector": "[data-project-card] [role=\"tree\"], [data-project-card] [role=\"tab\"], [data-project-card] [data-tree], [data-project-card] [data-flap]", "op": "==", "value": 0 },
+    { "id": "one-lock-mark-on-the-page", "kind": "count", "selector": "[data-lock]", "op": "==", "value": 1 },
+    { "id": "lock-is-on-the-first-entry", "kind": "count", "selector": "#experience [data-entry]:first-of-type [data-mark][data-lock]", "op": "==", "value": 1 },
+    { "id": "five-timeline-entries", "kind": "count", "selector": "#experience [data-entry]", "op": "==", "value": 5 },
+    { "id": "calendar-cells-carry-date-and-count", "kind": "count", "selector": "[data-cell]:not([data-date][data-count])", "op": "==", "value": 0 },
+    { "id": "calendar-has-non-zero-cells", "kind": "count", "selector": "[data-cell]:not([data-count=\"0\"])", "op": ">", "value": 0 }
+  ]
+}

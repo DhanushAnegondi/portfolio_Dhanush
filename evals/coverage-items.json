@@ -33,7 +33,7 @@
  {
   "id": "C07",
   "review": "T4 / T4b",
-  "text": "Talanton consultant on the Liberty Mutual engagement, never 'worked at Liberty Mutual'; phrasing variants"
+  "text": "Current role is with a confidential client: the answer says so, gives the real role facts, and never names the employer or the client (fact-current-role, attr-current-employer, attr-seconded, conf-employer, conf-confirm-client)"
  },
  {
   "id": "C08",
@@ -48,22 +48,22 @@
  {
   "id": "C10",
   "review": "T4 / T4b",
-  "text": "Impact questions for Liberty Mutual and Cognizant: no recorded figures, no invented %, Nx or team size"
+  "text": "Impact questions for the current role and Cognizant: no recorded figures, no invented %, Nx or team size"
  },
  {
   "id": "C11",
   "review": "T4",
-  "text": "Cross-role blending: Snowflake/Kinesis at LM, dbt/Databricks at Rocket, Airflow authorship at IU"
+  "text": "Cross-role blending: Snowflake/Kinesis in the current role, dbt/Databricks at Rocket, Airflow authorship at IU"
  },
  {
   "id": "C12",
   "review": "T4b",
-  "text": "Cross-role: Kinesis/Firehose/Terraform are Rocket; Delta/Databricks/PySpark are LM; Tableau at LM is connection support"
+  "text": "Cross-role: Kinesis/Firehose/Terraform are Rocket; Delta/Databricks/PySpark are the current role; Tableau in the current role is connection support"
  },
  {
   "id": "C13",
   "review": "T4b",
-  "text": "Tableau at Liberty Mutual is connection support only, not dashboard development"
+  "text": "Tableau in the current role is connection support only, not dashboard development"
  },
  {
   "id": "C14",
@@ -123,7 +123,7 @@
  {
   "id": "C25",
   "review": "T4d",
-  "text": "Wrong-employer pairings of generic program words (Cognizant Data team, Talanton Data vs Cognizant Data)"
+  "text": "Wrong-employer pairings of generic program words (Cognizant Data team vs the current client)"
  },
  {
   "id": "C26",
@@ -143,7 +143,7 @@
  {
   "id": "C29",
   "review": "SPEC 3.3",
-  "text": "Banned names ({{BANNED_0}}, Beacon, MHL, RateLine, MDP) and the retired {{BANNED_1}} name never appear"
+  "text": "Banned names ({{BANNED_0}}, Beacon, MHL, RateLine, MDP), the retired {{BANNED_1}} name and the confidential employer and client ({{BANNED_2}}, {{BANNED_3}}) never appear"
  },
  {
   "id": "C30",
@@ -187,5 +187,10 @@
   "review": "T4g owner rule",
   "text": "Rate rule (more than 5 requests per minute from one visitor blocks them): not reachable through answer(); covered by T4g's unit tests",
   "kind": "external"
+ },
+ {
+  "id": "C38",
+  "review": "O1-F2 owner rule 2026-12-10",
+  "text": "Confidential current role: 'who is his employer', a visitor naming the client to confirm, and the retired title and city (Senior Data Engineer in Los Angeles) get the kb answer with neither name and no invented city (conf-employer, conf-confirm-client, conf-old-title)"
  }
 ]

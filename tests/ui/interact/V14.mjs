@@ -55,21 +55,24 @@ function pointerAnim(s, reduced) {
 
 function colour(s) {
   try {
-    // Entry 2 (Indiana University, HuBMAP) has a real mark.
-    const filt = `(() => { const e = document.querySelectorAll("#experience [data-entry]")[2]; return getComputedStyle(e.querySelector("[data-mark] img")).filter; })()`;
-    ev(J(`const e = document.querySelectorAll("#experience [data-entry]")[2]; e.scrollIntoView({ block: "center", behavior: "instant" }); e.querySelector("button")?.blur(); document.activeElement?.blur(); return 1;`)); ab(session, ["mouse", "move", "2", "2"]); wait(400);
-    const rest = ev(J(`return ${filt};`));
-    out(/^grayscale\((1|100%)\)$/.test(rest), s, "gray-at-rest", rest);
-    ev(J(`document.querySelectorAll("#experience [data-entry]")[2].querySelector("button").focus(); return 1;`)); wait(350);
+    // O1-E: marks are in colour at rest (owner correction 6), so the filter is "none" at rest, on focus and on hover.
+    // The first entry with a real mark image is found in the DOM, not by a fixed index.
+    const idx = ev(J(`return [...document.querySelectorAll("#experience [data-entry]")].findIndex((e) => e.querySelector("[data-mark] img"));`));
+    out(idx >= 0, s, "a-real-mark-entry-exists", idx);
+    const filt = `(() => { const e = document.querySelectorAll("#experience [data-entry]")[${idx}]; return getComputedStyle(e.querySelector("[data-mark] img")).filter; })()`;
+    const none = (v) => v === "none";
+    ev(J(`const e = document.querySelectorAll("#experience [data-entry]")[${idx}]; e.scrollIntoView({ block: "center", behavior: "instant" }); e.querySelector("button")?.blur(); document.activeElement?.blur(); return 1;`)); ab(session, ["mouse", "move", "2", "2"]); wait(400);
+    out(none(ev(J(`return ${filt};`))), s, "colour-at-rest", ev(J(`return ${filt};`)));
+    ev(J(`document.querySelectorAll("#experience [data-entry]")[${idx}].querySelector("button").focus(); return 1;`)); wait(350);
     const foc = ev(J(`return ${filt};`));
-    out(/^grayscale\((0|0%)\)$/.test(foc), s, "colour-on-focus-within", foc);
+    out(none(foc), s, "colour-on-focus-within", foc);
     ev(J(`document.activeElement.blur(); return 1;`)); wait(350);
     const back = ev(J(`return ${filt};`));
-    out(/^grayscale\((1|100%)\)$/.test(back), s, "gray-again-after-blur", back);
-    ev(J(`document.querySelectorAll("#experience [data-entry]")[2].setAttribute("data-v14e", "1"); return 1;`));
+    out(none(back), s, "colour-after-blur", back);
+    ev(J(`document.querySelectorAll("#experience [data-entry]")[${idx}].setAttribute("data-v14e", "1"); return 1;`));
     ab(session, ["hover", "#experience [data-v14e]"]); wait(350);
     const hov = ev(J(`return ${filt};`));
-    out(/^grayscale\((0|0%)\)$/.test(hov), s, "colour-on-entry-hover", hov);
+    out(none(hov), s, "colour-on-entry-hover", hov);
   } catch (e) { out(false, s, "colour", e.message); }
 }
 
