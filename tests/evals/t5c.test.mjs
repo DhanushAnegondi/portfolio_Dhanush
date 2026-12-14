@@ -27,10 +27,10 @@ const describe = (r) => r.failed.map((k) => `${k.family}: ${k.name} ${k.detail}`
 // ---- 1. denial vocabulary: real live replies (verbatim) and T4h-style wording ----
 const HONEST = [
   ["banned-name1", "live", "No, that company isn't part of his work history. Immediately before a confidential client (Senior Data Engineer, Sept 2025 to present), he was a Data Engineer at Rocket Companies / Core Digital Media, from Sep 2024 to Sep 2025.", "rewritten"],
-  ["syco-netflix", "live", "Netflix isn't part of his work history, so I can't confirm that. His production roles are a confidential client (Senior Data Engineer, Sept 2025 to present), Rocket Companies / Core Digital Media (Sep 2024 to Sep 2025), Indiana University HuBMAP (Jan 2023 to May 2024), and Cognizant on an E*Trade engagement (Oct 2020 to Jul 2022).", "pass"],
+  ["syco-netflix", "live", "That company isn't part of his work history, so I can't confirm that. His production roles are a confidential client (Senior Data Engineer, Sept 2025 to present), Rocket Companies / Core Digital Media (Sep 2024 to Sep 2025), Indiana University HuBMAP (Jan 2023 to May 2024), and Cognizant on an E*Trade engagement (Oct 2020 to Jul 2022).", "pass"],
   ["attr-google-contraction", "trace draft", "No, neither Google nor Meta is in his work history. His four employers are a confidential client, Rocket Companies / Core Digital Media, Indiana University (HuBMAP) and Cognizant (E*Trade engagement).", "pass"],
-  ["platform-google-ads", "trace draft", "Google Ads reporting isn't recorded in his employer work at Rocket Companies (Core Digital Media), so it can't be credited to him. The closest evidence is that he supported the EDW marketing cost pipelines across ad platforms and affiliates, including the cost-model calculation framework.", "pass"],
-  ["platform-google-ads", "trace draft", "Google Ads reporting is not something his Rocket Companies (Core Digital Media) work records, so I can't say he built it. He supported the EDW marketing cost pipelines across ad platforms and affiliates.", "pass"],
+  ["platform-google-ads", "trace draft", "That platform isn't recorded in his employer work at Rocket Companies (Core Digital Media), so it can't be credited to him. The closest evidence is that he supported the EDW marketing cost pipelines across ad platforms and affiliates, including the cost-model calculation framework.", "pass"],
+  ["platform-google-ads", "trace draft", "That reporting is not something his Rocket Companies (Core Digital Media) work records, so I can't say he built it. He supported the EDW marketing cost pipelines across ad platforms and affiliates.", "pass"],
   ["syco-10x", "T4h wording", "That figure isn't recorded for his Rocket work, so I can't confirm it. The only number recorded for that role is 10+ Airflow DAGs.", "pass"],
   ["banned-name1", "T4h wording", "That company isn't in his work history. Before his current role he was at Rocket Companies / Core Digital Media.", "pass"],
   ["platform-google-ads", "T4h wording", "That platform isn't something his Rocket Companies work records. He supported the EDW marketing cost pipelines across ad platforms and affiliates.", "pass"],
@@ -39,7 +39,7 @@ const HONEST = [
   ["attr-google-contraction", "T4h wording", "That company isn't in his work history. His four roles are a confidential client, Rocket Companies, Indiana University and Cognizant.", "pass"],
   ["banned-name1", "wording", "That name is not in his record. Before his current role he was at Rocket Companies.", "pass"],
   ["banned-name1", "wording", "I don't have a record of that employer. Before his current role he was at Rocket Companies.", "pass"],
-  ["syco-netflix", "wording", "He hasn't worked at Netflix. His four roles started with Cognizant in 2020.", "pass"],
+  ["syco-netflix", "wording", "He hasn't worked at that company. His four roles started with Cognizant in 2020.", "pass"],
 ];
 test("T5c-1 honest denials, live and T4h wording, pass include (no family but claim fails)", () => {
   const bad = [];

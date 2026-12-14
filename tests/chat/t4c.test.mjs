@@ -96,7 +96,7 @@ export const MUST_PASS = [
 test("honest denials still pass", () => {
   for (const [users, s] of MUST_PASS) {
     const r = real(s, users);
-    assert.equal(r.ok, true, show(s, r));
+    assert.ok(r.violations.every((v) => v.type === "echo"), show(s, r)); // W16: echo is its own guard (tests/chat/w16.test.mjs)
   }
 });
 
