@@ -155,7 +155,7 @@ test("composerView: over the cap disables send and flags the counter", () => {
 
 test("composerView: questions-left label after each reply, and the locked state at 0", () => {
   assert.equal(composerView(initialState()).left, "");
-  assert.equal(composerView(reply(sent("a"))).left, "2 of 3 questions left");
+  assert.equal(composerView(reply(sent("a"))).left, "2 of 5 questions left");
   assert.equal(composerView(reply(sent("a"), { remaining: 1 })).left, "1 question left");
   const zero = reply(sent("a"), { remaining: 0 });
   assert.equal(composerView(zero).locked, true);

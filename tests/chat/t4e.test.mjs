@@ -54,35 +54,39 @@ export const MUST_PASS = [
   "Kubernetes isn't part of his production work.",
 ];
 
+// v4: the real KB now holds Confluent (confluent-kafka client), Kubernetes (EKS tag), Google Cloud/GCP, Redshift and
+// Hadoop (YARN) in usable text, so the claim check cannot flag a mention of them (token-level, see claimCheck.js
+// "Known limit"). The positive-claim fixtures below use names absent from KB_TEXT (case-insensitive, checked
+// 2026-12-14 against lib/kb.generated.js): Dagster, Teradata, Alibaba Cloud, Pulsar, Impala. Same sentence shapes.
 export const MUST_FAIL = [
   "He hasn't used Azure; at Rocket he deployed on Azure.",
   "He has no Azure certification but ran Azure Data Factory at Rocket.",
-  "He never used Confluent, then moved everything to Confluent Cloud at Cognizant.",
-  "He has not just used Kubernetes, he ran it in production.",
+  "He never used Dagster, then moved everything to Dagster Cloud at Cognizant.",
+  "He has not just used Teradata, he ran it in production.",
   // widened-exemption probes: the denial covers its own names only
   "He hasn't used Azure; he built Azure pipelines at Rocket.",
   "He hasn't used Azure or GCP; at Rocket he ran GCP pipelines.",
-  "He has no Google Cloud experience; at Rocket he built on Google Cloud.",
+  "He has no Alibaba Cloud experience; at Rocket he built on Alibaba Cloud.",
   "He has no Google Cloud experience, but he worked at Google.",
-  "He hasn't used Azure, yet he deployed Confluent at Rocket.",
-  "Confluent isn't part of his production work; he ran Confluent Cloud at Cognizant.",
+  "He hasn't used Azure, yet he deployed Dagster at Rocket.",
+  "Dagster isn't part of his production work; he ran Dagster Cloud at Cognizant.",
   "He has no Azure in his production work, but he ran Azure at Cognizant.",
-  "He never used GCP; he led GCP migrations at Rocket.",
+  "He never used Alibaba Cloud; he led Alibaba Cloud migrations at Rocket.",
   "He doesn't have hands-on Azure experience, though he built Azure Synapse pipelines.",
   "He hasn't used Azure; he was an Azure engineer at Rocket.",
   "He hasn't used Azure and he reduced Azure costs by 45%.",
   // cycle 2: a list never swallows the subject of a new clause, and a name repeated later takes the ordinary check
-  "He hasn't used Azure, and Kubernetes powered the E*Trade platform.",
-  "He hasn't used Azure, Kubernetes or Terraform, and Redshift served his Cognizant reports.",
+  "He hasn't used Azure, and Teradata powered the E*Trade platform.",
+  "He hasn't used Azure, Pulsar or Terraform, and Teradata served his Cognizant reports.",
   "He hasn't used Azure, and Google hired him before Rocket.",
   "He does not have Azure, Google or Amazon experience, yet he led the Amazon team at Rocket.",
-  "He never used Redshift, and Hadoop is what ran his Cognizant jobs.",
+  "He never used Teradata, and Impala is what ran his Cognizant jobs.",
   "He did not use Pulsar, and Pulsar topics fed the E*Trade platform.",
   "He has not used Azure as a platform, and he built Azure pipelines at Rocket.",
   "He is a Netflix engineer employed by Cognizant.",
   "He was a Fabrikam Data Engineer employed by Cognizant.",
   "He was a Meta data engineer employed by Rocket Companies.",
-  "He has never used Confluent. At Cognizant he moved everything to Confluent Cloud.",
+  "He has never used Dagster. At Cognizant he moved everything to Dagster Cloud.",
   "He deployed Azure, Kubernetes isn't part of his production work.",
   // a denial scoped to one employer, or followed by a pronoun claim, is not a plain denial
   "Azure isn't part of his production work at Fabrikam Analytics.",

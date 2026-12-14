@@ -11,7 +11,7 @@
 // are the way across). The shared tooltip opens on focus and closes on Escape by itself (tooltip.js).
 //
 // Touch: the tooltip machine ignores touch, so a tap (pointerType touch or pen, or a click where the device
-// cannot hover) toggles one "Used in" bar for that item. CHOICE: a bar, not an inline row. It is absolutely
+// cannot hover) toggles one usage bar for that item. CHOICE: a bar, not an inline row. It is absolutely
 // positioned under the tapped item across the group's width, so nothing in the grid moves (no reflow at all),
 // it cannot leave the group's box at 390, and it takes no pointer events so the item under it stays
 // tappable. One is open at a time. A second tap on the item, a tap anywhere else, Escape, or a resize closes
@@ -158,7 +158,7 @@ export function RovingGroup({ children, labelledBy, className }) {
           className="pointer-events-none absolute inset-x-0 z-tooltip rounded-2 border border-border bg-bg px-2 py-1 text-caption text-fg shadow-elev"
         >
           <span className="block">{used.name}</span>
-          <span className="block text-fg-muted">Used in: {used.where}</span>
+          <span className="block text-fg-muted">{used.where}</span>
         </p>
       ) : null}
     </div>

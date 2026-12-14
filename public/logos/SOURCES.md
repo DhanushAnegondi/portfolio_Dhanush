@@ -11,3 +11,6 @@ to identify where the work was done.
 | cognizant.svg | File:Cognizant logo 2022.svg | 5,924 B |
 
 Checked: plain SVG, no script, event handlers or foreignObject.
+
+GCP service icons for the Stack grid (2026-12-14): see gcp/SOURCES.md (simple-icons 16.40.0, CC0-1.0). AWS
+service icons: aws/SOURCES.md.

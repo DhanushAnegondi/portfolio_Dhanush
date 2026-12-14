@@ -1,5 +1,5 @@
 {
-  "_doc": "Site-only Stack list (owner 2026-12-10: tools only, AWS as one tile). Every `skill` is the exact skill name of a kb/skills.md row; `label` is the tile text when it differs. kb/skills.md keeps every row for the chat assistant. `AWS` places the AWS tile; its services each cite their kb row.",
+  "_doc": "Site-only Stack list (owner 2026-12-10: tools only, AWS as one tile). Every `skill` is the exact skill name of a kb/skills.md row; `label` is the tile text when it differs. kb/skills.md keeps every row for the chat assistant. `aws` and `gcp` place the AWS and GCP tiles; their services each cite their kb row. The tooltip of a tool is the company-free line of its Where cell (lib/logos.js useLine).",
   "work": [
     { "skill": "Python" },
     { "skill": "SQL" },
@@ -10,11 +10,11 @@
     { "skill": "Snowflake" },
     { "skill": "PostgreSQL" },
     { "skill": "Oracle" },
-    { "skill": "BigQuery" },
     { "skill": "Apache Airflow" },
     { "skill": "dbt" },
     { "skill": "Apache Kafka" },
     { "aws": true },
+    { "gcp": true },
     { "skill": "Terraform" },
     { "skill": "Docker and Docker Compose", "label": "Docker" },
     { "skill": "GitLab CI/CD" },
@@ -49,6 +49,16 @@
       { "name": "AWS Secrets Manager", "icon": "/logos/aws/AWSSecretsManager.svg", "skill": "AWS Secrets Manager" },
       { "name": "AWS DMS", "icon": "/logos/aws/AWSDatabaseMigrationService.svg", "skill": "AWS DMS" },
       { "name": "Amazon Athena", "icon": "/logos/aws/AmazonAthena.svg", "skill": "AWS Athena, Glue-style tables" }
+    ]
+  },
+  "gcp": {
+    "label": "GCP",
+    "logo": "/logos/gcp/GoogleCloud.svg",
+    "services": [
+      { "name": "BigQuery", "icon": "/logos/gcp/GoogleBigQuery.svg", "skill": "BigQuery" },
+      { "name": "Cloud Storage", "icon": "/logos/gcp/GoogleCloudStorage.svg", "iconDark": "/logos/gcp/GoogleCloudStorageDark.svg", "skill": "Google Cloud Storage" },
+      { "name": "Google Analytics", "icon": "/logos/gcp/GoogleAnalytics.svg", "skill": "Google Analytics" },
+      { "name": "Google Search Console", "icon": "/logos/gcp/GoogleSearchConsole.svg", "skill": "Google Search Console" }
     ]
   }
 }

@@ -69,8 +69,8 @@ test("origin: ALLOWED_ORIGINS still works alongside the Vercel hosts", () => {
   assert.equal(isAllowedOrigin("https://b.vercel.app", env), false);
 });
 
-test("validate: 3 user turns ok, the 4th is 429 with the quota reply", () => {
-  assert.equal(MAX_TURNS, 3);
+test("validate: 5 user turns ok, the 6th is 429 with the quota reply", () => {
+  assert.equal(MAX_TURNS, 5);
   assert.equal(validateMessages({ messages: turns(MAX_TURNS) }, V).ok, true);
   const r = validateMessages({ messages: turns(MAX_TURNS + 1) }, V);
   assert.equal(r.ok, false);

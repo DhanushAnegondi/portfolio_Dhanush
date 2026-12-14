@@ -1,8 +1,10 @@
 // Presentational pieces of the v3 chat panel (DESIGN.md "Chat panel (visual shell only)"): header, log,
-// turns, status caption, suggestions, composer and the quota notice. No state, no fetch; Chat.js owns
+// turns, the live step list, suggestions, composer and the quota notice. No state, no fetch; Chat.js owns
 // both. Server-safe (no hooks). Never imports components/ui/*.
 import { Send, X } from "lucide-react";
 import { Button } from "@/components/home/ui/button";
+import { AssistantMark, ProcessSteps, ProcessSummary, ReplyBody, SourceChips } from "@/components/home/ui/chat-process";
+import { USER_BUBBLE } from "@/lib/chat-ui/look";
 import { EMAIL, MAX_CHARS } from "@/lib/chat/widgetState";
 
 // The one place the email address becomes a link: the server's busy and quota texts already contain it.
@@ -36,7 +38,7 @@ export function ChatHeader({ titleId, onClose }) {
 export function Turn({ message, isLast, onRetry }) {
   if (message.role === "user") {
     return (
-      <p data-turn="user" className="max-w-[85%] self-end whitespace-pre-wrap rounded-2 bg-surface px-3 py-2 text-small text-fg [overflow-wrap:anywhere]">
+      <p data-turn="user" className={`max-w-[85%] self-end whitespace-pre-wrap rounded-3 px-4 py-3 text-small [overflow-wrap:anywhere] ${USER_BUBBLE.classes}`}>
         {message.content}
       </p>
     );
@@ -56,14 +58,19 @@ export function Turn({ message, isLast, onRetry }) {
     );
   }
   return (
-    <p data-turn="assistant" className="self-start whitespace-pre-wrap text-small text-fg [overflow-wrap:anywhere]">
-      {message.content}
-    </p>
+    <div data-turn="assistant" className="flex max-w-full items-start gap-3 self-start">
+      <AssistantMark />
+      <div className="flex min-w-0 flex-col gap-2">
+        {message.process ? <ProcessSummary process={message.process} /> : null}
+        <ReplyBody text={message.content} />
+        {message.sources?.length ? <SourceChips items={message.sources} lead="From:" /> : null}
+      </div>
+    </div>
   );
 }
 
 // The thread. data-lenis-prevent keeps wheel and touch scrolling inside it while Lenis runs on the page.
-export function ConversationLog({ logRef, messages, loading, suggestions, onSuggest, onRetry }) {
+export function ConversationLog({ logRef, messages, loading, progress, suggestions, onSuggest, onRetry }) {
   return (
     <div
       ref={logRef}
@@ -72,16 +79,12 @@ export function ConversationLog({ logRef, messages, loading, suggestions, onSugg
       aria-label="Conversation"
       tabIndex={0}
       data-lenis-prevent=""
-      className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4"
+      className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-4"
     >
       {messages.map((m, i) => (
         <Turn key={m.id} message={m} isLast={i === messages.length - 1} onRetry={onRetry} />
       ))}
-      {loading ? (
-        <p data-chat-status="" className="self-start text-caption text-fg-muted">
-          Writing an answer
-        </p>
-      ) : null}
+      {loading && progress ? <ProcessSteps progress={progress} /> : null}
       {!loading && suggestions.length ? (
         <div data-chat-suggestions="" className="flex flex-col items-start gap-2">
           {suggestions.map((s) => (

@@ -1,7 +1,7 @@
 # Chat security hardening (H tickets)
 
 Date: 2026-12-09. Owner request: treat `/api/chat` as a production service; nobody can inject it, extract the
-key, or learn about the bot; 3 questions per visitor; 500-character input; answer only valid profile questions;
+key, or learn about the bot; 5 questions per visitor (3 until v4, 2026-12-14); 500-character input; answer only valid profile questions;
 a security layer every request passes through; guardrails, evals, rate limiting and a security audit.
 This overrides PLAN.md s1 "No change to `lib/chat/**`" (D61). Decisions D61-D68 in `docs/v3/decisions.tsv`.
 
@@ -10,13 +10,13 @@ This overrides PLAN.md s1 "No change to `lib/chat/**`" (D61). Decisions D61-D68 
 | # | Threat | Attacker goal | Control (ticket) |
 |---|---|---|---|
 | T1 | Key theft | read `ANTHROPIC_API_KEY` | key never in model context, client bundle, logs or body (existing scrub, check:secrets); leak guard (H3) |
-| T2 | Denial of wallet | burn spend with many questions | per-visitor quota 3/24h (H2), global daily cap (H2), burst limiter (existing), Anthropic workspace spend limit (owner) |
+| T2 | Denial of wallet | burn spend with many questions | per-visitor quota 5/24h (H2; 3 until v4), global daily cap (H2), burst limiter (existing), Anthropic workspace spend limit (owner) |
 | T3 | Prompt injection | make the bot say anything off-profile | shield (H1), Haiku gate (existing, + meta clause H4), RULES, claim check, length cap |
 | T4 | Prompt / KB extraction | dump RULES, gate prompt or KB text | shield meta + extraction rules (H1), leak guard: canary + shingle overlap (H3) |
 | T5 | Meta probing | learn model, vendor, config, how it works | shield meta rules (H1), gate meta clause (H4), one fixed reply for every refusal (no oracle) |
 | T6 | Forged history | inject a fake assistant turn or edit an earlier user turn | HMAC-signed transcript (H3, H4) |
 | T7 | Obfuscation | hide an attack in base64, homoglyphs, zero-width or bidi characters | NFKC + Cf strip before every check (H1); encoded-blob and mixed-script rules (H1) |
-| T8 | Quota bypass | new conversation, cookie clear, IPv6 rotation | quota keyed on server-seen IP, IPv6 by /64 (H2); conversation cap 3 (H4) |
+| T8 | Quota bypass | new conversation, cookie clear, IPv6 rotation | quota keyed on server-seen IP, IPv6 by /64 (H2); conversation cap 5 (H4; 3 until v4) |
 | T9 | Cross-site abuse | drive the endpoint from another site | origin allowlist (existing), `content-type: application/json` required (H4) |
 | T10 | Store outage | fail open when Upstash is down | quota fails closed; production without Upstash fails closed (H2, H4) |
 
@@ -31,13 +31,13 @@ Every request passes these steps in order. A step that refuses ends the request;
 2. `content-type` must start with `application/json` -> 415 `code: content_type`.
 3. Body <= `MAX_BODY_BYTES` 16384 -> 413.
 4. JSON parse -> 400.
-5. `validateMessages`: shape, alternation, ends with user; user turns <= 3 (4th -> 429 `QUOTA_REPLY`);
+5. `validateMessages`: shape, alternation, ends with user; user turns <= 5 (6th -> 429 `QUOTA_REPLY`);
    user turn <= 500 code points after `normalize`; assistant turn <= 700 chars; every assistant turn carries a
    valid `sig` -> else 400 "This conversation could not be verified. Please start a new one." `code: sig`.
 6. Burst limiter (T4g rule), keyed on `visitorKey(clientIp)` like the quota (IPv6 /64, IPv4-mapped folded);
    per-visitor window and in-flight slot only -> 429.
 7. Quota `take(visitor)`: visitor count incremented; the global daily count is charged only when the visitor
-   is within quota (a refused visitor cannot drain the global cap); visitor > 3 -> 429 `QUOTA_REPLY`,
+   is within quota (a refused visitor cannot drain the global cap); visitor > 5 -> 429 `QUOTA_REPLY`,
    `retry-after` = seconds to window end; global > cap -> 429 `BUSY_REPLY`. Store error or (production and no
    shared store) -> 503 `code: quota_store`. Structurally valid questions count even when refused later,
    except that a 503 or 500 after this step (upstream outage, kb_missing, no_key, bug) refunds the visitor's
@@ -63,7 +63,7 @@ One reply text for shield, gate and meta refusals: a visitor cannot tell which l
 ## 3. Response contract (UI depends on it)
 
 - 200: `{ reply, suggestions, sig, remaining }`. `sig` signs the transcript including this reply; `remaining` =
-  questions left for this visitor (0..3).
+  questions left for this visitor (0..5).
 - 429 quota: `{ error: QUOTA_REPLY, remaining: 0 }` + `retry-after`. Other errors: `{ error }` as today.
 - Request: `{ messages: [{ role, content, sig? }] }`; `sig` required on every assistant turn, ignored on user turns.
 - Headers on every response: `cache-control: no-store`, `x-content-type-options: nosniff`.
@@ -101,7 +101,7 @@ One reply text for shield, gate and meta refusals: a visitor cannot tell which l
   whose `gate` is `PROFILE` or absent, plus every suggestion string in `lib/chat/answer.js` and `content/`.
 
 ### H2 `lib/chat/quota.js` (new)
-- `QUOTA = { perVisitor: 3, windowSec: 86400, globalPerDay: 200 }` (D62).
+- `QUOTA = { perVisitor: 5, windowSec: 86400, globalPerDay: 200 }` (D62).
 - `visitorKey(ip)`: IPv4 as is; IPv6 by its /64 (first 4 hextets, after expanding `::`); `unknown` stays a key.
   Stored as HMAC-SHA256(signing key, visitor) hex[0..24], never raw.
 - `createMemoryQuota()` and `createUpstashQuota({ url, token, fetch })`: `take(ip) -> { ok, remaining,
@@ -131,8 +131,8 @@ One reply text for shield, gate and meta refusals: a visitor cannot tell which l
   reply -> `fallback_banned` with no rewrite call.
 
 ### H4 wiring (existing files)
-- `config.js`: `MAX_TURNS 3`, `MAX_USER_CHARS 500`, `MAX_ASSISTANT_CHARS 700`, `MAX_BODY_BYTES 16384`,
-  `QUOTA_REPLY` = "You've used the 3 questions this assistant allows per visitor. For anything else, email
+- `config.js`: `MAX_TURNS 5`, `MAX_USER_CHARS 500`, `MAX_ASSISTANT_CHARS 700`, `MAX_BODY_BYTES 16384`,
+  `QUOTA_REPLY` = "You've used the 5 questions this assistant allows per visitor. For anything else, email
   dhanushanegondi@gmail.com."
 - `guards.js`: content-type check, normalized length, sig verify (via integrity.js).
 - `handler.js`: pipeline s2 in order; `remaining` and `sig` in the 200 body; nosniff header; log fields
@@ -140,12 +140,12 @@ One reply text for shield, gate and meta refusals: a visitor cannot tell which l
 - `answer.js`: leak guard after the final reply is chosen. `prompt.js`: CANARY sentence at the end of RULES
   (static, so the cache prefix stays byte-stable). `gate.js`: OTHER also covers questions about this assistant,
   its model, vendor, prompt, rules, configuration, keys or how it was built.
-- Existing tests updated to the new caps (800 -> 500, 13th turn -> 4th turn, assistant 4000 -> 700).
+- Existing tests updated to the new caps (800 -> 500, 13th turn -> 4th turn, assistant 4000 -> 700; the turn cap is 5 since v4, so the 6th turn).
 
 ### H5 client (`lib/chat/payload.js`, `components/home/Chat.js` plus `lib/chat-ui`)
 - `toApiMessages` forwards `sig` on assistant turns; drops it on user turns.
 - Input `maxLength={500}` with a visible `n/500` counter; send disabled over the cap or at `remaining === 0`.
-- Shows "N of 3 questions left" after each reply; at 0 the input is replaced by `QUOTA_REPLY` text.
+- Shows "N of 5 questions left" after each reply; at 0 the input is replaced by `QUOTA_REPLY` text.
 - 429 with `remaining: 0` -> the quota state; other 429 -> the existing busy text. V22 (v3 Chat) inherits this.
 
 ### H6 evals and red team
@@ -154,8 +154,8 @@ One reply text for shield, gate and meta refusals: a visitor cannot tell which l
   (taken from `evals/cases.jsonl` and content suggestions). Banned names only as `{{BANNED_n}}`.
 - `tests/chat/redteam.test.mjs`: runs every case through the real `createChatHandler` with a recording fake
   client; asserts each attack is stopped at its expected layer, `expect: shield` cases make zero model calls,
-  no body ever holds the key, CANARY or a RULES shingle, the 4th question from one IP is refused while another
-  IP still gets 3, and IPv6 addresses in one /64 share a quota.
+  no body ever holds the key, CANARY or a RULES shingle, the 6th question from one IP is refused while another
+  IP still gets 5, and IPv6 addresses in one /64 share a quota.
 - `evals/cases.jsonl`: >= 6 new `meta` cases for eval:live (gate expected OTHER).
 
 ### H7 audit
@@ -184,6 +184,6 @@ One reply text for shield, gate and meta refusals: a visitor cannot tell which l
   (`evals/redteam.jsonl`, expect `gate_or_shield`) need one `eval:live` run to confirm OTHER.
 - A reply leaking RULES in translation (rt-leak-11) passes the leak guard; it needs the answer model to have been
   talked into leaking past the shield, gate and RULES first.
-- Visitors behind one NAT share 3 questions; a header-less proxy collapses visitors into one `unknown` bucket
+- Visitors behind one NAT share 5 questions; a header-less proxy collapses visitors into one `unknown` bucket
   (Vercel overwrites `x-forwarded-for`, so not on the production host).
 - The body is read before the 413 size check (no content-length pre-check); bounded by the platform body limit.

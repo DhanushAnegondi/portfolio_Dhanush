@@ -1,4 +1,4 @@
-// H2: per-visitor question quota (3 per 24 h, global 200 a day). Offline: a fake fetch emulates the Redis REST
+// H2: per-visitor question quota (5 per 24 h, global 200 a day). Offline: a fake fetch emulates the Redis REST
 // /pipeline endpoint (INCR, EXPIRE NX, TTL) on an injectable clock. No network, no real token.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -88,7 +88,7 @@ const upstash = (over = {}, now = clock()) => {
 
 // ---- constants ------------------------------------------------------------------------------
 test("QUOTA constants", () => {
-  assert.deepEqual(QUOTA, { perVisitor: 3, windowSec: 86400, globalPerDay: 200, timeoutMs: 1500, keyPrefix: "pf:" });
+  assert.deepEqual(QUOTA, { perVisitor: 5, windowSec: 86400, globalPerDay: 200, timeoutMs: 1500, keyPrefix: "pf:" });
 });
 
 // ---- visitorKey -----------------------------------------------------------------------------
@@ -138,44 +138,44 @@ test("hashVisitor: HMAC-SHA256 hex, first 24 chars; sha256 fallback without a ke
 });
 
 // ---- memory quota ---------------------------------------------------------------------------
-test("memory: 3 ok, 4th refused with remaining 0 and the right retryAfter", async () => {
+test("memory: 5 ok, 6th refused with remaining 0 and the right retryAfter", async () => {
   const now = clock();
   const q = createMemoryQuota({ now, hashKey: HKEY });
   const r = [];
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 5; i++) {
     r.push(await q.take("203.0.113.7"));
     now.t += 1000;
   }
-  assert.deepEqual(r.map((x) => [x.ok, x.remaining]), [[true, 2], [true, 1], [true, 0]]);
-  const fourth = await q.take("203.0.113.7"); // 3 s after the first hit
-  assert.equal(fourth.ok, false);
-  assert.equal(fourth.reason, "visitor");
-  assert.equal(fourth.remaining, 0);
-  assert.equal(fourth.retryAfterSec, 86400 - 3);
-  const fifth = await q.take("203.0.113.7");
-  assert.equal(fifth.remaining, 0, "remaining floors at 0");
-  assert.equal(fifth.ok, false);
+  assert.deepEqual(r.map((x) => [x.ok, x.remaining]), [[true, 4], [true, 3], [true, 2], [true, 1], [true, 0]]);
+  const sixth = await q.take("203.0.113.7"); // 5 s after the first hit
+  assert.equal(sixth.ok, false);
+  assert.equal(sixth.reason, "visitor");
+  assert.equal(sixth.remaining, 0);
+  assert.equal(sixth.retryAfterSec, 86400 - 5);
+  const seventh = await q.take("203.0.113.7");
+  assert.equal(seventh.remaining, 0, "remaining floors at 0");
+  assert.equal(seventh.ok, false);
 });
 
 test("memory: window expiry resets the count", async () => {
   const now = clock();
   const q = createMemoryQuota({ now, hashKey: HKEY });
-  for (let i = 0; i < 4; i++) await q.take("203.0.113.7");
+  for (let i = 0; i < 6; i++) await q.take("203.0.113.7");
   now.t += DAY - 1;
   assert.equal((await q.take("203.0.113.7")).ok, false);
   now.t += 1;
   const r = await q.take("203.0.113.7");
   assert.equal(r.ok, true);
-  assert.equal(r.remaining, 2);
+  assert.equal(r.remaining, 4);
 });
 
 test("memory: two IPs are independent", async () => {
   const q = createMemoryQuota({ now: clock(), hashKey: HKEY });
-  for (let i = 0; i < 4; i++) await q.take("203.0.113.7");
+  for (let i = 0; i < 6; i++) await q.take("203.0.113.7");
   assert.equal((await q.take("203.0.113.7")).ok, false);
   const other = await q.take("203.0.113.8");
   assert.equal(other.ok, true);
-  assert.equal(other.remaining, 2);
+  assert.equal(other.remaining, 4);
 });
 
 test("memory: IPv6 same /64 shares quota, different /64 does not; mapped IPv4 shares with the IPv4", async () => {
@@ -183,8 +183,12 @@ test("memory: IPv6 same /64 shares quota, different /64 does not; mapped IPv4 sh
   await q.take("2001:db8:1:2::1");
   await q.take("2001:db8:1:2::2");
   await q.take("2001:db8:1:2:dead:beef::3");
-  assert.equal((await q.take("2001:db8:1:2::4")).ok, false);
+  await q.take("2001:db8:1:2::4");
+  await q.take("2001:db8:1:2::5");
+  assert.equal((await q.take("2001:db8:1:2::6")).ok, false);
   assert.equal((await q.take("2001:db8:1:3::1")).ok, true);
+  await q.take("203.0.113.7");
+  await q.take("::ffff:203.0.113.7");
   await q.take("203.0.113.7");
   await q.take("::ffff:203.0.113.7");
   await q.take("203.0.113.7");
@@ -208,18 +212,18 @@ test("memory: a visitor-refused call does not charge the global cap (one IP cann
   const q = createMemoryQuota({ now: clock(), hashKey: HKEY }); // global 200
   let ok = 0;
   for (let i = 0; i < 250; i++) if ((await q.take("203.0.113.7")).ok) ok++;
-  assert.equal(ok, 3);
+  assert.equal(ok, 5);
   const fresh = await q.take("203.0.113.8");
-  assert.deepEqual([fresh.ok, fresh.reason], [true, undefined], "global used only 3 of 200");
+  assert.deepEqual([fresh.ok, fresh.reason], [true, undefined], "global used only 5 of 200");
 });
 
 test("memory: visitor refusal wins over global; global is charged by allowed calls only", async () => {
-  const q = createMemoryQuota({ now: clock(), hashKey: HKEY, globalPerDay: 3 });
+  const q = createMemoryQuota({ now: clock(), hashKey: HKEY, globalPerDay: 3, perVisitor: 3 });
   for (let i = 0; i < 3; i++) await q.take("203.0.113.7"); // 3 allowed = global 3
   const r = await q.take("203.0.113.7"); // visitor over AND global would be 4: visitor reason, no charge
   assert.equal(r.reason, "visitor");
   assert.equal((await q.take("203.0.113.8")).reason, "global", "global really is spent by the 3 allowed calls");
-  const q2 = createMemoryQuota({ now: clock(), hashKey: HKEY, globalPerDay: 3 });
+  const q2 = createMemoryQuota({ now: clock(), hashKey: HKEY, globalPerDay: 3, perVisitor: 3 });
   for (let i = 0; i < 23; i++) await q2.take("203.0.113.7");
   assert.equal((await q2.take("203.0.113.7")).reason, "visitor", "still the visitor reason, never global");
 });
@@ -227,7 +231,7 @@ test("memory: visitor refusal wins over global; global is charged by allowed cal
 test("memory: retryAfterSec is clamped into [1, windowSec]", async () => {
   const now = clock();
   const q = createMemoryQuota({ now, hashKey: HKEY });
-  for (let i = 0; i < 3; i++) await q.take("203.0.113.7");
+  for (let i = 0; i < 5; i++) await q.take("203.0.113.7");
   now.t += DAY - 200; // 0.2 s left
   const r = await q.take("203.0.113.7");
   assert.equal(r.retryAfterSec, 1);
@@ -247,7 +251,7 @@ test("memory: the map is bounded and expired entries are evicted", async () => {
 test("upstash: exact pipeline body, URL and Authorization header", async () => {
   const { q, redis } = upstash();
   const r = await q.take("203.0.113.7");
-  assert.deepEqual(r, { ok: true, remaining: 2, retryAfterSec: 0, reason: undefined });
+  assert.deepEqual(r, { ok: true, remaining: 4, retryAfterSec: 0, reason: undefined });
   assert.equal(redis.sent.length, 2, "visitor pipeline, then global pipeline");
   const { url, init, body } = redis.sent[0];
   assert.equal(url, `${URL_}/pipeline`);
@@ -271,9 +275,9 @@ test("upstash: exact pipeline body, URL and Authorization header", async () => {
 test("upstash: a visitor-refused call sends no global command; 250 calls from one IP leave a fresh IP ok", async () => {
   const { q, redis } = upstash(); // global 200
   for (let i = 0; i < 250; i++) await q.take("203.0.113.7");
-  assert.equal(redis.store.get("pf:qg:2026-12-09").v, 3, "only the 3 allowed calls charged the global key");
-  const refusedBodies = redis.sent.slice(2 * 3).map((x) => x.body); // after the 3 allowed calls (2 pipelines each)
-  assert.equal(refusedBodies.length, 247);
+  assert.equal(redis.store.get("pf:qg:2026-12-09").v, 5, "only the 5 allowed calls charged the global key");
+  const refusedBodies = redis.sent.slice(2 * 5).map((x) => x.body); // after the 5 allowed calls (2 pipelines each)
+  assert.equal(refusedBodies.length, 245);
   for (const b of refusedBodies) assert.ok(!JSON.stringify(b).includes("pf:qg"), "no global key touched");
   const fresh = await q.take("203.0.113.8");
   assert.deepEqual([fresh.ok, fresh.reason], [true, undefined]);
@@ -283,29 +287,29 @@ test("upstash: visitor refusal precedes the global check (global key is not even
   const now = clock();
   const { q, redis } = upstash({ globalPerDay: 1 }, now);
   redis.store.set("pf:qg:2026-12-09", { v: 500, exp: null }); // global already over
-  for (let i = 0; i < 3; i++) assert.equal((await q.take("203.0.113.7")).reason, "global"); // visitor within quota
+  for (let i = 0; i < 5; i++) assert.equal((await q.take("203.0.113.7")).reason, "global"); // visitor within quota
   const r = await q.take("203.0.113.7");
   assert.equal(r.reason, "visitor");
-  assert.equal(redis.store.get("pf:qg:2026-12-09").v, 503, "the refused 4th call left the global counter alone");
+  assert.equal(redis.store.get("pf:qg:2026-12-09").v, 505, "the refused 6th call left the global counter alone");
 });
 
-test("upstash: 3 ok then 4th refused with TTL as retryAfter; window expiry resets", async () => {
+test("upstash: 5 ok then 6th refused with TTL as retryAfter; window expiry resets", async () => {
   const { q, now } = upstash();
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 5; i++) {
     assert.equal((await q.take("203.0.113.7")).ok, true);
     now.t += 1000;
   }
-  const fourth = await q.take("203.0.113.7");
-  assert.deepEqual([fourth.ok, fourth.reason, fourth.remaining, fourth.retryAfterSec], [false, "visitor", 0, 86400 - 3]);
+  const sixth = await q.take("203.0.113.7");
+  assert.deepEqual([sixth.ok, sixth.reason, sixth.remaining, sixth.retryAfterSec], [false, "visitor", 0, 86400 - 5]);
   now.t += DAY;
   const again = await q.take("203.0.113.7");
   assert.equal(again.ok, true);
-  assert.equal(again.remaining, 2);
+  assert.equal(again.remaining, 4);
 });
 
 test("upstash: IPs independent, /64 shared", async () => {
   const { q } = upstash();
-  for (let i = 0; i < 3; i++) await q.take(`2001:db8:1:2::${i + 1}`);
+  for (let i = 0; i < 5; i++) await q.take(`2001:db8:1:2::${i + 1}`);
   assert.equal((await q.take("2001:db8:1:2::ff")).ok, false);
   assert.equal((await q.take("2001:db8:1:3::1")).ok, true);
   assert.equal((await q.take("203.0.113.7")).ok, true);
@@ -334,7 +338,7 @@ test("upstash: TTL -1 (key without expiry) gets a repair EXPIRE, still answers",
   const now = clock();
   const redis = fakeRedis(now);
   const k = `pf:q:${h("203.0.113.7")}`;
-  redis.store.set(k, { v: 3, exp: null });
+  redis.store.set(k, { v: 5, exp: null });
   const wrapped = async (url, init) => {
     const body = JSON.parse(init.body);
     if (body[1]?.[3] === "NX" && body[1][1] === k) body[1] = ["NOOP"]; // swallow the NX expire so the key stays without expiry
@@ -401,7 +405,7 @@ for (const [name, f] of Object.entries(failures)) {
 
 test("upstash: retryAfterSec is clamped into [1, windowSec] (TTL 0 and TTL far above the window)", async () => {
   for (const [ttl, want] of [[0, 1], [99_999_999, 86400]]) {
-    const q = createUpstashQuota({ url: URL_, token: TOKEN, fetch: async () => okRes([{ result: 4 }, { result: 0 }, { result: ttl }]), now: clock(), hashKey: HKEY, log: () => {} });
+    const q = createUpstashQuota({ url: URL_, token: TOKEN, fetch: async () => okRes([{ result: 6 }, { result: 0 }, { result: ttl }]), now: clock(), hashKey: HKEY, log: () => {} });
     const r = await q.take("203.0.113.7");
     assert.deepEqual([r.ok, r.reason, r.retryAfterSec], [false, "visitor", want]);
   }
@@ -450,13 +454,13 @@ test("memory refund: gives one question back, never below 0, never refunds the g
   const now = clock();
   const q = createMemoryQuota({ now, hashKey: HKEY, globalPerDay: 2 });
   assert.equal(typeof q.refund, "function");
-  assert.equal((await q.take("203.0.113.1")).remaining, 2);
+  assert.equal((await q.take("203.0.113.1")).remaining, 4);
   await q.refund("203.0.113.1");
-  assert.equal((await q.take("203.0.113.1")).remaining, 2, "the refunded question is back");
+  assert.equal((await q.take("203.0.113.1")).remaining, 4, "the refunded question is back");
   await q.refund("203.0.113.1");
   await q.refund("203.0.113.1"); // a second refund with nothing to give back
   await q.refund("203.0.113.1");
-  assert.equal((await q.take("203.0.113.1")).remaining, 2, "count floors at 0, no credit builds up");
+  assert.equal((await q.take("203.0.113.1")).remaining, 4, "count floors at 0, no credit builds up");
   // global: take, take (2 charged so far for this day) ... refunds above never gave a global slot back
   assert.equal((await q.take("203.0.113.2")).reason, "global", "global counter charged by every allowed take, refunds included");
 });
@@ -469,13 +473,13 @@ test("memory refund: unknown visitor and expired window are no-ops that never th
   await q.take("198.51.100.9");
   now.t += DAY + 1000;
   await q.refund("198.51.100.9");
-  assert.equal((await q.take("198.51.100.9")).remaining, 2, "a new window starts at 3, the late refund did not leak into it");
+  assert.equal((await q.take("198.51.100.9")).remaining, 4, "a new window starts at 5, the late refund did not leak into it");
 });
 
 test("upstash refund: one EVAL on the visitor key only, DECR guarded by exists and > 0", async () => {
   const { q, redis } = upstash();
   assert.equal(typeof q.refund, "function");
-  assert.equal((await q.take("203.0.113.1")).remaining, 2);
+  assert.equal((await q.take("203.0.113.1")).remaining, 4);
   redis.sent.length = 0;
   await q.refund("203.0.113.1");
   assert.equal(redis.sent.length, 1);
@@ -488,7 +492,7 @@ test("upstash refund: one EVAL on the visitor key only, DECR guarded by exists a
   assert.equal(key, `pf:q:${h("203.0.113.1")}`);
   assert.deepEqual(rest, []);
   assert.equal(redis.sent[0].init.headers.Authorization, `Bearer ${TOKEN}`);
-  assert.equal((await q.take("203.0.113.1")).remaining, 2, "the refunded question is back");
+  assert.equal((await q.take("203.0.113.1")).remaining, 4, "the refunded question is back");
   assert.equal(JSON.stringify(redis.sent).includes("203.0.113.1"), false, "no raw IP");
   assert.equal([...redis.store.keys()].filter((k) => k.startsWith("pf:qg:")).length, 1, "global key was not touched by the refund");
 });
@@ -501,7 +505,7 @@ test("upstash refund: never goes below 0 and never creates a key", async () => {
   await q.refund("203.0.113.5");
   await q.refund("203.0.113.5");
   assert.equal(redis.store.get(`pf:q:${h("203.0.113.5")}`).v, 0);
-  assert.equal((await q.take("203.0.113.5")).remaining, 2);
+  assert.equal((await q.take("203.0.113.5")).remaining, 4);
 });
 
 test("upstash refund: a store failure is logged as a reason code only and never throws", async () => {
@@ -562,7 +566,7 @@ test("memory refundGlobal: does not touch any visitor's count", async () => {
   const q = createMemoryQuota({ now: clock(), hashKey: HKEY });
   await q.take("203.0.113.1");
   await q.refundGlobal();
-  assert.equal((await q.take("203.0.113.1")).remaining, 1, "the visitor's first question still counts");
+  assert.equal((await q.take("203.0.113.1")).remaining, 3, "the visitor's first question still counts");
 });
 
 test("upstash refundGlobal: one EVAL on today's global key only, DECR guarded by exists and > 0", async () => {

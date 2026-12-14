@@ -2,44 +2,55 @@
 slug: rocket-cdm
 kind: experience
 sources:
-  - owner-notes:rocket-kb-03
-  - owner-notes:rocket-kb-04
-  - owner-notes:rocket-kb-05
-  - owner-notes:rocket-kb-10
-  - owner-notes:rocket-grounding-contract
-  - owner-notes:master-profile
+  - owner-notes:foundation-rocket-overview
+  - owner-notes:foundation-rocket-bullets
+  - owner-notes:foundation-rocket-stack
+  - owner-notes:foundation-rocket-projects-rk-p-009
+  - owner-notes:foundation-profile-timeline
+  - owner-notes:foundation-ai-context
+  - owner-notes:foundation-known-conflicts
+  - owner-notes:foundation-base-resume-databricks
   - owner-notes:experience-scope
   - docs/v3/decisions.tsv (D49, D50)
-  - drive:Experience_KB_foundation/profile/timeline.md
 ---
 
-# Rocket Companies, Core Digital Media (Sep 2024 to Sep 2025)
+# Rocket Companies, Core Digital Media (Nov 2024 to Sep 2025)
 
-## The job
-- Employer: Rocket Companies, in the Core Digital Media (CDM) BI and data engineering team.
-- Title: Data Engineer. Dates: Sep 2024 to Sep 2025.
-- Products: QuickenLoans (mortgage), Rocket Mortgage, Money.
-- Business: a consumer lands on QuickenLoans or Money, fills out a form, which generates an inquiry. An inquiry converts to a lead, and a lead generates revenue. Marketing spend is measured against lead quality and close rate.
-- The data he handled: leads and inquiries, form completion, marketing spend, clicks, impressions and conversions, creative verticals and media sub-types, browser and session events.
-- Consumers of the output: finance, marketing, BI and reporting, web engineering and DBA teams.
+## Role at a glance
+- Employer: Core Digital Media (CDM), part of Rocket Companies, in the CDM BI and data engineering team. Brands: QuickenLoans, Rocket Mortgage, Money.
+- Title: Data Engineer. Dates: Nov 2024 to Sep 2025. Los Angeles area, hybrid (three days on site).
 
-## What he built and ran
-- Designed and implemented production Airflow DAGs, including a config-driven template DAG that generates SQL at runtime from a JSON config so each new partner file feed is configuration, not new code.
-- Python preprocessing and API scripts that download, clean and load partner data into the EDW and Snowflake. Checks in the DAGs cover duplicates, nulls, dates and headers. Bad records go to exception tables with failure metadata.
-- Snowflake functions, tasks, streams, stored procedures and views. Heavy Power BI reads were moved onto pre-aggregated warehouse views instead of user and session level raw reads.
-- An AWS event pipeline: API Gateway, Lambda, EventBridge, Kinesis, Firehose into Snowflake, with S3 as a backup for events that failed to load. He used Terraform to provision Kinesis and Firehose for one partner integration.
-- Python code that pulls data from BigQuery into Snowflake, and a Kafka producer with SASL authentication.
-- A move of Snowflake service-user authentication from passwords to personal access tokens fetched from AWS Secrets Manager at run time. He updated the shared database utilities to use it.
-- Impact analysis and a rollback plan for an Oracle to Postgres migration across views, procedures, streams, DAGs, SQL, Python scripts and Power BI. He ran side-by-side parallel processing checks during the migration.
-- Source-to-target comparison jobs in Airflow, and alerting through an internal data-quality monitoring tool for CDC mismatches, long-running DAGs, Power BI SLA breaches and DAG failures, with email and PagerDuty routing.
-- He contributed to an automated regression test suite (SQL-based, process-trigger and API reconciliation tests). It was wired into GitLab CI/CD as a merge gate, with results stored in an audit table.
-- A redesign of the Meta conversion upload from several lifecycle uploads to one inquiry upload with a lookback window.
-- Supported the EDW marketing cost pipelines across ad platforms and affiliates, including the cost-model calculation framework.
-- Built Power BI reports and Report Builder assets, and checked outputs at field level and aggregate level after the migration.
+## Business context
+- A consumer lands on QuickenLoans or Money, fills out a form, and that creates an inquiry. An inquiry converts to a lead, and a lead produces revenue. Marketing spend is measured against lead quality and close rate.
+- The warehouse held leads and inquiries, marketing spend, clicks and conversions, and browser, session and click events.
+- The work mixed business-as-usual production support with project delivery. A data failure reported by the business (missing leads, a cost mismatch, a stale table) was a Tier 1 incident. Recurring failures became permanent checks, alerts or regression tests.
 
-## Number recorded for this role
-- 10+ Airflow DAGs designed and implemented (source: the Rocket scale-and-metrics note; the Drive company bullets agree).
-- This is the only figure stated for the role. Other figures in the source notes are not part of the public record, so the site and the chatbot do not state them.
+## Platform and architecture
+- Airflow on EC2 (dev, QA, prod), Snowflake as the warehouse, AWS for transport and landing, Python and SQL for ingestion and transformation, Power BI on a semantic layer. The Snowflake estate was roughly 15 TB across about 600 tables.
+- Shared internal libraries (SQL execution, source-to-target checks, JSON flattening, alerting) were the building blocks of every DAG.
+- Sources: browser events, partner files and APIs, ad platforms and affiliates, Oracle and PostgreSQL change data capture, and BigQuery (Google Analytics and external data).
+
+## Main projects
+- Browser-event pipeline. API Gateway, an intake Kinesis stream, an EventBridge pipe running a Lambda schema validator, a validated Kinesis stream and Firehose into Snowflake. He owned the validator, the S3 failure backup, the dedupe SQL and the alerting for the click and form stream. New event types need a schema registered in S3, not a code change. Delivery to Snowflake raw is under 2 minutes in normal conditions (measured end to end). The events platform as a whole carried 5+ TB per day, which is platform-wide transit and not the volume of the stream he validated (millions of events a day).
+- Config-driven partner file ETL. A template Airflow DAG generates SQL at runtime from a JSON config, so a new partner file feed is a config file. Onboarding a new loan servicer or credit bureau went from 10 days to under 24 hours (engineering build, test and review time). Checks cover duplicates, nulls, dates and headers, and bad records go to exception tables with failure metadata. He designed and ran 10+ production Airflow DAGs, plus a backfill DAG that runs a SQL file.
+- Power BI and pre-aggregated views. Pre-aggregated Google Analytics views in Import mode took BI query time from 45 seconds to 3 seconds and refresh SLA adherence from 85% to 99%. He delivered 20+ Power BI reports and Report Builder assets for finance, marketing and BI.
+- Google Cloud ingestion. A Python extract pulls Google Analytics events from BigQuery into Snowflake on a rolling 3-day window and loads by delete-and-insert per date, so a rerun is safe. Cloud Storage is the landing layer for external data. Google Tag Manager triggers decide when events fire. Google Search Console is on his platform list for this work, and no further detail is recorded. He also used BigQuery SQL to pull external data into Snowflake.
+- Regression gate. He wrote SQL test cases (data quality, null checks, comparisons against approved baselines) and the GitLab merge-gate integration for the team's regression framework. Scoped runs finish in 3-5 minutes against 30+ minutes for the full suite.
+- Oracle to PostgreSQL migration. Impact analysis across views, procedures, streams, DAGs, SQL, Python and Power BI, a rollback plan, and side-by-side parallel runs. Changes were staged for 7 days in QA or in parallel before cutover.
+- Snowflake token authentication. Service users moved from passwords to personal access tokens fetched from AWS Secrets Manager at run time, through the shared database utilities.
+- Marketing integrations. A Kafka producer with SASL authentication for the real-time pricing team's 30-minute classification file, a redesigned Meta conversion upload (one upload per inquiry), Optimizely payloads, and Terraform for a partner integration (environment setup from 3 days to under 6 hours).
+- Reliability. Incident MTTR fell 50% on credit bureau feeds (that feed family only) with dead-letter handling, idempotency safeguards, replay logic, CloudWatch monitoring and Athena triage. He also supported the marketing cost pipelines (16+ cost domains, seven cost models). The cost-calculation engine is a shared framework he did not write.
+- Java and Spark batch jobs. A separate workstream outside the marketing platform: cleanse, enrich and materialize loan servicing and payment data. Spark job runtimes fell 35% (wall-clock, same job and input) after he sized shuffle partitions away from the default and repartitioned on the join key.
+
+## Production AI and ML data work
+- Slack assistant: launched a Strands-based Slack assistant using RAG over runbooks and incident tickets to trace missing partner files, resolving 41% of routine data questions without escalation and tracking answer accuracy in weekly reviews.
+- Training datasets: built curated Snowflake browser-event training datasets with versioned schemas and point-in-time features, adopted by marketing data science and cutting conversion-model feature preparation from five days to one.
+- No design note, model name, vector store, evaluation set or code is recorded for them, so nothing beyond this wording is stated.
+
+## Production practice
+- Changes went in as a merge request after dev and QA runs, with one approval from a senior engineer or the team lead. Shared SQL repos passed GitLab CI and the regression gate. Reviews checked rerun safety (delete then insert on a key), bounded date windows and join fan-out. Loads are idempotent.
+- Alerts for DAG failures, CDC mismatches, long-running DAGs and Power BI SLA breaches went by email and PagerDuty to a weekly Tier 1 on-call rotation he took part in.
 
 ## Stack
-- Airflow, Snowflake, SQL, Python, Linux, GitLab, Jenkins, Docker, AWS (EC2, S3, Kinesis, Firehose, Lambda, API Gateway, EventBridge, Secrets Manager, DMS), PostgreSQL, Kafka, BigQuery and Cloud Storage, Power BI and Report Builder.
+- Airflow, Snowflake, Python, SQL, Power BI and Report Builder, AWS (EC2, S3, Kinesis, Firehose, Lambda, API Gateway, EventBridge, CloudWatch, Athena, DynamoDB, DMS, Secrets Manager, IAM), Terraform, Docker, GitLab, Jenkins, Kafka, BigQuery, Cloud Storage, Google Analytics, Google Tag Manager, Google Search Console, Oracle and PostgreSQL, Java and Spark for one batch workstream, Linux.
+- Slack assistant tooling: AWS Strands Agents.

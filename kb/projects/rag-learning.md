@@ -7,6 +7,8 @@ sources:
   - owner-notes:rag-learning-experience-copilot-readme
   - owner-notes:rag-learning-experience-copilot-eval-results-live-20261112t004700z
   - docs/redesign/SPEC.md
+  - owner-notes:foundation-base-resume-databricks
+  - owner-notes:foundation-ai-context
 ---
 
 # RAG_Learning: corrective-rag and experience-copilot
@@ -31,6 +33,11 @@ sources:
 - The repo states the tool is for drafting and practice, not for reading answers verbatim in an interview.
 - One live evaluation run, 2026-11-12, over 17 questions (proof RAG_Learning/experience-copilot/eval/results/live_20261112T004700Z.json): attribution errors, length compliance and coverage accuracy came out clean in that run. Grounding was not judged in that run.
 - The questions were written against a small personal corpus by the same author, so this shows the mechanics work, not that answers are good.
+
+## Experience Copilot design claims
+- A self-correcting RAG system on a LangGraph state machine that grades retrieved chunks for relevance and rewrites weak queries, using an acyclic graph design to guarantee termination.
+- Relevance grading went from N sequential LLM calls to about one through parallel chunk evaluation and model tiering, and provenance markers embedded at ingestion prevent cross-source hallucination.
+- The repo holds one live run (above) and no measurement of the grading change, so no number is attached.
 
 ## Relation to this site's assistant
 - The same grounding idea (answer only from the owner's documents, say so when they do not cover a question) is how this site's assistant works. This site's assistant is a separate build and does not use these two projects' code.

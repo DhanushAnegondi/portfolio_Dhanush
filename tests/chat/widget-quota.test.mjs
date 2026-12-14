@@ -10,13 +10,13 @@ import { QUOTA } from "../../lib/chat/quota.js";
 
 test("constants", () => {
   assert.equal(MAX_CHARS, 500);
-  assert.equal(QUESTIONS, 3);
+  assert.equal(QUESTIONS, 5);
   assert.equal(COUNTER_NEAR, 450);
 });
 
 test("remainingLabel: plural, singular, zero, unknown", () => {
-  assert.equal(remainingLabel(3), "3 of 3 questions left");
-  assert.equal(remainingLabel(2), "2 of 3 questions left");
+  assert.equal(remainingLabel(5), "5 of 5 questions left");
+  assert.equal(remainingLabel(2), "2 of 5 questions left");
   assert.equal(remainingLabel(1), "1 question left");
   assert.equal(remainingLabel(0), "No questions left");
   assert.equal(remainingLabel(null), "");
@@ -68,7 +68,7 @@ test("applyResponse 429 with remaining 0 -> quota state using the body text", ()
 test("applyResponse 429 quota without body text falls back to the local quota text", () => {
   const s = applyResponse(429, { remaining: 0 });
   assert.equal(s.kind, "quota");
-  assert.match(s.text, /3 questions/);
+  assert.match(s.text, /5 questions/);
   assert.match(s.text, /dhanushanegondi@gmail\.com/);
 });
 
@@ -99,7 +99,7 @@ test("hint: a fresh 0 locks; a fresh non-zero never grants anything; stale or ju
   assert.equal(readHint(makeHint(0, null, now), now + 1000), 0);
   assert.equal(readHint(makeHint(2, null, now), now + 1000), 2);
   assert.equal(readHint(makeHint(0, null, now), now + 86_400_001), null);
-  for (const junk of [null, "", "x", "{}", '{"remaining":-1,"at":1}', '{"remaining":4,"at":1}', '{"remaining":0}']) {
+  for (const junk of [null, "", "x", "{}", '{"remaining":-1,"at":1}', '{"remaining":6,"at":1}', '{"remaining":0}']) {
     assert.equal(readHint(junk, now), null, String(junk));
   }
 });

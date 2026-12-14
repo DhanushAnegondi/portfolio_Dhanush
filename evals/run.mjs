@@ -18,7 +18,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import {
-  ROOT, CALIBRATION_PATH, COVERAGE_PATH, loadCases, loadAnswers, loadKbModule, scriptedClient, forceFirstDraft,
+  ROOT, CALIBRATION_PATH, COVERAGE_PATH, retrievalProblems, loadCases, loadAnswers, loadKbModule, scriptedClient, forceFirstDraft,
   runCase, toMessages, caseGate, gateMetrics, GATE_IMPL, gitInfo, sha256, summarize, coverage, CAPS, acceptanceA7,
 } from "./harness.mjs";
 import { grade, FAMILIES, JUDGE_MODEL, JUDGE_RUBRICS, runJudge, calibrate, LENGTH_IMPL } from "./graders.mjs";
@@ -407,7 +407,7 @@ if (flag("live")) {
   const calibrationCount = readFileSync(CALIBRATION_PATH, "utf8").trim().split("\n").length;
   const broken = flag("broken-graders");
   const run = await offline({ cases, answers, probes, kb, disable: broken ? FAMILIES : [] });
-  const problems = selfCheckVerdict(run);
+  const problems = [...selfCheckVerdict(run), ...retrievalProblems(cases, kb)];
   const summary = summarize(run.goodResults, cases);
   const cov = coverage(cases, items);
   const cost = estimateCost({ cases, kbChars: kb.text.length, calibrationCount });

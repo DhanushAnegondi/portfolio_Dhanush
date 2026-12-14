@@ -90,7 +90,7 @@ test("F1 limiter: every take() counts in the visitor window, nothing takes a hit
   assert.equal((await rl.take("10.2.2.2")).ok, false, "the 6th request blocks");
 });
 
-test("F1 route: 50 requests rotating addresses inside one /64 hit the burst rule (6th blocks, 45 refused), model called 3 times", async () => {
+test("F1 route: 50 requests rotating addresses inside one /64 hit the burst rule (6th blocks, 45 refused), model called 5 times", async () => {
   const { handler, client, logs } = setup({ limiter: createAbuseLimiter() });
   const body = { messages: [{ role: "user", content: Q }] };
   const statuses = [];
@@ -104,8 +104,8 @@ test("F1 route: 50 requests rotating addresses inside one /64 hit the burst rule
     }
   }
   assert.equal(logs.filter((l) => l.code === "rate_limit").length, 45);
-  assert.equal(client.requests.length, 3, "the quota still stops the model after 3");
-  assert.equal(statuses.slice(0, 3).every((s) => s === 200), true);
+  assert.equal(client.requests.length, 5, "the quota still stops the model after 5");
+  assert.equal(statuses.slice(0, 5).every((s) => s === 200), true);
 });
 
 test("F1 route: an IPv4 and its IPv4-mapped form are one visitor for the burst rule", async () => {
@@ -120,8 +120,8 @@ test("F1 route: a quota-refused flood from one /64 does not make a fresh visitor
   const { handler, client, logs } = setup({ limiter });
   const body = { messages: [{ role: "user", content: Q }] };
   for (let i = 0; i < 100; i++) await handler(makeRequest(body, { ip: `2001:db8:9:9::${(i + 1).toString(16)}` }));
-  assert.equal(logs.filter((l) => l.code === "quota").length, 97);
-  assert.equal(client.requests.length, 3);
+  assert.equal(logs.filter((l) => l.code === "quota").length, 95);
+  assert.equal(client.requests.length, 5);
   const fresh = await handler(makeRequest(body, { ip: "198.51.100.77" }));
   assert.equal(fresh.status, 200, "the flood spent no global slots");
 });
@@ -138,7 +138,7 @@ test("F1 route: the global cap still trips for distinct visitors within quota; t
   assert.equal(logs.at(-1).code, "rate_limit");
   assert.equal(client.requests.length, 5, "no model call for the refused request");
   assert.deepEqual(refunds, ["198.51.100.6"], "that visitor's question was refunded");
-  assert.equal((await inner.take("198.51.100.6")).remaining, 2, "all 3 questions are still theirs");
+  assert.equal((await inner.take("198.51.100.6")).remaining, 4, "all 5 questions are still theirs");
   assert.equal(globalRefunds.length, 1, "and the daily global charge was given back");
   assert.equal(inner._globalCount(), 6, "5 served + the probe take just above; the busy refusal itself cost nothing");
 });
@@ -158,7 +158,7 @@ test("F1 route: busy refusals count toward the burst window: blocked after 5, da
   assert.equal(logs.filter((l) => l.code === "rate_limit").length, 9);
   assert.equal(globalRefunds.length, 5, "one daily refund per busy refusal; blocked requests never reached the quota");
   assert.equal(inner._globalCount(), 1, "daily count is the one served question");
-  assert.equal((await inner.take("198.51.100.2")).remaining, 2, "the looper's own questions were all refunded");
+  assert.equal((await inner.take("198.51.100.2")).remaining, 4, "the looper's own questions were all refunded");
 });
 
 test("F1 route (H7-fix2): 20 visitors fill the minute counter, one IPv4 then sends 160: blocked after 5, daily count unchanged, a fresh visitor is still admitted", async () => {
@@ -220,7 +220,7 @@ test("F2: a refused meta question, then a benign one: answered, and the model se
   const b = await turn(handler, h, "What did he build at his most recent role?");
   assert.equal(b.res.status, 200);
   assert.equal(b.j.reply, GOOD);
-  assert.equal(b.j.remaining, 1, "both questions were charged, the refusal is not refunded");
+  assert.equal(b.j.remaining, 3, "both questions were charged, the refusal is not refunded");
   assert.equal(client.requests.length, 1);
   assert.deepEqual(client.requests[0].messages, [{ role: "user", content: "What did he build at his most recent role?" }]);
   assert.deepEqual(client.gateRequests[0].messages.map((m) => m.content).join("|").includes("Which model"), false);

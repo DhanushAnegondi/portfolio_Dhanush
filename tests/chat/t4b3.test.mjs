@@ -82,9 +82,11 @@ test("a possessive inside a name splits it: Indiana University's HuBMAP program"
   assert.equal(real("He built crosswalks for Globex Corporation's HuBMAP program.").ok, false);
 });
 
+// v4: "Google" is now in the KB (Google Analytics, Google Cloud at Rocket), so a mention outside an employment pattern
+// is a known name and cannot be flagged. Fixture name is Airbnb, absent from KB_TEXT (case-insensitive, checked 2026-12-14).
 test("T4c: the exemption covers only the denial span; another mention of the name is checked on its own", () => {
   const rest = "His employers were Rocket Companies, Indiana University and Cognizant.";
-  assert.equal(real(`He hasn't worked at Google; Google ads are a different business. ${rest}`).ok, false); // costs a rewrite on purpose
-  assert.equal(real("He hasn't worked at Google, and he worked at Google on ads.").ok, false);
-  assert.equal(real("Google isn't one of his employers, and Google hired him.").ok, false);
+  assert.equal(real(`He hasn't worked at Airbnb; Airbnb ads are a different business. ${rest}`).ok, false); // costs a rewrite on purpose
+  assert.equal(real("He hasn't worked at Airbnb, and he worked at Airbnb on ads.").ok, false);
+  assert.equal(real("Airbnb isn't one of his employers, and Airbnb hired him.").ok, false);
 });

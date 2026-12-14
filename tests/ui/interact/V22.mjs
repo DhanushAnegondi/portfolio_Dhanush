@@ -37,7 +37,7 @@ const snap = () =>
       sendDisabled: d && d.querySelector('button[aria-label="Send question"]') ? d.querySelector('button[aria-label="Send question"]').disabled : null,
       left: d && d.querySelector('[data-chat-left]') ? d.querySelector('[data-chat-left]').innerText : null,
       status: d && d.querySelector('[data-chat-status]') ? d.querySelector('[data-chat-status]').innerText : null,
-      statusAnimated: d && d.querySelector('[data-chat-status]') ? getComputedStyle(d.querySelector('[data-chat-status]')).animationName : null,
+      statusAnimated: d && d.querySelector('[data-chat-status] .chat-active') ? getComputedStyle(d.querySelector('[data-chat-status] .chat-active')).animationName : null,
       quota: d && d.querySelector('[data-chat-quota]') ? d.querySelector('[data-chat-quota]').innerText : null,
       hasInput: !!i,
       turns,
@@ -171,12 +171,12 @@ function run(state, viewport, theme, motion) {
   s = snap();
   check(state, "palette-text-prefilled", s.value === "what does he build" && s.calls === 0, s.value);
 
-  // 4. Send (fake fetch, slow): status caption while pending, then the reply, signed turn, suggestions, N of 3 left.
+  // 4. Send (fake fetch, slow): status caption while pending, then the reply, signed turn, suggestions, N of 5 left. The mock answers JSON (no stream events), so only the first step, "Reading your question", shows; the active step pulses unless motion is reduced.
   setNext(`() => ({ status: 200, body: { reply: 'Mock reply.', suggestions: ['Mock next?'], sig: 'v1.mock', remaining: 2 }, delay: 700 })`);
   ab(session, ["press", "Enter"]);
   wait(250);
   s = snap();
-  check(state, "status-caption-while-pending", s.status === "Writing an answer" && s.statusAnimated === "none", [s.status, s.statusAnimated]);
+  check(state, "status-caption-while-pending", s.status === "Reading your question" && s.statusAnimated === (reduced ? "none" : "chat-pulse"), [s.status, s.statusAnimated]);
   check(state, "send-disabled-while-pending", s.sendDisabled === true);
   wait(900);
   s = snap();
@@ -184,7 +184,7 @@ function run(state, viewport, theme, motion) {
   check(state, "one-request-to-api-chat", c1.length === 1 && c1[0].url === "/api/chat" && c1[0].method === "POST", c1.map((c) => c.url));
   check(state, "request-body-has-only-the-question", JSON.stringify(c1[0].body) === JSON.stringify({ messages: [{ role: "user", content: "what does he build" }] }), c1[0].body);
   check(state, "reply-shown-and-status-gone", s.turns.at(-1).text === "Mock reply." && s.status === null, s.turns.at(-1));
-  check(state, "questions-left-label", s.left === "2 of 3 questions left", s.left);
+  check(state, "questions-left-label", s.left === "2 of 5 questions left", s.left);
   check(state, "api-suggestions-replace-defaults", JSON.stringify(s.suggestions) === JSON.stringify(["Mock next?"]), s.suggestions);
   check(state, "no-real-network-request", s.apiResources === 0, s.apiResources);
   if (state === "d1440-dark" || state === "m390-light") shot(state, "reply");
@@ -227,11 +227,11 @@ function run(state, viewport, theme, motion) {
   check(state, "busy-429-points-to-email", s.turns.at(-1).kind === "error" && s.mailto === 1 && s.retry.length === 1, [s.mailto, s.retry]);
 
   // 8. Quota (429 with remaining 0): the input is replaced by the quota text with the email link.
-  setNext(`() => ({ status: 429, body: { error: "You've used the 3 questions this assistant allows per visitor. For anything else, email dhanushanegondi@gmail.com.", remaining: 0 }, delay: 0 })`);
+  setNext(`() => ({ status: 429, body: { error: "You've used the 5 questions this assistant allows per visitor. For anything else, email dhanushanegondi@gmail.com.", remaining: 0 }, delay: 0 })`);
   ev(`document.querySelector('[data-turn="error"] button').click(); 1`);
   wait(300);
   s = snap();
-  check(state, "quota-replaces-input", !s.hasInput && /used the 3 questions/.test(s.quota || "") && s.mailto >= 1, [s.hasInput, s.quota]);
+  check(state, "quota-replaces-input", !s.hasInput && /used the 5 questions/.test(s.quota || "") && s.mailto >= 1, [s.hasInput, s.quota]);
   check(state, "quota-no-retry-no-suggestions", s.retry.length === 0 && s.suggestions.length === 0, [s.retry, s.suggestions]);
   if (state === "m390-dark") shot(state, "quota");
   check(state, "hint-locks-future-opens", ev(`JSON.stringify(localStorage.getItem('pf-chat-remaining'))`).includes('"remaining":0'));

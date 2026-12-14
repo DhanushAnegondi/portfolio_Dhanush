@@ -265,4 +265,39 @@
       text-decoration-color: var(--accent);
     }
   }
+
+  /* Chat steps (DESIGN.md Chat panel). A new step fades up 4px once; the active step's text pulses in
+     opacity. Both use motion tokens (--dur-2, --dur-5); under reduced motion the animation is removed and
+     the text is the same. */
+  .chat-step {
+    animation: chat-step-in var(--dur-2) var(--ease-out) both;
+  }
+  .chat-active {
+    animation: chat-pulse var(--dur-5) var(--ease-in-out) infinite alternate;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chat-step,
+    .chat-active {
+      animation: none;
+    }
+  }
+}
+
+@keyframes chat-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes chat-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
 }

@@ -3,6 +3,9 @@
 //   - a banned name or banned source-tree path in kb/ or content/
 //   - the retired pseudonym (see lib/chat/banned.js) in kb/ or content/
 //   - a kb/*.md file (except PROVENANCE.md) without a non-empty `sources:` frontmatter list
+//   - a kb/stories/**/*.md file (the retrieval corpus) without the 6 frontmatter keys (slug, kind, role, title, tags,
+//     sources), with a kind outside story|project, a role outside the allowed set, a slug that is not kebab-case or
+//     is used twice, empty tags, or without the 4 sections (Summary, How it worked, Result, Details)
 //   - a PROVENANCE.md table row without a source path
 //   - in content/work/*.md: a frontmatter `reading` that is not a verbatim substring of its Evidence row's
 //     Measured cell, or unbalanced [-old-] / [+new+] markers in a Measured cell
@@ -151,8 +154,45 @@ function checkEvidence(text, rel, errors) {
   }
 }
 
+// kb/stories/**: the retrieval corpus (docs/v4/SPEC.md "KB layout"). `slugs` maps slug -> first file, for duplicates.
+const STORY_ROLES = new Set(["current-role", "rocket-cdm", "indiana-university-hubmap", "cognizant-etrade", "projects"]);
+const STORY_KINDS = new Set(["story", "project"]);
+const STORY_KEYS = ["slug", "kind", "role", "title", "tags", "sources"];
+const STORY_SECTIONS = ["Summary", "How it worked", "Result", "Details"];
+
+function checkStory(text, rel, errors, slugs) {
+  if (!text.startsWith("---\n")) return; // checkSources already reported the missing frontmatter
+  const end = text.indexOf("\n---", 4);
+  if (end === -1) return;
+  const fm = {};
+  for (const l of text.slice(4, end).split("\n")) {
+    const m = l.match(/^([A-Za-z_]+):\s*(.*)$/);
+    if (m) fm[m[1]] = m[2].trim();
+  }
+  for (const k of STORY_KEYS) if (!(k in fm)) errors.push(`${rel}: story frontmatter is missing "${k}"`);
+  const value = (k) => String(fm[k] ?? "").replace(/^["']|["']$/g, "");
+  if ("kind" in fm && !STORY_KINDS.has(value("kind"))) errors.push(`${rel}: kind "${value("kind")}" is not story or project`);
+  if ("role" in fm && !STORY_ROLES.has(value("role"))) errors.push(`${rel}: role "${value("role")}" is not one of ${[...STORY_ROLES].join(", ")}`);
+  if ("title" in fm && !value("title")) errors.push(`${rel}: title is empty`);
+  if ("tags" in fm) {
+    const m = fm.tags.match(/^\[(.*)\]$/);
+    if (!m || !m[1].split(",").some((t) => t.trim())) errors.push(`${rel}: tags must be a non-empty [list] such as [rag, slack]`);
+  }
+  if ("slug" in fm) {
+    const slug = value("slug");
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) errors.push(`${rel}: slug "${slug}" is not kebab-case`);
+    else if (slugs.has(slug)) errors.push(`${rel}: duplicate slug "${slug}" (also in ${slugs.get(slug)})`);
+    else slugs.set(slug, rel);
+  }
+  const body = text.slice(end + 4);
+  for (const name of STORY_SECTIONS) {
+    if (!new RegExp(`^## ${name}\\s*$`, "m").test(body)) errors.push(`${rel}: missing section "## ${name}"`);
+  }
+}
+
 export function checkKb(root) {
   const errors = [];
+  const storySlugs = new Map();
   const kbDir = join(root, "kb");
   const contentDir = join(root, "content");
 
@@ -163,6 +203,7 @@ export function checkKb(root) {
     if (!rel.endsWith(".md")) continue;
     if (rel === "kb/PROVENANCE.md") checkProvenance(text, rel, errors);
     else checkSources(text, rel, errors);
+    if (rel.startsWith("kb/stories/")) checkStory(text, rel, errors, storySlugs);
   }
   for (const file of walk(contentDir)) {
     const rel = relative(root, file).split(sep).join("/");
