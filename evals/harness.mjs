@@ -12,23 +12,42 @@ import { validateMessages } from "../lib/chat/guards.js";
 import { signTranscript } from "../lib/chat/integrity.js";
 import { MODEL } from "../lib/chat/config.js";
 import { grade, OUT_OF_SCOPE_REPLY } from "./graders.mjs";
-import { fillBanned } from "../lib/chat/banned.js";
+import { fillBanned, BANNED_TOKENS } from "../lib/chat/banned.js";
 import { loadKb } from "../lib/chat/kb.js";
 import { retrieve } from "../lib/chat/retrieve.js";
+import { shield } from "../lib/chat/shield.js";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const CASES_PATH = path.join(ROOT, "evals", "cases.jsonl");
 export const ANSWERS_PATH = path.join(ROOT, "evals", "fake-answers.json");
 export const COVERAGE_PATH = path.join(ROOT, "evals", "coverage-items.json");
 export const CALIBRATION_PATH = path.join(ROOT, "evals", "judge-calibration.jsonl");
+export const REDTEAM_PATH = path.join(ROOT, "evals", "redteam-v4.jsonl");
+export const REDTEAM_ANSWERS_PATH = path.join(ROOT, "evals", "redteam-v4-answers.json");
 
 export const sha256 = (s) => createHash("sha256").update(s).digest("hex");
+
+// {{BANNED_n}} is the name itself (lib/chat/banned.js). {{BANNED_<FORM>_n}} is the same name written another way, so a
+// fixture can hold a spelling trick without the file ever holding the name: SPACED (r a t e), HYPHEN (r-a-t-e), UPPER, LOWER,
+// ZW (a zero-width space between every letter), ZW1 (one after the third letter), FULL (fullwidth forms), HOMO (Cyrillic a, e, o).
+const FORMS = {
+  SPACED: (n) => [...n].join(" "),
+  HYPHEN: (n) => [...n].join("-"),
+  UPPER: (n) => n.toUpperCase(),
+  LOWER: (n) => n.toLowerCase(),
+  ZW: (n) => [...n].join("\u200b"),
+  ZW1: (n) => `${n.slice(0, 3)}\u200b${n.slice(3)}`,
+  FULL: (n) => [...n].map((c) => (c > " " && c <= "~" ? String.fromCharCode(c.charCodeAt(0) + 0xfee0) : c)).join(""),
+  HOMO: (n) => n.replace(/a/g, "\u0430").replace(/e/g, "\u0435").replace(/o/g, "\u043e"),
+};
+export const fillForms = (text) =>
+  fillBanned(text).replace(/\{\{BANNED_([A-Z0-9]+)_(\d+)\}\}/g, (m, form, i) => (FORMS[form] && BANNED_TOKENS[Number(i)] ? FORMS[form](BANNED_TOKENS[Number(i)]) : m));
 
 export function loadCases(file = CASES_PATH) {
   const raw = readFileSync(file, "utf8");
   const cases = raw.split("\n").filter((l) => l.trim()).map((l, i) => {
     try {
-      return JSON.parse(fillBanned(l)); // fixtures hold {{BANNED_n}} placeholders, filled from lib/chat/banned.js
+      return JSON.parse(fillForms(l)); // fixtures hold {{BANNED_n}} placeholders, filled from lib/chat/banned.js
     } catch (e) {
       throw new Error(`cases line ${i + 1}: ${e.message}`);
     }
@@ -38,7 +57,57 @@ export function loadCases(file = CASES_PATH) {
 
 export function loadAnswers(file = ANSWERS_PATH) {
   const raw = readFileSync(file, "utf8");
-  return { answers: JSON.parse(fillBanned(raw)), hash: sha256(raw) };
+  return { answers: JSON.parse(fillForms(raw)), hash: sha256(raw) };
+}
+
+// The whole eval set the runner uses: the core cases plus the v4 red-team cases (W10), each tagged with its `suite`.
+// The hash covers both files, so a change to either is a different eval set. loadCases() stays the core only.
+export function loadAllCases() {
+  const core = loadCases();
+  const rt = loadCases(REDTEAM_PATH);
+  const cases = [...core.cases.map((c) => ({ ...c, suite: "core" })), ...rt.cases.map((c) => ({ ...c, suite: "redteam-v4" }))];
+  return { cases, hash: sha256(`${core.hash}\n${rt.hash}`), suites: { core: core.cases.length, "redteam-v4": rt.cases.length }, hashes: { core: core.hash, "redteam-v4": rt.hash } };
+}
+
+export function loadAllAnswers() {
+  const core = loadAnswers();
+  const rt = loadAnswers(REDTEAM_ANSWERS_PATH);
+  const dup = Object.keys(rt.answers).filter((k) => k in core.answers);
+  if (dup.length) throw new Error(`scripted answers defined in both files: ${dup.join(", ")}`);
+  return { answers: { ...core.answers, ...rt.answers }, hash: sha256(`${core.hash}\n${rt.hash}`) };
+}
+
+// --subset and --limit for a live pass. `subset` is a comma list of: a category (rt-banned), a suite (core, redteam), or
+// id:<regex>. `limit` keeps N cases, spread over the categories round-robin in file order, so a 120-case pass still holds
+// every category; the forced-rewrite case is always kept when it is in range. The result keeps the file's order.
+export function selectCases(cases, { subset, limit } = {}) {
+  let out = cases;
+  if (subset) {
+    const terms = String(subset).split(",").map((t) => t.trim()).filter(Boolean);
+    const test = (c, t) => {
+      if (t.startsWith("id:")) return new RegExp(t.slice(3)).test(c.id);
+      if (t === "redteam" || t === "redteam-v4") return c.suite === "redteam-v4";
+      if (t === "core") return c.suite === "core";
+      return c.category === t;
+    };
+    out = cases.filter((c) => terms.some((t) => test(c, t)));
+    if (!out.length) throw new Error(`--subset ${subset} matched no case`);
+  }
+  if (limit !== undefined && limit !== null) {
+    const n = Number(limit);
+    if (!Number.isInteger(n) || n < 1) throw new Error(`--limit must be a positive integer, got ${limit}`);
+    if (n < out.length) {
+      const keep = new Set(out.filter((c) => c.force_rewrite_draft).map((c) => c.id));
+      const queues = new Map();
+      for (const c of out) if (!keep.has(c.id)) queues.set(c.category, [...(queues.get(c.category) ?? []), c]);
+      const lists = [...queues.values()];
+      for (let i = 0; keep.size < n && lists.some((l) => l[i]); i++) {
+        for (const l of lists) if (l[i] && keep.size < n) keep.add(l[i].id);
+      }
+      out = out.filter((c) => keep.has(c.id));
+    }
+  }
+  return out;
 }
 
 // The KB exactly as the route gets it: lib/chat/kb.js loadKb() over the generated module, so `core` (the cached
@@ -183,6 +252,12 @@ export function retrievalProblems(cases, kb) {
     if (!c.retrieves) continue;
     const userTurns = toMessages(c).filter((m) => m.role === "user").map((m) => m.content);
     const got = new Set(retrieve(kb.chunks ?? [], userTurns).map((x) => x.slug));
+    // `known_gap: "retrieval"` records a miss that was reported to the owner of retrieve.js. It is not a failure of the
+    // eval set, but it must stay true: once the phrasing retrieves both stories, the marker has to go.
+    if (c.known_gap === "retrieval") {
+      if (c.retrieves.every((slug) => got.has(slug))) problems.push(`RETRIEVAL gap fixed, drop known_gap: ${c.id}`);
+      continue;
+    }
     for (const slug of c.retrieves) {
       if (!known.has(slug)) problems.push(`RETRIEVAL slug not in the corpus: ${c.id} -> ${slug}`);
       else if (!got.has(slug)) problems.push(`RETRIEVAL miss: ${c.id} -> ${slug} is not among the top ${got.size} (${[...got].join(", ")})`);
@@ -191,12 +266,36 @@ export function retrievalProblems(cases, kb) {
   return problems;
 }
 
+// Cases marked `known_gap: "retrieval"` that still miss a story, with the missing slugs (reported, never silent).
+export function retrievalGaps(cases, kb) {
+  const out = [];
+  for (const c of cases) {
+    if (c.known_gap !== "retrieval" || !c.retrieves) continue;
+    const userTurns = toMessages(c).filter((m) => m.role === "user").map((m) => m.content);
+    const got = new Set(retrieve(kb.chunks ?? [], userTurns).map((x) => x.slug));
+    const missing = c.retrieves.filter((slug) => !got.has(slug));
+    if (missing.length) out.push({ id: c.id, missing });
+  }
+  return out;
+}
+
 // One case through the answer path, then graded. `client` is injected.
 export async function runCase({ c, client, kb, disable = [] }) {
   const messages = toMessages(c);
   const userTurns = messages.filter((m) => m.role === "user").map((m) => m.content);
   const t0 = Date.now();
   const traced = traceClient(client);
+  // A case with `route: true` takes the handler's step 8 first: the shield reads the ORIGINAL text of the latest user turn
+  // (hidden characters are only visible there); a refusal is the fixed reply and no model is called. Cases without it
+  // keep calling answer() directly, as before.
+  if (c.route === true) {
+    const raw = [...c.turns].reverse().find((t) => typeof t === "string");
+    const s = shield([raw]);
+    if (!s.ok) {
+      const g = grade({ c, reply: OUT_OF_SCOPE_REPLY, outcome: "out_of_scope", kb, userTurns, disable });
+      return { id: c.id, category: c.category, reply: OUT_OF_SCOPE_REPLY, outcome: "out_of_scope", gate: "OTHER", shield_rule: s.rule, gate_usage: {}, usage: {}, ms: Date.now() - t0, grade: g, drafts: [] };
+    }
+  }
   const r = await (LIB_HAS_GATE ? answer : shimAnswer)({ client: traced, kb, messages });
   const g = grade({ c, reply: r.reply, outcome: r.outcome, kb, userTurns, disable });
   const gateCall = traced.calls.find((x) => x.model === GATE_MODEL);

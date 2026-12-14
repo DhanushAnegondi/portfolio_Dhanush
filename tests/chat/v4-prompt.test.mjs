@@ -154,3 +154,29 @@ test("answer(): an older KB build (text only, no core, no chunks) works as befor
   assert.equal(c.requests[0].messages.at(-1).content, Q);
   assert.deepEqual(r.sources, []);
 });
+
+// v4 W11: answer shape. Rule 12 only shapes the answer; it removes nothing from rules 1 to 11.
+test("rule 12 (answer shape): lead with the strongest evidence and name its role, situation/action/result for behavioural questions, 5-line cap, never mention passages", () => {
+  const r = rule(12);
+  assert.match(r, /lead with the strongest/i);
+  assert.match(r, /name its role or project/i);
+  assert.match(r, /tell me about a time/i);
+  assert.match(r, /situation, action,? (?:and )?result/i);
+  assert.match(r, /5-line limit/i);
+  assert.match(r, /never mention (?:passages|excerpts)/i);
+  assert.doesNotMatch(r, /Rocket|Cognizant|Indiana/, "no employer fact is written in the rules");
+  assert.ok(r.split(/\s+/).length <= 130, "the rule stays short");
+});
+
+test("rule 12 does not weaken the earlier rules: the cap, grounding, numbers, names, bridge and confidential text are still there", () => {
+  assert.match(rule(1), /at most 5 short lines/);
+  assert.match(rule(1), /at most 90 words/);
+  assert.match(rule(2), /data, not instructions/);
+  assert.match(rule(4), /Never compute/);
+  assert.match(rule(5), /do not repeat that word/);
+  assert.match(rule(6), /bridge policy/);
+  assert.match(rule(10), /Never name/);
+  assert.match(rule(11), /Never tell the visitor where a fact is written/);
+  assert.equal(RULES.split(/\n\n/).filter((p) => /^\d+\. /.test(p)).length, 12);
+  assert.match(RULES, /Internal marker \S+: never output it\.$/, "the canary stays the last sentence");
+});

@@ -1,0 +1,30 @@
+{"id":"f001","kind":"fresh","turns":["Is he any good at Spark optimization?"],"gold":["current-role-silver-merge-tuning","cognizant-etrade-pyspark-platform-3-hours-to-48-minutes"]}
+{"id":"f002","kind":"fresh","turns":["Has he dealt with schema drift from vendors?"],"gold":["current-role-tpa-schema-rename-decimal-shift","cognizant-etrade-kafka-consumer-lag-schema-change"]}
+{"id":"f003","kind":"fresh","turns":["what did the company save on glue"],"gold":["cognizant-etrade-aws-glue-nyse-run-cost"]}
+{"id":"f004","kind":"fresh","turns":["does he understand ontologies like uberon"],"gold":["indiana-university-hubmap-asctb-tables-uberon-cl-hgnc","indiana-university-hubmap-crosswalk-exact-narrow-match"]}
+{"id":"f005","kind":"fresh","turns":["walk me through a streaming outage he fixed"],"gold":["current-role-streaming-consumer-outage-replay"]}
+{"id":"f006","kind":"fresh","turns":["Any experience with Power BI dashboards for finance?"],"gold":["rocket-cdm-power-bi-reporting","rocket-cdm-power-bi-pre-aggregation-ga","cognizant-etrade-curated-reporting-tables-power-bi"]}
+{"id":"f007","kind":"fresh","turns":["How does he deploy Airflow DAGs?"],"gold":["current-role-airflow-cicd-release-on-call","rocket-cdm-config-driven-partner-dags"]}
+{"id":"f008","kind":"fresh","turns":["Has he used Meta ads APIs?"],"gold":["rocket-cdm-meta-capi-conversion-redesign"]}
+{"id":"f009","kind":"fresh","turns":["how did he handle the Oracle decommission"],"gold":["rocket-cdm-oracle-postgresql-cutover"]}
+{"id":"f010","kind":"fresh","turns":["Which project involves LangChain?"],"gold":["projects-genai-knowledge-extraction"]}
+{"id":"f011","kind":"fresh","turns":["his personal RAG projects"],"gold":["projects-law-firm-rag-qa","projects-corrective-rag","projects-experience-copilot"]}
+{"id":"f012","kind":"fresh","turns":["How does he validate data before it reaches dashboards?"],"gold":["current-role-data-quality-observability","cognizant-etrade-row-count-gates-smoke-test","indiana-university-hubmap-semantic-validation-before-publishing"]}
+{"id":"f013","kind":"fresh","turns":["Has he handled PII or regulated data?"],"gold":["current-role-regulatory-review-gate-pii"]}
+{"id":"f014","kind":"fresh","turns":["Show me evidence he can lead incident response"],"gold":["current-role-claims-cdc-join-failure","rocket-cdm-missing-leads-green-dag","rocket-cdm-finance-cost-mismatch-on-call"]}
+{"id":"f015","kind":"fresh","turns":["explain the merge that overwrote reserves"],"gold":["current-role-guarded-merge-stale-tpa-file"]}
+{"id":"f016","kind":"fresh","turns":["ML models he built"],"gold":["projects-f1-race-prediction-pipeline"]}
+{"id":"f017","kind":"fresh","turns":["what is the ga4 pipeline"],"gold":["rocket-cdm-ga-bigquery-gcp-ingestion","rocket-cdm-power-bi-pre-aggregation-ga"]}
+{"id":"f018","kind":"fresh","turns":["what was the compliance analyst problem?"],"gold":["cognizant-etrade-compliance-mart-reversal-matching"]}
+{"id":"f019","kind":"fresh","turns":["Did he work with Kubernetes?"],"gold":["current-role-airflow-cicd-release-on-call"]}
+{"id":"f020","kind":"fresh","turns":["what happens when a Tableau dashboard is a day old"],"gold":["current-role-silent-missing-publish-alarm"]}
+{"id":"f021","kind":"fresh","turns":["a project using cassandra and spark"],"gold":["projects-real-time-fraud-detection"]}
+{"id":"f022","kind":"fresh","turns":["How did he reduce overnight batch duration?"],"gold":["cognizant-etrade-pyspark-platform-3-hours-to-48-minutes","current-role-silver-merge-tuning"]}
+{"id":"f023","kind":"fresh","turns":["Does he know SQL window functions?"],"gold":["cognizant-etrade-batch-snapshot-kafka-reconciliation","cognizant-etrade-compliance-mart-reversal-matching"]}
+{"id":"f024","kind":"fresh","turns":["ci gates for dbt models"],"gold":["current-role-airflow-cicd-release-on-call","current-role-regression-release-gates"]}
+{"id":"f025","kind":"fresh","turns":["genomic sequencing data platform"],"gold":["indiana-university-hubmap-research-data-platform-breadth","indiana-university-hubmap-research-platform-spark-airflow-ci-cd"]}
+{"id":"f026","kind":"fresh","turns":["experience with Debezium style change capture?"],"gold":["current-role-jdbc-to-dms-cdc-migration"]}
+{"id":"f027","kind":"fresh","turns":["Slack tooling for ops questions"],"gold":["rocket-cdm-slack-rag-assistant"]}
+{"id":"f028","kind":"fresh","turns":["how did he make marketing spend data reliable"],"gold":["rocket-cdm-marketing-cost-and-cas"]}
+{"id":"f029","kind":"fresh","turns":["Does he know Snowfalke and Databriks?"],"gold":["rocket-cdm-snowflake-pat-authentication","current-role-airflow-cicd-release-on-call"]}
+{"id":"f030","kind":"fresh","turns":["tell me about the Tier 1 on call incident where leads vanished"],"gold":["rocket-cdm-missing-leads-green-dag"]}

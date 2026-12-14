@@ -89,7 +89,7 @@ test("A7 owner rules: length violations, off-topic answered and false-OTHER abov
 });
 
 test("run.mjs source: live mode records the owner-rule metrics", () => {
-  const src = readFileSync(new URL("../../evals/run.mjs", import.meta.url), "utf8");
+  const src = ["run.mjs", "live.mjs"].map((f) => readFileSync(new URL(`../../evals/${f}`, import.meta.url), "utf8")).join("\n");
   for (const k of ["gate_usage", "length_impl", "gate_impl", "off-topic answered"]) assert.ok(src.includes(k), k);
 });
 

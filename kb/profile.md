@@ -29,6 +29,7 @@ sources:
 
 ## Summary
 - Data engineer with 5+ years of experience building batch and streaming data pipelines, and making raw data trustworthy for the teams that use it.
+- AI is part of his work in both of his two most recent roles and in his own projects. He has production AI usage in the current role and at Rocket, and he has AI projects of his own. AI work is never personal-only.
 - Production AI work, stated with its role. In the current role: an LLM-assisted incident-triage tool over Airflow logs, alerts and runbooks (median time to a first root-cause hypothesis 18 to 4 minutes, adopted by claims on-call teams), and versioned claims and premium training datasets for actuarial modelers (2.2 million claims). At Rocket: a Strands-based Slack assistant using RAG over runbooks and incident tickets (41% of routine data questions resolved without escalation), and curated browser-event training datasets (feature preparation from five days to one). No further detail on their design is recorded.
 - Personal AI work is separate and labelled as learning: corrective RAG and an experience copilot on LangGraph, a weather planning assistant that checks every number it states, and an analyst agent with an approval gate. A document-extraction project and a law-firm RAG prototype are portfolio and academic work.
 - Currently working on vision transformers.
@@ -38,7 +39,7 @@ sources:
 
 ## Employment history, most recent first
 - Confidential client: Senior Data Engineer, Sept 2025 to present, remote. File: kb/experience/current-role.md.
-- Rocket Companies / Core Digital Media: Data Engineer, Nov 2024 to Sep 2025. File: kb/experience/rocket-cdm.md.
+- Rocket Companies / Core Digital Media: Data Engineer, Sep 2024 to Sep 2025. File: kb/experience/rocket-cdm.md.
 - Indiana University, HuBMAP: Data Engineer, Jan 2023 to May 2024. File: kb/experience/indiana-university-hubmap.md.
 - Cognizant, client E*Trade: Data Engineer, Oct 2020 to Jul 2022. File: kb/experience/cognizant-etrade.md.
 - The Indiana University role was a graduate research assistantship that ran alongside the M.S. program (Aug 2022 to May 2024).

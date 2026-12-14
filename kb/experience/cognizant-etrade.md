@@ -31,7 +31,7 @@ sources:
 - A nightly PySpark batch over 200+ GB per day of financial transactions from Oracle core banking and CRM, SFTP flat files and a Kafka transaction stream, into an S3 data lake and a PostgreSQL star schema. The nightly DAG went from 3+ hours to 48 minutes (73%) with predicate pushdown, an account-hash repartition, broadcast joins and coalesced writes. SLA compliance rose from about 70% to 99%+.
 - Kafka-to-S3 streaming with Apache Beam on Flink and PySpark Structured Streaming, delivering 99.9% data completeness and sub-second event delivery on the streaming path to operational dashboards.
 - A PostgreSQL 13 Kimball star schema with monthly range partitions and three data marts. KPI accuracy rose 20% (about 80% to about 100%) from a single source of truth.
-- Compliance reversal matching moved into the PySpark ETL with LAG and LEAD, cutting weekly reconciliation from 6-8 hours to 20 minutes.
+- Compliance reversal matching moved from a compliance analyst's local 400-line SQL script into the PySpark ETL, with LAG and LEAD window functions and five materialized views for the top compliance queries, cutting weekly reconciliation from 6 to 8 hours to 20 minutes.
 - Five parameterized Power BI templates for 40+ stakeholders took standard requests from a 3-week backlog to same-day.
 - The team's first Jenkins and Docker CI/CD pipeline with pytest stages and an approval gate. Deployment incident rate fell from about 40% to under 5% and test coverage rose from 0% to 65% in the first sprint.
 - Kafka consumer-lag monitoring on the transaction stream, with a PagerDuty alert at 5,000 messages.

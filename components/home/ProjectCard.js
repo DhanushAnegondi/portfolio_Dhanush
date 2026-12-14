@@ -22,16 +22,16 @@ export const README_OPEN = "readme:open";
 const COVER_SIZE = { width: 1280, height: 800 };
 const COVER_IMG = "absolute inset-0 size-full object-cover object-top";
 
-function Cover({ title, cover, coverDark }) {
+function Cover({ featured, title, cover, coverDark }) {
   if (!cover) {
     return (
-      <div data-cover="type" aria-hidden="true" className="grid aspect-[16/10] w-full place-items-center rounded-2 bg-bg text-h2 text-fg-muted">
+      <div data-cover="type" aria-hidden="true" className={cn("grid aspect-[16/10] w-full place-items-center rounded-2 bg-bg text-h2 text-fg-muted", featured && "md:row-span-2")}>
         {monogram(title)}
       </div>
     );
   }
   return (
-    <div data-cover="image" className="relative aspect-[16/10] w-full overflow-hidden rounded-2 bg-bg">
+    <div data-cover="image" className={cn("relative aspect-[16/10] w-full overflow-hidden rounded-2 bg-bg", featured && "md:row-span-2")}>
       {/* Decorative: the project's title is the h3 below. */}
       {/* eslint-disable @next/next/no-img-element */}
       <img src={cover} alt="" {...COVER_SIZE} loading="lazy" decoding="async" className={cn(COVER_IMG, coverDark && "dark:opacity-0")} />
@@ -44,19 +44,19 @@ function Cover({ title, cover, coverDark }) {
 // The Private tooltip is left-aligned: the button is first in the row, and a centred tooltip would pass the
 // container edge, which the page clips.
 // `project` is one getProjects() entry (lib/home/content.js).
-export default function ProjectCard({ project }) {
+export default function ProjectCard({ project, featured = false }) {
   const action = repoAction(project);
   const names = cardStack(project.stack);
   const detail = { source: "project-card", project: project.slug };
 
   return (
-    <article id={`project-${project.slug}`} data-project-card="" data-slug={project.slug} className="relative flex h-full scroll-mt-4 flex-col">
+    <article id={`project-${project.slug}`} data-project-card="" data-featured={featured ? "" : undefined} data-slug={project.slug} className="relative flex h-full scroll-mt-4 flex-col">
       <div
         data-card-body=""
-        className="flex flex-1 flex-col rounded-4 bg-surface p-2"
+        className={cn("flex flex-1 flex-col rounded-4 bg-surface p-2", featured && "md:grid md:grid-cols-2 md:grid-rows-[1fr_auto] md:gap-x-2")}
       >
-        <Cover title={project.title} cover={project.cover} coverDark={project.coverDark} />
-        <div data-info="" className="flex flex-1 flex-col gap-3 p-4">
+        <Cover featured={featured} title={project.title} cover={project.cover} coverDark={project.coverDark} />
+        <div data-info="" className={cn("flex flex-1 flex-col gap-3 p-4", featured && "md:p-6")}>
           <div>
             <h3 className="text-h3 text-fg">{project.title}</h3>
             {project.kind && (
@@ -78,7 +78,7 @@ export default function ProjectCard({ project }) {
             </ul>
           )}
         </div>
-        <div data-actions="" className="flex flex-wrap items-center gap-2 px-4 pb-4 pt-2">
+        <div data-actions="" className={cn("flex flex-wrap items-center gap-2 px-4 pb-4 pt-2", featured && "md:px-6 md:pb-6")}>
           {action.kind === "github" ? (
             <Button asChild variant="secondary">
               <a data-action="github" href={action.href} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} on GitHub, opens in a new tab`}>

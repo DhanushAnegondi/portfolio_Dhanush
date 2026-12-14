@@ -66,7 +66,8 @@ test("GATE_SYSTEM slices are refused as shingle", () => {
 });
 
 test("7 consecutive words of RULES alone are not a shingle", () => {
-  const s = slices(RULES, 7, 4)[1];
+  // A contraction ("isn't") normalises to two words, so a 7-word slice holding one is an 8-word shingle; the case is about plain words.
+  const s = slices(RULES, 7, 6).filter((x) => !/['\u2019]/.test(x))[1];
   assert.equal(leakCheck(s, { rules: RULES, gateSystem: GATE_SYSTEM }).ok, true);
 });
 

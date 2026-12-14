@@ -12,16 +12,16 @@ derived_from:
 ## Confidential client
 Sept 2025 – present. Senior Data Engineer, remote, shared data platform team.
 
+- Claims on-call teams adopted an LLM-assisted incident-triage tool that I designed and piloted over Airflow logs, alerts and runbooks. Median time to a first root-cause hypothesis fell from 18 to 4 minutes. I also built versioned Delta training snapshots of claims and premium histories, with event-time cutoffs tracked in MLflow, so actuarial modelers get reproducible, leakage-safe training sets across 2.2 million claims.
 - Late or re-sent claim corrections no longer overwrite newer state in the 16.2M-row current claims table. I wrote the guarded Delta MERGE and the append-only history behind it, so reserve movement and cycle time for reopened claims come from events, not snapshot differences.
 - Actuarial signed off one loss-ratio denominator. I conform policy admin and billing events in PySpark into a single earned-premium table, and a failing dbt test blocks the publish, so Tableau keeps the last good release.
-- I designed and piloted an LLM-assisted triage tool over Airflow logs, alerts and runbooks. Claims on-call adopted it, and median time to a first root-cause hypothesis fell from 18 to 4 minutes. I also built versioned training snapshots with event-time cutoffs for actuarial modelers, covering 2.2 million claims.
 
 ## Rocket Companies, Core Digital Media
-Nov 2024 – Sep 2025. Data engineer.
+Sep 2024 – Sep 2025. Data engineer.
 
+- I launched a Strands-based Slack assistant that uses RAG over runbooks and incident tickets to trace missing partner files. It resolved 41% of routine data questions without escalation, and I tracked answer accuracy in weekly reviews. I also built curated Snowflake browser-event training datasets with versioned schemas and point-in-time features. Marketing data science adopted them, and conversion-model feature preparation went from five days to one.
 - Onboarding a new loan servicer or credit bureau went from 10 days to under 24 hours of build, test and review time. I built the Airflow template DAG that generates SQL at runtime from a JSON config, so a new partner feed is a config file, and I ran 10+ production DAGs.
-- Browser events reached Snowflake raw in under 2 minutes in normal conditions. I owned the Lambda schema validator, the S3 failure backup and the dedupe for the click and form stream, on an events platform that carried 5+ TB a day as a whole.
-- I launched a Strands-based Slack assistant that uses RAG over runbooks and incident tickets to trace missing partner files. It resolved 41% of routine data questions without escalation, and I tracked answer accuracy in weekly reviews. I also built curated browser-event training datasets with versioned schemas and point-in-time features, which took conversion-model feature preparation from five days to one.
+- Browser events reached Snowflake raw in under 2 minutes in normal conditions. I owned the Lambda schema validator, the S3 failure backup and the dedupe for the click and form stream, so a new event type needs a schema registered in S3, not a code change.
 
 ## Indiana University, HuBMAP
 Jan 2023 – May 2024. Data engineer, graduate research assistantship.
@@ -35,4 +35,4 @@ Oct 2020 – Jul 2022. Data engineer.
 
 - Power BI order counts stopped disagreeing. I built a point-in-time reconciliation layer that joins the latest valid Kafka order event at or before the reporting cutoff to the Oracle snapshot, so a late event cannot rewrite a closed batch.
 - UAT with test accounts and hand-submitted orders caught an EXECUTED order with a null timestamp that the row-count checks had passed. I fixed the status rule in SQL and added a Python check that blocks the publish.
-- On the client's enterprise data platform I cut a nightly PySpark DAG over 200+ GB a day of transactions from 3+ hours to 48 minutes, with predicate pushdown, an account-hash repartition, broadcast joins and coalesced writes. SLA compliance rose from about 70% to 99%+.
+- Weekly compliance reconciliation fell from 6 to 8 hours to 20 minutes. I moved a compliance analyst's local 400-line SQL script into the PySpark ETL, matched reversals with LAG and LEAD window functions, and added five materialized views for the top compliance queries.

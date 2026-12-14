@@ -12,13 +12,14 @@ sources:
   - owner-notes:foundation-base-resume-databricks
   - owner-notes:experience-scope
   - docs/v3/decisions.tsv (D49, D50)
+  - owner-notes:2026-12-14-owner-answers
 ---
 
-# Rocket Companies, Core Digital Media (Nov 2024 to Sep 2025)
+# Rocket Companies, Core Digital Media (Sep 2024 to Sep 2025)
 
 ## Role at a glance
 - Employer: Core Digital Media (CDM), part of Rocket Companies, in the CDM BI and data engineering team. Brands: QuickenLoans, Rocket Mortgage, Money.
-- Title: Data Engineer. Dates: Nov 2024 to Sep 2025. Los Angeles area, hybrid (three days on site).
+- Title: Data Engineer. Dates: Sep 2024 to Sep 2025. Los Angeles area, hybrid (three days on site).
 
 ## Business context
 - A consumer lands on QuickenLoans or Money, fills out a form, and that creates an inquiry. An inquiry converts to a lead, and a lead produces revenue. Marketing spend is measured against lead quality and close rate.
@@ -45,6 +46,8 @@ sources:
 ## Production AI and ML data work
 - Slack assistant: launched a Strands-based Slack assistant using RAG over runbooks and incident tickets to trace missing partner files, resolving 41% of routine data questions without escalation and tracking answer accuracy in weekly reviews.
 - Training datasets: built curated Snowflake browser-event training datasets with versioned schemas and point-in-time features, adopted by marketing data science and cutting conversion-model feature preparation from five days to one.
+- How the two items are classed: the Slack assistant is a deployed AI feature (RAG over documents, not fine-tuning). The training datasets are data infrastructure for AI, not model training.
+- Both are production AI work in this role, not personal projects. A visitor who asks about AI in production gets these two, stated with this role.
 - No design note, model name, vector store, evaluation set or code is recorded for them, so nothing beyond this wording is stated.
 
 ## Production practice

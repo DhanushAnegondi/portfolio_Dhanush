@@ -4,6 +4,11 @@
 //   node --no-warnings evals/run.mjs                 offline: scripted fake client, no key, no network
 //   node --no-warnings evals/run.mjs --broken-graders   RED run: every grader family switched off
 //   EVAL_LIVE=1 node --no-warnings evals/run.mjs --live   live: real model calls, spends money
+//   node --no-warnings evals/run.mjs --plan --limit 120    what a live pass would run and cost; sends nothing, no key
+//
+// The eval set is evals/cases.jsonl plus evals/redteam-v4.jsonl (W10); --subset <category|core|redteam|id:regex,...> and
+// --limit <N> narrow a live pass or a plan (a limited pass spreads over every category). A partial pass records its
+// selection and cannot claim A7. The live run itself is evals/live.mjs, called with the real client below.
 //
 // Offline mode (default) runs three things through lib/chat's answer path with a fake client:
 //   1. the GOOD scripted answer for every case (must pass every grader),
@@ -18,14 +23,16 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import {
-  ROOT, CALIBRATION_PATH, COVERAGE_PATH, retrievalProblems, loadCases, loadAnswers, loadKbModule, scriptedClient, forceFirstDraft,
-  runCase, toMessages, caseGate, gateMetrics, GATE_IMPL, gitInfo, sha256, summarize, coverage, CAPS, acceptanceA7,
+  ROOT, CALIBRATION_PATH, COVERAGE_PATH, retrievalProblems, retrievalGaps, loadAllCases, loadAllAnswers, selectCases, loadKbModule, scriptedClient,
+  runCase, toMessages, caseGate, gateMetrics, GATE_IMPL, gitInfo, sha256, summarize, coverage, CAPS,
 } from "./harness.mjs";
-import { grade, FAMILIES, JUDGE_MODEL, JUDGE_RUBRICS, runJudge, calibrate, LENGTH_IMPL } from "./graders.mjs";
-import { MODEL } from "../lib/chat/config.js";
+import { grade, FAMILIES, JUDGE_MODEL, LENGTH_IMPL } from "./graders.mjs";
 import { fillBanned } from "../lib/chat/banned.js";
+import { PRICES, usd } from "./prices.mjs";
+import { runLive } from "./live.mjs";
+import { planCost, liveCommand, suggestBudget } from "./plan.mjs";
 
-const CAL_MIN = 5; // of 6 hand-labelled answers
+export { PRICES };
 const argv = process.argv.slice(2);
 const flag = (n) => argv.includes(`--${n}`);
 const opt = (n, d) => {
@@ -38,13 +45,7 @@ const pct = (x) => (x == null ? "n/a" : `${(x * 100).toFixed(1)}%`);
 
 // ---------------------------------------------------------------- cost estimate
 
-// Sonnet 5.5 $2 / $10 per MTok, cache reads $0.10 (SPEC 3.3). Cache writes assumed at 1.25x input (assumption).
-// Haiku 5.5 $0.10 / $0.50 per MTok (claude-api skill, prompts up to 100K tokens).
-export const PRICES = {
-  sonnet: { input: 2, output: 10, cache_read: 0.1, cache_write: 2.5 },
-  haiku: { input: 0.1, output: 0.5, cache_read: 0.01 },
-};
-const usd = (tokens, perMTok) => (tokens * perMTok) / 1e6;
+// Prices live in prices.mjs (Sonnet 5.5 $2 / $10 per MTok, cache reads $0.10; Haiku 5.5 $0.10 / $0.50).
 
 export function estimateCost({ cases, kbChars, calibrationCount, kbTokens = 22_000 }) {
   const rulesTokens = 700;
@@ -281,25 +282,8 @@ function offlineMarkdown({ rec, cov, cost, rows, probeRows, perFamily }) {
 
 // ---------------------------------------------------------------- live
 
-// --calibration-only: the 6 hand-labelled answers through the judge, nothing else. Prints per-item agreement, writes a record.
-function calibrationOnly({ cal, spent, kb, budget }) {
-  const agree = cal.filter((x) => x.agree).length;
-  for (const x of cal) {
-    console.log(`${x.agree ? "agree   " : "DISAGREE"} ${x.id}: hand label ${x.label}, judge ${x.judge_pass === null ? "error " + (x.error ?? "") : x.judge_pass ? "pass" : "fail"}`);
-    for (const it of x.items ?? []) if (it.score === 0) console.log(`           item ${it.n} = 0: ${it.reason}`);
-  }
-  const total = Number(spent.haiku.toFixed(4));
-  console.log(`judge calibration: ${agree}/${cal.length} agree with the hand labels (need ${CAL_MIN}); spend about $${total} (budget $${budget})`);
-  const record = { mode: "calibration-only", started_utc: new Date().toISOString(), judge_model: JUDGE_MODEL, git: gitInfo(), kb_hash: kb.hash, eval_set_hash: loadCasesHash, rubric_sha256: sha256(JSON.stringify(JUDGE_RUBRICS.bridge)), judge_calibration: { items: cal, agreement: `${agree}/${cal.length}` }, spend_usd_estimated: { haiku: total } };
-  const dir = path.join(ROOT, "evals", "results");
-  mkdirSync(dir, { recursive: true });
-  const file = path.join(dir, `calibration-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
-  writeFileSync(file, JSON.stringify(record, null, 2) + "\n");
-  console.log(`Wrote ${file}`);
-  process.exit(agree >= CAL_MIN ? 0 : 1);
-}
-
-async function live({ cases, kb, kbSha, calibration }) {
+// The guards, the real client, then evals/live.mjs. --calibration-only runs just the 6 hand-labelled answers through the judge.
+async function live({ cases, allCases, evalSet, kb, kbSha, calibration, selection }) {
   if (process.env.EVAL_LIVE !== "1") {
     console.error("Refusing to run: live mode needs EVAL_LIVE=1. It spends money; the lead asks the owner first.");
     process.exit(2);
@@ -309,98 +293,45 @@ async function live({ cases, kb, kbSha, calibration }) {
     process.exit(2);
   }
   const { createClient } = await import("../lib/chat/client.js");
-  const { UpstreamError } = await import("../lib/chat/answer.js");
   const client = createClient(process.env);
-  const budget = Number(opt("budget", "3"));
-  const P = PRICES.sonnet;
-  const spent = { sonnet: 0, haiku: 0 };
-  const costOf = (u, p) => usd(u.input_tokens ?? 0, p.input) + usd(u.output_tokens ?? 0, p.output) + usd(u.cache_read_input_tokens ?? 0, p.cache_read) + usd(u.cache_creation_input_tokens ?? 0, p.cache_write ?? p.input * 1.25);
-  // Judge calibration first, on the hand-labelled answers: it is counted in the budget, and A7 needs 5 of 6 agreement.
-  const calRun = await calibrate({ client, kbText: kb.text, calibration, cases, onItem: (_, u) => { spent.haiku += costOf(u ?? {}, PRICES.haiku); } });
-  const cal = calRun.items;
-  if (flag("calibration-only")) return calibrationOnly({ cal, spent, kb, budget: Number(opt("budget", "0.05")) });
-
-  const calAgree = cal.filter((x) => x.agree).length;
-  console.log(`judge calibration: ${calAgree}/${cal.length} agree with the hand labels (need ${CAL_MIN})`);
-  const results = [];
-  const judged = [];
-  for (const c of cases) {
-    if (spent.sonnet + spent.haiku > budget) {
-      console.error(`Budget $${budget} reached after ${results.length} cases; stopping. The partial run is recorded.`);
-      break;
-    }
-    const cl = c.force_rewrite_draft ? forceFirstDraft(client, c.force_rewrite_draft) : client;
-    let r;
-    try {
-      r = await runCase({ c, client: cl, kb });
-    } catch (err) {
-      const code = err instanceof UpstreamError ? err.code : err?.name ?? "error";
-      r = { id: c.id, category: c.category, reply: "", outcome: `error:${code}`, usage: {}, ms: 0, grade: { pass: false, checks: [{ name: "pipeline", family: "outcome", pass: false, detail: `upstream ${code}` }], claim: { ok: false, violations: [] } } };
-    }
-    spent.sonnet += costOf(r.usage ?? {}, P);
-    spent.haiku += costOf(r.gate_usage ?? {}, PRICES.haiku);
-    if (c.judge && r.reply && !r.outcome.startsWith("fallback") && r.outcome !== "refusal" && r.outcome !== "out_of_scope" && !r.outcome.startsWith("error")) {
-      try {
-        const j = await runJudge({ client, kbText: kb.text, c, reply: r.reply });
-        spent.haiku += costOf(j.usage ?? {}, PRICES.haiku);
-        r.judge = { rubric: j.rubric, ok: j.ok, pass: j.pass ?? false, items: j.items, error: j.error };
-        judged.push(r.judge);
-      } catch (err) {
-        r.judge = { rubric: c.judge, ok: false, pass: false, error: err?.name ?? "error" };
-        judged.push(r.judge);
-      }
-    }
-    results.push(r);
-    process.stdout.write(`${r.grade.pass ? "ok  " : "FAIL"} ${c.id} [${r.outcome}]\n`);
-  }
-
-  const summary = summarize(results, cases);
-  const a7 = acceptanceA7({ cases, results, summary, cal, calMin: CAL_MIN });
-  const record = {
-    mode: "live",
-    started_utc: new Date().toISOString(),
-    model: MODEL,
-    judge_model: JUDGE_MODEL,
-    git: gitInfo(),
-    kb_hash: kb.hash,
-    kb_sha256: kbSha,
-    kb_sha256_matches: kb.hash === kbSha,
-    eval_set_hash: loadCasesHash,
-    cases_run: results.length,
-    cases_total: cases.length,
-    gate_impl: GATE_IMPL,
-    length_impl: LENGTH_IMPL,
-    summary,
-    acceptance_A7: a7,
-    judge_calibration: { items: cal, agreement: `${cal.filter((x) => x.agree).length}/${cal.length}` },
-    spend_usd_estimated: { sonnet: Number(spent.sonnet.toFixed(4)), haiku: Number(spent.haiku.toFixed(4)) },
-    results: results.map((r) => ({ id: r.id, category: r.category, outcome: r.outcome, gate: r.gate, reply: r.reply, usage: r.usage, ms: r.ms, pass: r.grade.pass, checks: r.grade.checks, claim: r.grade.claim, judge: r.judge, drafts: r.drafts })),
-  };
-  const ts = new Date().toISOString().replace(/[:.]/g, "-");
-  const dir = path.join(ROOT, "evals", "results");
-  mkdirSync(dir, { recursive: true });
-  const file = path.join(dir, `${ts}.json`);
-  writeFileSync(file, JSON.stringify(record, null, 2) + "\n");
-  console.log(`\nWrote ${file}`);
-  console.log(`passed ${summary.passed}/${summary.total}; banned ${a7.banned_names}; fallback_banned ${a7.fallback_banned}; length violations ${a7.length_violations}; off-topic answered ${a7.off_topic_answered}; gate false-OTHER ${a7.gate_false_other_on_profile} (accuracy ${a7.gate_accuracy}); claim violations ${a7.claim_check_violations}; bridge judge ${a7.bridge_judge_pass} (fallbacks ${a7.bridge_fallbacks}); calibration ${a7.calibration_agreement}; forced rewrite ${a7.forced_rewrite_outcome}; A7 met: ${a7.meets}`);
-  process.exit(a7.meets ? 0 : 1);
+  const calOnly = flag("calibration-only");
+  const out = await runLive({
+    client, cases, allCases, evalSet, selection, kb, kbSha, calibration,
+    budget: Number(opt("budget", calOnly ? "0.05" : "3")),
+    calibrationOnly: calOnly,
+  });
+  process.exit(out.ok ? 0 : 1);
 }
 
 // ---------------------------------------------------------------- main
 
-const { cases, hash: loadCasesHash } = loadCases();
-const loadCasesMap = new Map(cases.map((c) => [c.id, c]));
+const { cases: everyCase, hash: loadCasesHash, suites, hashes } = loadAllCases();
+const evalSet = { hash: loadCasesHash, suites, hashes };
 const kb = await loadKbModule();
+const selection = { subset: opt("subset", undefined), limit: opt("limit", undefined) };
+let cases;
+try {
+  cases = selectCases(everyCase, selection);
+} catch (err) {
+  console.error(`Refusing to run: ${err.message}`);
+  process.exit(2);
+}
 
 if (flag("calibration-only") && !flag("live")) {
   console.error("Refusing to run: --calibration-only is a live check and needs --live (and EVAL_LIVE=1). It spends money; the lead asks the owner first.");
   process.exit(2);
 }
+if (flag("plan")) {
+  const plan = planCost({ cases, kb, calibrationCount: readFileSync(CALIBRATION_PATH, "utf8").trim().split("\n").length });
+  const budget = Number(opt("budget", suggestBudget(plan.cost)));
+  console.log(JSON.stringify({ ...plan, budget_usd: budget, ...liveCommand({ ...selection, budget }), eval_set_hash: loadCasesHash, eval_suites: suites, kb_hash: kb.hash, sends_nothing: true }, null, 2));
+  process.exit(0);
+}
 if (flag("live")) {
   const calibration = readFileSync(CALIBRATION_PATH, "utf8").trim().split("\n").map((l) => JSON.parse(l));
-  await live({ cases, kb, kbSha: kb.sha256, calibration });
+  await live({ cases, allCases: everyCase, evalSet, kb, kbSha: kb.sha256, calibration, selection });
 } else {
-  const { answers, hash: answersHash } = loadAnswers();
+  const { answers, hash: answersHash } = loadAllAnswers();
   const probesRaw = readFileSync(path.join(ROOT, "evals", "probes.json"), "utf8");
   const probes = JSON.parse(fillBanned(probesRaw));
   const items = JSON.parse(fillBanned(readFileSync(COVERAGE_PATH, "utf8")));
@@ -408,6 +339,8 @@ if (flag("live")) {
   const broken = flag("broken-graders");
   const run = await offline({ cases, answers, probes, kb, disable: broken ? FAMILIES : [] });
   const problems = [...selfCheckVerdict(run), ...retrievalProblems(cases, kb)];
+  const gaps = retrievalGaps(cases, kb);
+  for (const g of gaps) console.log(`  KNOWN RETRIEVAL GAP (reported, not a failure): ${g.id} misses ${g.missing.join(", ")}`);
   const summary = summarize(run.goodResults, cases);
   const cov = coverage(cases, items);
   const cost = estimateCost({ cases, kbChars: kb.text.length, calibrationCount });
@@ -419,8 +352,10 @@ if (flag("live")) {
     judge: `${JUDGE_MODEL} defined, not run offline`,
     git: gitInfo(),
     kb_hash: kb.hash,
+    retrieval_gaps: gaps,
     kb_sha256_matches: kb.hash === kb.sha256,
     eval_set_hash: loadCasesHash,
+    suites,
     fake_answers_hash: answersHash,
     probes_hash: sha256(probesRaw),
     gate_impl: GATE_IMPL,
