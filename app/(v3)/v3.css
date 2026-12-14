@@ -268,21 +268,36 @@
 
   /* Chat steps (DESIGN.md Chat panel). A new step fades up 4px once; the active step's text pulses in
      opacity. Both use motion tokens (--dur-2, --dur-5); under reduced motion the animation is removed and
-     the text is the same. */
+     the text is the same. The active step's spinner is a 1px ring with an --fg arc turning once every 0.9s
+     (linear, constant motion); under reduced motion it is the plain ring. */
   .chat-step {
     animation: chat-step-in var(--dur-2) var(--ease-out) both;
   }
   .chat-active {
     animation: chat-pulse var(--dur-5) var(--ease-in-out) infinite alternate;
   }
+  .chat-spinner {
+    border: 1px solid var(--border-strong);
+    border-top-color: var(--fg);
+    animation: chat-spin 0.9s linear infinite;
+  }
   @media (prefers-reduced-motion: reduce) {
     .chat-step,
-    .chat-active {
+    .chat-active,
+    .chat-spinner {
       animation: none;
+    }
+    .chat-spinner {
+      border-top-color: var(--border-strong);
     }
   }
 }
 
+@keyframes chat-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 @keyframes chat-step-in {
   from {
     opacity: 0;

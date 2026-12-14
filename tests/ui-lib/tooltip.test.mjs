@@ -50,14 +50,29 @@ test("hover opens after the 400ms delay, not before", () => {
   assert.equal(m.snapshot().open, true);
 });
 
-test("keyboard focus opens after the delay; focus without :focus-visible does not", () => {
+test("keyboard focus opens at once; focus without :focus-visible does not; pointer hover keeps the delay", () => {
   const c = fakeClock();
   const m = createTooltipMachine({ clock: c });
   m.focus({ visible: false });
   c.tick(5000);
   assert.equal(m.snapshot().open, false);
   m.focus({ visible: true });
-  c.tick(400);
+  assert.equal(m.snapshot().open, true);
+  assert.equal(c.pending(), 0);
+  m.blur();
+  const h = createTooltipMachine({ clock: c });
+  h.pointerEnterTrigger(mouse);
+  assert.equal(h.snapshot().open, false);
+});
+
+test("after Escape, focus-visible on a new focus opens at once again", () => {
+  const c = fakeClock();
+  const m = createTooltipMachine({ clock: c });
+  m.focus({ visible: true });
+  m.escape();
+  assert.equal(m.snapshot().open, false);
+  m.blur();
+  m.focus({ visible: true });
   assert.equal(m.snapshot().open, true);
 });
 

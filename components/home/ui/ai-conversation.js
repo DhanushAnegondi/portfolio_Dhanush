@@ -147,9 +147,9 @@ export function Composer({ inputRef, inputId, countId, value, view, unverified, 
           <Send aria-hidden="true" size={16} />
         </Button>
       </div>
-      {view.left ? (
-        <p data-chat-left="" className="text-caption text-fg-muted">
-          {view.left}
+      {view.left || view.budget ? (
+        <p {...(view.left ? { "data-chat-left": "" } : { "data-chat-budget": "" })} className="text-caption text-fg-muted">
+          {view.left || view.budget}
         </p>
       ) : null}
     </form>

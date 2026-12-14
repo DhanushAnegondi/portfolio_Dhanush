@@ -179,9 +179,12 @@ export default function Chat({ projects = [], initialOpen = false }) {
     const last = state.messages.at(-1);
     const turns = el.querySelectorAll("[data-turn]");
     const turn = turns[turns.length - 1];
-    const offsetTop = turn ? turn.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop : 0;
+    const base = el.getBoundingClientRect().top - el.scrollTop;
+    const offsetTop = turn ? turn.getBoundingClientRect().top - base : 0;
+    const prev = turns[turns.length - 2];
+    const questionTop = prev && prev.dataset.turn === "user" ? prev.getBoundingClientRect().top - base : undefined;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const plan = scrollPlan({ loading: state.loading, lastRole: last?.role ?? null, offsetTop, reduced });
+    const plan = scrollPlan({ loading: state.loading, lastRole: last?.role ?? null, offsetTop, reduced, questionTop, viewport: el.clientHeight });
     if (plan.mode === "turn") el.scrollTo({ top: plan.top, behavior: plan.smooth ? "smooth" : "auto" });
     else el.scrollTop = el.scrollHeight;
   }, [state.messages, state.loading, state.progress, phase]);
