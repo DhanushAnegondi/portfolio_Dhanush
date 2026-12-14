@@ -5,7 +5,8 @@
 // with JS a click scrolls with the scroll-padding offset (Lenis when it is registered, else native smooth,
 // instant under reduced motion). The current link carries aria-current="true", chosen by two
 // IntersectionObservers (a band across the viewport middle, and two probes at the page ends) feeding the
-// pure pickActive(); there is no scroll listener. The indicator and hover fill only move by translateX.
+// pure pickActive(); a section resting on the scroll-padding line also wins ("anchored", read when the scroll settles, never
+// per frame, so a jump, a deep link, Back and a tap all end on the right link). The indicator and hover fill only move by translateX.
 // Hidden while the chat input has focus on phones (chat:focus) and while a modal is open (modal:open). Never imports components/ui/*.
 import { useCallback, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
@@ -16,7 +17,7 @@ import { Button } from "@/components/home/ui/button";
 import { Tooltip } from "@/components/home/ui/tooltip";
 import { FluidHoverHighlight } from "@/components/home/ui/fluid-hover-highlight";
 import { useThemeSwitch } from "@/components/home/Providers";
-import { BAND_MARGIN, DOCK_SECTIONS, JUMP_EVENT, pickActive } from "@/lib/nav/active";
+import { BAND_MARGIN, DOCK_SECTIONS, JUMP_EVENT, anchoredId, hashIntent, pickActive } from "@/lib/nav/active";
 import { SECTION_IDS } from "@/lib/nav/sections";
 import { EVENTS, emit } from "@/lib/nav/events";
 import { prefersReducedMotion } from "@/lib/motion/reduced";
@@ -26,6 +27,7 @@ import { cn } from "@/lib/ui/cn";
 const ICONS = { experience: Briefcase, projects: FolderKanban, stack: Layers, contact: Mail, now: Clock };
 const COUNT = DOCK_SECTIONS.length;
 const SCROLL_SECONDS = 1.1;
+const SEED_MS = 1500;
 const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
 
 // Lenis is created in Providers (lib/motion/lenis-lifecycle) and registered in lib/motion/registry;
@@ -79,18 +81,27 @@ export default function Dock() {
     // A jump (dock link or palette row) keeps its target current until the user scrolls by hand; the scroll-driven band alone
     // would pick Now after a Contact jump, since Contact is short and sits above it.
     let intent = null;
-    const evaluate = () => {
+    // The dock section resting on the scroll-padding line, if any. Read in evaluate(): at IO callbacks and when a scroll settles.
+    let anchored = null;
+    const readAnchor = () => {
+      const line = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      anchored = anchoredId(els.map((el) => ({ id: el.id, top: el.getBoundingClientRect().top })), line);
+    };
+    // fresh = false after a scroll input: the event fires before the page moves, so the geometry is stale and the anchor is dropped
+    // (the band decides); the next IO crossing or scrollend reads it fresh.
+    const evaluate = (fresh = true) => {
+      if (fresh) readAnchor();
       const entries = els.map((el) => {
         const visible = bandVisible(el);
         return { id: el.id, isIntersecting: visible > 0, visible };
       });
-      const next = pickActive(entries, { order, atTop, atBottom, current, intent });
+      const next = pickActive(entries, { order, atTop, atBottom, current, intent, anchored });
       if (next !== current) {
         current = next;
         setActive(next);
       }
     };
-    const band = new IntersectionObserver(evaluate, { rootMargin: BAND_MARGIN, threshold: 0 });
+    const band = new IntersectionObserver(() => evaluate(), { rootMargin: BAND_MARGIN, threshold: 0 });
     const ends = new IntersectionObserver(
       (list) => {
         for (const entry of list) {
@@ -109,9 +120,11 @@ export default function Dock() {
       evaluate();
     };
     const release = () => {
-      if (intent === null) return;
+      seedUntil = 0;
+      if (intent === null && anchored === null) return;
       intent = null;
-      evaluate();
+      anchored = null;
+      evaluate(false);
     };
     const onKey = (e) => {
       if (SCROLL_KEYS.has(e.key) && !e.defaultPrevented) release();
@@ -143,21 +156,62 @@ export default function Dock() {
     const onPress = (e) => {
       if (e.target === document.documentElement) release();
     };
+    // Re-read the anchor once a scroll has settled (scrollend; where it is missing, a passive scroll listener only restarts a
+    // 120 ms timer and reads nothing), after history navigation or a hash change (the browser restores the scroll after the event),
+    // and after load and resize (layout moves under a deep link).
+    let settleTimer = 0;
+    let frame = 0;
+    // The hash target is adopted for a short window after load or Back (the restored scroll can land a few frames late) and
+    // ends with the first user scroll input, so a wheel after a deep link hands the dock back to the band.
+    let seedUntil = 0;
+    const seedFromHash = () => {
+      if (intent !== null || performance.now() > seedUntil) return;
+      const dock = els.filter((el) => DOCK_SECTIONS.some((s) => s.id === el.id));
+      const id = hashIntent(window.location.hash, dock.map((el) => ({ id: el.id, top: el.getBoundingClientRect().top })), window.innerHeight * 0.45);
+      if (id) intent = id;
+    };
+    const settle = () => { seedFromHash(); evaluate(); };
+    const afterFrames = (seed) => {
+      if (seed === true) seedUntil = performance.now() + SEED_MS;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(settle); });
+    };
+    const onScrollFallback = () => {
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(settle, 120);
+    };
+    const onPop = () => { release(); afterFrames(true); };
+    const onLoad = () => afterFrames(true);
+    const onResize = () => afterFrames();
+    const hasScrollEnd = "onscrollend" in window;
     window.addEventListener(JUMP_EVENT, onJump);
     window.addEventListener("wheel", release, { passive: true });
-    window.addEventListener("touchstart", release, { passive: true });
+    window.addEventListener("touchmove", release, { passive: true });
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointerdown", onPress);
-    window.addEventListener("popstate", release);
+    window.addEventListener("popstate", onPop);
+    window.addEventListener("hashchange", onResize);
+    window.addEventListener("resize", onResize);
+    if (document.readyState === "complete") afterFrames(true);
+    else window.addEventListener("load", onLoad);
+    if (hasScrollEnd) window.addEventListener("scrollend", settle);
+    else window.addEventListener("scroll", onScrollFallback, { passive: true });
     window.addEventListener("focusin", onFocusIn);
     window.addEventListener(EVENTS.MODAL_CLOSE, onModalClose);
     return () => {
       window.removeEventListener(JUMP_EVENT, onJump);
       window.removeEventListener("wheel", release);
-      window.removeEventListener("touchstart", release);
+      window.removeEventListener("touchmove", release);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("pointerdown", onPress);
-      window.removeEventListener("popstate", release);
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("hashchange", onResize);
+      window.removeEventListener("load", onLoad);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("scrollend", settle);
+      window.removeEventListener("scroll", onScrollFallback);
+      clearTimeout(settleTimer);
+      cancelAnimationFrame(frame);
       window.removeEventListener("focusin", onFocusIn);
       window.removeEventListener(EVENTS.MODAL_CLOSE, onModalClose);
       clearTimeout(restoreTimer);

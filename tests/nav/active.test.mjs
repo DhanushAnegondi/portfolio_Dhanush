@@ -4,7 +4,7 @@
 // the page-order list is hero + 5 sections; the hero is not a dock item.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pickActive, DOCK_SECTIONS } from "../../lib/nav/active.js";
+import { pickActive, anchoredId, hashIntent, ANCHOR_TOLERANCE, DOCK_SECTIONS } from "../../lib/nav/active.js";
 
 const ORDER = ["top", "experience", "projects", "stack", "contact", "now"];
 const e = (id, visible, isIntersecting = true) => ({ id, isIntersecting, visible });
@@ -93,4 +93,61 @@ test("a jump intent beats both page ends", () => {
 
 test("an intent that is not an observed section is ignored", () => {
   assert.equal(pickActive([e("now", 90)], { order: ORDER, intent: "project-x" }), "now");
+});
+
+// G4-A4: a dock section resting at the scroll-padding line is current whatever the band says (Contact is short and above Now),
+// with no jump event needed: deep links, back/forward and taps all land there.
+test("an anchored section beats the band: Contact at the scroll-padding line is current though Now holds the band", () => {
+  const entries = [e("contact", 0, false), e("now", 90)];
+  assert.equal(pickActive(entries, { order: ORDER, anchored: "contact" }), "contact");
+  assert.equal(pickActive(entries, { order: ORDER, anchored: null }), "now");
+});
+
+test("anchored beats the top edge and a stale current, but a jump intent and the bottom edge still beat anchored", () => {
+  assert.equal(pickActive([e("top", 50)], { order: ORDER, atTop: true, anchored: "projects" }), "projects");
+  assert.equal(pickActive([], { order: ORDER, current: "now", anchored: "contact" }), "contact");
+  assert.equal(pickActive([], { order: ORDER, intent: "stack", anchored: "contact" }), "stack");
+  assert.equal(pickActive([e("contact", 90)], { order: ORDER, atBottom: true, anchored: "contact" }), "now");
+});
+
+test("an anchored id that is not an observed section is ignored", () => {
+  assert.equal(pickActive([e("now", 90)], { order: ORDER, anchored: "project-x" }), "now");
+});
+
+// anchoredId: tops are viewport tops, line is the root scroll-padding-top (40 in the shell). Hand-derived: |top - 40| <= 3.
+test("anchoredId finds the section resting on the scroll-padding line, within 3px", () => {
+  assert.equal(ANCHOR_TOLERANCE, 3);
+  const tops = (c) => [{ id: "stack", top: -380 }, { id: "contact", top: c }, { id: "now", top: c + 420 }];
+  assert.equal(anchoredId(tops(40), 40), "contact");
+  assert.equal(anchoredId(tops(43), 40), "contact");
+  assert.equal(anchoredId(tops(37.5), 40), "contact");
+  assert.equal(anchoredId(tops(44), 40), null);
+  assert.equal(anchoredId(tops(36), 40), null);
+  assert.equal(anchoredId(tops(540), 40), null);
+  assert.equal(anchoredId([], 40), null);
+});
+
+test("anchoredId follows the line value, not a fixed 40", () => {
+  assert.equal(anchoredId([{ id: "now", top: 0 }], 0), "now");
+  assert.equal(anchoredId([{ id: "now", top: 40 }], 0), null);
+});
+
+// hashIntent: the URL hash names a dock section that the page landed on (top between the line and the band's top edge).
+test("hashIntent: a hash naming a section near the top of the viewport is the target, even when the layout moved it off the line", () => {
+  const tops = (c) => [{ id: "stack", top: c - 500 }, { id: "contact", top: c }, { id: "now", top: c + 420 }];
+  assert.equal(hashIntent("#contact", tops(40), 405), "contact");
+  assert.equal(hashIntent("#contact", tops(145), 405), "contact");
+  assert.equal(hashIntent("#contact", tops(404), 405), "contact");
+  assert.equal(hashIntent("#contact", tops(405), 405), null);
+  assert.equal(hashIntent("#contact", tops(-2), 405), "contact");
+  assert.equal(hashIntent("#contact", tops(-4), 405), null);
+});
+
+test("hashIntent: no hash, an unknown id or another section's hash gives null", () => {
+  const tops = [{ id: "contact", top: 40 }, { id: "now", top: 460 }];
+  assert.equal(hashIntent("", tops, 405), null);
+  assert.equal(hashIntent("#", tops, 405), null);
+  assert.equal(hashIntent("#project-x", tops, 405), null);
+  assert.equal(hashIntent("#now", tops, 405), null);
+  assert.equal(hashIntent(undefined, tops, 405), null);
 });
