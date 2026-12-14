@@ -56,6 +56,8 @@ sources:
 ## Production AI and ML data work
 - Incident triage: designed and piloted an LLM-assisted incident-triage tool over Airflow logs, alerts and runbooks, cutting median time to a first root-cause hypothesis from 18 to 4 minutes, then adopted by claims on-call teams.
 - Training datasets: built versioned Delta training snapshots of claims and premium histories with event-time cutoffs tracked in MLflow, giving actuarial modelers reproducible, leakage-safe training sets across 2.2 million claims.
+- How the two items are classed: the triage tool is a deployed AI feature, part of the LLM-assisted pipeline operations in this role. The training snapshots are data infrastructure for AI (ML-ready datasets), not model training. Neither is fine-tuning.
+- Both are production AI work in this role, not personal projects. A visitor who asks about AI in production gets these two, stated with this role.
 - No design note, model name, evaluation set or code is recorded for them, so nothing beyond this wording is stated. The 2.2 million claims figure belongs only to the training datasets.
 
 ## Production practice

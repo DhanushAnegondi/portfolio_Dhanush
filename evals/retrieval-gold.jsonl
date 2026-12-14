@@ -1,0 +1,164 @@
+{"id":"g001","kind":"topic","turns":["What was his biggest cost saving?"],"gold":["cognizant-etrade-aws-glue-nyse-run-cost"]}
+{"id":"g002","kind":"topic","turns":["Did he ever reduce AWS spend?"],"gold":["cognizant-etrade-aws-glue-nyse-run-cost"]}
+{"id":"g003","kind":"topic","turns":["glue job optimisation for market data"],"gold":["cognizant-etrade-aws-glue-nyse-run-cost"]}
+{"id":"g004","kind":"topic","turns":["How did he reconcile Oracle with Kafka events?"],"gold":["cognizant-etrade-batch-snapshot-kafka-reconciliation"]}
+{"id":"g005","kind":"topic","turns":["Power BI totals didnt match across reports, what did he do about it"],"gold":["cognizant-etrade-batch-snapshot-kafka-reconciliation","cognizant-etrade-curated-reporting-tables-power-bi"]}
+{"id":"g006","kind":"behavioural","turns":["Tell me about a time he built something for compliance or audit"],"gold":["cognizant-etrade-compliance-mart-reversal-matching"]}
+{"id":"g007","kind":"topic","turns":["Any SOX related work?"],"gold":["cognizant-etrade-compliance-mart-reversal-matching","current-role-regulatory-review-gate-pii"]}
+{"id":"g008","kind":"topic","turns":["Does he know Jenkins?"],"gold":["cognizant-etrade-first-ci-cd-pipeline-jenkins-docker"]}
+{"id":"g009","kind":"role","turns":["How did he introduce CI/CD at Cognizant?"],"gold":["cognizant-etrade-first-ci-cd-pipeline-jenkins-docker"]}
+{"id":"g010","kind":"behavioural","turns":["Tell me about a time a deployment went wrong"],"gold":["cognizant-etrade-first-ci-cd-pipeline-jenkins-docker","current-role-regression-release-gates"]}
+{"id":"g011","kind":"typo","turns":["kafak consumer lagg problem"],"gold":["cognizant-etrade-kafka-consumer-lag-schema-change"]}
+{"id":"g012","kind":"topic","turns":["What does he do when an upstream team changes the schema?"],"gold":["cognizant-etrade-kafka-consumer-lag-schema-change","current-role-tpa-schema-rename-decimal-shift","rocket-cdm-events-api-streaming-pipeline"]}
+{"id":"g013","kind":"topic","turns":["Has he worked with Apache Beam or Flink?"],"gold":["cognizant-etrade-kafka-streaming-beam-flink-structured-streaming","projects-high-volume-event-streaming"]}
+{"id":"g014","kind":"abbr","turns":["flink exp?"],"gold":["cognizant-etrade-kafka-streaming-beam-flink-structured-streaming","projects-high-volume-event-streaming"]}
+{"id":"g015","kind":"topic","turns":["How does he handle duplicate and out of order events?"],"gold":["cognizant-etrade-kafka-order-event-staging","cognizant-etrade-batch-snapshot-kafka-reconciliation"]}
+{"id":"g016","kind":"topic","turns":["Oracle incremental extract with high water mark"],"gold":["cognizant-etrade-oracle-extract-window-stability"]}
+{"id":"g017","kind":"topic","turns":["How did he stop re-reading unchanged rows from the source database?"],"gold":["cognizant-etrade-oracle-extract-window-stability"]}
+{"id":"g018","kind":"topic","turns":["Does he know dimensional modeling and star schemas?"],"gold":["cognizant-etrade-postgresql-kimball-warehouse-power-bi"]}
+{"id":"g019","kind":"topic","turns":["How many stakeholders used the warehouse he designed?"],"gold":["cognizant-etrade-postgresql-kimball-warehouse-power-bi"]}
+{"id":"g020","kind":"topic","turns":["Tell me about self-service reporting he enabled"],"gold":["cognizant-etrade-power-bi-self-service-reporting","cognizant-etrade-postgresql-kimball-warehouse-power-bi"]}
+{"id":"g021","kind":"topic","turns":["data dictionary for analysts"],"gold":["cognizant-etrade-power-bi-self-service-reporting"]}
+{"id":"g022","kind":"topic","turns":["Tell me about a production failure and how he handled it"],"gold":["cognizant-etrade-production-failure-controlled-rerun","current-role-claims-cdc-join-failure","rocket-cdm-missing-leads-green-dag"]}
+{"id":"g023","kind":"topic","turns":["How did he cut a PySpark batch from 3 hours to under an hour?"],"gold":["cognizant-etrade-pyspark-platform-3-hours-to-48-minutes"]}
+{"id":"g024","kind":"typo","turns":["pyspak performence tuning"],"gold":["cognizant-etrade-pyspark-platform-3-hours-to-48-minutes","current-role-silver-merge-tuning","cognizant-etrade-aws-glue-nyse-run-cost"]}
+{"id":"g025","kind":"topic","turns":["Do his pipelines have row count validation?"],"gold":["cognizant-etrade-row-count-gates-smoke-test"]}
+{"id":"g026","kind":"topic","turns":["How does he check data quality?"],"gold":["current-role-data-quality-observability","cognizant-etrade-row-count-gates-smoke-test","indiana-university-hubmap-semantic-validation-before-publishing"]}
+{"id":"g027","kind":"topic","turns":["How does he make reruns idempotent?"],"gold":["cognizant-etrade-scheduler-orchestration-idempotent-reruns","cognizant-etrade-production-failure-controlled-rerun"]}
+{"id":"g028","kind":"behavioural","turns":["Tell me about a time a green pipeline hid a real problem"],"gold":["cognizant-etrade-uat-executed-order-null-timestamp","rocket-cdm-missing-leads-green-dag","current-role-silent-missing-publish-alarm"]}
+{"id":"g029","kind":"topic","turns":["Does he do UAT or manual testing of pipelines?"],"gold":["cognizant-etrade-uat-executed-order-null-timestamp"]}
+{"id":"g030","kind":"role","turns":["What did he do in his current role?"],"gold":["current-role-claims-lakehouse-modernization","current-role-data-quality-observability","current-role-governed-gold-publish-gate"]}
+{"id":"g031","kind":"role","turns":["Any major incidents in his current role?"],"gold":["current-role-claims-cdc-join-failure","current-role-guarded-merge-stale-tpa-file","current-role-silent-missing-publish-alarm"]}
+{"id":"g032","kind":"topic","turns":["how does he deal with late arriving data"],"gold":["current-role-guarded-merge-stale-tpa-file","cognizant-etrade-batch-snapshot-kafka-reconciliation","cognizant-etrade-kafka-order-event-staging"]}
+{"id":"g033","kind":"topic","turns":["How did he migrate from JDBC to change data capture?"],"gold":["current-role-jdbc-to-dms-cdc-migration"]}
+{"id":"g034","kind":"abbr","turns":["CDC experience?"],"gold":["current-role-jdbc-to-dms-cdc-migration","current-role-claims-cdc-join-failure"]}
+{"id":"g035","kind":"abbr","turns":["Does he know SCD2?"],"gold":["rocket-cdm-power-bi-reporting"]}
+{"id":"g036","kind":"abbr","turns":["Has he worked with k8s?"],"gold":["current-role-airflow-cicd-release-on-call"]}
+{"id":"g037","kind":"abbr","turns":["dq framework?"],"gold":["current-role-data-quality-observability","cognizant-etrade-row-count-gates-smoke-test"]}
+{"id":"g038","kind":"topic","turns":["Does he use dbt?"],"gold":["current-role-governed-gold-publish-gate","projects-marketing-attribution-pipeline","projects-insurance-lakehouse-reference"]}
+{"id":"g039","kind":"topic","turns":["What did he do with Snowflake?"],"gold":["rocket-cdm-ga-bigquery-gcp-ingestion","rocket-cdm-click-offer-event-enrichment","rocket-cdm-snowflake-pat-authentication"]}
+{"id":"g040","kind":"topic","turns":["Tell me about his LLM work in production"],"gold":["current-role-llm-incident-triage","rocket-cdm-slack-rag-assistant"]}
+{"id":"g041","kind":"abbr","turns":["AI in production?"],"gold":["current-role-llm-incident-triage","rocket-cdm-slack-rag-assistant"]}
+{"id":"g042","kind":"topic","turns":["Has he built anything with generative AI?"],"gold":["current-role-llm-incident-triage","rocket-cdm-slack-rag-assistant","projects-genai-knowledge-extraction"]}
+{"id":"g043","kind":"topic","turns":["Does he have RAG experience?"],"gold":["rocket-cdm-slack-rag-assistant","projects-law-firm-rag-qa","projects-corrective-rag"]}
+{"id":"g044","kind":"topic","turns":["Has he built agents?"],"gold":["current-role-llm-incident-triage","rocket-cdm-slack-rag-assistant","projects-corrective-rag"]}
+{"id":"g045","kind":"topic","turns":["What is the Strands assistant he launched?"],"gold":["rocket-cdm-slack-rag-assistant"]}
+{"id":"g046","kind":"topic","turns":["Does he know langgraph?"],"gold":["projects-corrective-rag","projects-experience-copilot"]}
+{"id":"g047","kind":"topic","turns":["Which project used OpenAI GPT with FastAPI?"],"gold":["projects-genai-knowledge-extraction"]}
+{"id":"g048","kind":"topic","turns":["How much did the incident triage tool cut diagnosis time?"],"gold":["current-role-llm-incident-triage"]}
+{"id":"g049","kind":"abbr","turns":["mttr improvements"],"gold":["current-role-llm-incident-triage"]}
+{"id":"g050","kind":"topic","turns":["What is his on-call experience?"],"gold":["current-role-airflow-cicd-release-on-call","rocket-cdm-missing-leads-green-dag","rocket-cdm-finance-cost-mismatch-on-call"]}
+{"id":"g051","kind":"topic","turns":["What is a Tier 1 incident he handled?"],"gold":["rocket-cdm-missing-leads-green-dag","rocket-cdm-finance-cost-mismatch-on-call"]}
+{"id":"g052","kind":"topic","turns":["Did he build a Slack bot?"],"gold":["rocket-cdm-slack-rag-assistant"]}
+{"id":"g053","kind":"topic","turns":["Does he know Terraform?"],"gold":["rocket-cdm-claravine-terraform","rocket-cdm-sentinel-regression-gate","current-role-airflow-cicd-release-on-call"]}
+{"id":"g054","kind":"typo","turns":["kinesis firhose terraform"],"gold":["rocket-cdm-claravine-terraform"]}
+{"id":"g055","kind":"topic","turns":["What GCP work has he done?"],"gold":["rocket-cdm-ga-bigquery-gcp-ingestion","rocket-cdm-power-bi-pre-aggregation-ga","projects-uber-data-pipeline-gcp"]}
+{"id":"g056","kind":"topic","turns":["How did he bring Google Analytics data into the warehouse?"],"gold":["rocket-cdm-ga-bigquery-gcp-ingestion","rocket-cdm-power-bi-pre-aggregation-ga"]}
+{"id":"g057","kind":"topic","turns":["Has he used BigQuery?"],"gold":["rocket-cdm-ga-bigquery-gcp-ingestion","projects-uber-data-pipeline-gcp"]}
+{"id":"g058","kind":"topic","turns":["Meta conversions api"],"gold":["rocket-cdm-meta-capi-conversion-redesign"]}
+{"id":"g059","kind":"topic","turns":["How did he handle the Oracle to Postgres migration?"],"gold":["rocket-cdm-oracle-postgresql-cutover"]}
+{"id":"g060","kind":"typo","turns":["snowfake auth tokens for service users"],"gold":["rocket-cdm-snowflake-pat-authentication"]}
+{"id":"g061","kind":"topic","turns":["How does he manage secrets?"],"gold":["rocket-cdm-snowflake-pat-authentication"]}
+{"id":"g062","kind":"topic","turns":["How does he test shared SQL changes before they hit production?"],"gold":["rocket-cdm-sentinel-regression-gate","current-role-regression-release-gates"]}
+{"id":"g063","kind":"topic","turns":["Airflow DAGs generated from config"],"gold":["rocket-cdm-config-driven-partner-dags"]}
+{"id":"g064","kind":"topic","turns":["How did he onboard partner file feeds?"],"gold":["rocket-cdm-config-driven-partner-dags"]}
+{"id":"g065","kind":"topic","turns":["Marketing cost pipelines and cost per lead"],"gold":["rocket-cdm-marketing-cost-and-cas"]}
+{"id":"g066","kind":"topic","turns":["Optimizely experiments data"],"gold":["rocket-cdm-optimizely-offline-events"]}
+{"id":"g067","kind":"topic","turns":["Tell me about the real-time pricing Kafka feed"],"gold":["rocket-cdm-rtp-classification-kafka"]}
+{"id":"g068","kind":"topic","turns":["What Power BI experience does he have?"],"gold":["rocket-cdm-power-bi-reporting","rocket-cdm-power-bi-pre-aggregation-ga","cognizant-etrade-postgresql-kimball-warehouse-power-bi"]}
+{"id":"g069","kind":"topic","turns":["Has he used D3 or Observable?"],"gold":["indiana-university-hubmap-organ-dataset-dashboards"]}
+{"id":"g070","kind":"topic","turns":["Has he worked with genomics or proteomics data?"],"gold":["indiana-university-hubmap-research-data-platform-breadth","indiana-university-hubmap-research-platform-spark-airflow-ci-cd"]}
+{"id":"g071","kind":"topic","turns":["What is his ontology experience?"],"gold":["indiana-university-hubmap-asctb-tables-uberon-cl-hgnc","indiana-university-hubmap-crosswalk-exact-narrow-match","indiana-university-hubmap-wrong-canonical-id-graph-check"]}
+{"id":"g072","kind":"topic","turns":["Does he know Cell Ontology and HGNC?"],"gold":["indiana-university-hubmap-asctb-tables-uberon-cl-hgnc","indiana-university-hubmap-crosswalk-exact-narrow-match"]}
+{"id":"g073","kind":"topic","turns":["Any knowledge graph or SPARQL work?"],"gold":["indiana-university-hubmap-knowledge-graph-search-handoff","indiana-university-hubmap-wrong-canonical-id-graph-check"]}
+{"id":"g074","kind":"topic","turns":["Does he know QuPath?"],"gold":["indiana-university-hubmap-qupath-segmentation-intake"]}
+{"id":"g075","kind":"topic","turns":["What is Globus used for in his work?"],"gold":["indiana-university-hubmap-hybrid-transfer-publish-boundary","indiana-university-hubmap-qupath-segmentation-intake"]}
+{"id":"g076","kind":"topic","turns":["How does he work with non-technical researchers or domain experts?"],"gold":["indiana-university-hubmap-researchers-ambiguous-labels"]}
+{"id":"g077","kind":"role","turns":["What did he do at Indiana University?"],"gold":["indiana-university-hubmap-semantic-validation-before-publishing","indiana-university-hubmap-crosswalk-exact-narrow-match","indiana-university-hubmap-asctb-tables-uberon-cl-hgnc"]}
+{"id":"g078","kind":"topic","turns":["How did he stop dashboards double counting?"],"gold":["indiana-university-hubmap-stable-grain-serving-dataset"]}
+{"id":"g079","kind":"behavioural","turns":["Tell me about a time he made a mistake"],"gold":["rocket-cdm-finance-cost-mismatch-on-call","rocket-cdm-events-api-streaming-pipeline","current-role-claims-cdc-join-failure"]}
+{"id":"g080","kind":"behavioural","turns":["Tell me about a time he had to learn something unfamiliar quickly"],"gold":["rocket-cdm-top-ten-articles-s3"]}
+{"id":"g081","kind":"role","turns":["What was his first task at Rocket?"],"gold":["rocket-cdm-top-ten-articles-s3"]}
+{"id":"g082","kind":"topic","turns":["stale TPA file bordereau"],"gold":["current-role-guarded-merge-stale-tpa-file","current-role-tpa-schema-rename-decimal-shift"]}
+{"id":"g083","kind":"topic","turns":["What happened with the decimal shift?"],"gold":["current-role-tpa-schema-rename-decimal-shift"]}
+{"id":"g084","kind":"topic","turns":["Explain the loss ratio premium denominator work"],"gold":["current-role-premium-conformance-denominator"]}
+{"id":"g085","kind":"topic","turns":["How did he build reserve movement reporting?"],"gold":["current-role-reserve-movement-cycle-time"]}
+{"id":"g086","kind":"topic","turns":["How does he handle reopened claims in cycle time?"],"gold":["current-role-reserve-movement-cycle-time"]}
+{"id":"g087","kind":"topic","turns":["Did he work with SQL Server?"],"gold":["current-role-sql-server-legacy-book-migration"]}
+{"id":"g088","kind":"topic","turns":["PII controls in Unity Catalog"],"gold":["current-role-regulatory-review-gate-pii"]}
+{"id":"g089","kind":"topic","turns":["MSK streaming consumer outage and replay"],"gold":["current-role-streaming-consumer-outage-replay"]}
+{"id":"g090","kind":"topic","turns":["Tell me about the 71 to 19 minute merge tuning"],"gold":["current-role-silver-merge-tuning"]}
+{"id":"g091","kind":"topic","turns":["Databricks asset bundle deployment"],"gold":["current-role-airflow-cicd-release-on-call"]}
+{"id":"g092","kind":"topic","turns":["Tableau dashboards and KPI logic"],"gold":["current-role-governed-gold-publish-gate","current-role-claims-lakehouse-modernization","current-role-silent-missing-publish-alarm"]}
+{"id":"g093","kind":"topic","turns":["Has he built a reference insurance platform on his own?"],"gold":["projects-insurance-lakehouse-reference"]}
+{"id":"g094","kind":"topic","turns":["Tell me about the F1 project"],"gold":["projects-f1-race-prediction-pipeline"]}
+{"id":"g095","kind":"topic","turns":["Has he built fraud detection?"],"gold":["projects-real-time-fraud-detection"]}
+{"id":"g096","kind":"topic","turns":["Uber trip data project with Mage"],"gold":["projects-uber-data-pipeline-gcp"]}
+{"id":"g097","kind":"topic","turns":["Has he used Meltano?"],"gold":["projects-marketing-attribution-pipeline"]}
+{"id":"g098","kind":"topic","turns":["What is the HuBMAP study project?"],"gold":["projects-hubmap-data-engineering-study"]}
+{"id":"g099","kind":"role","turns":["What did he do at Rocket?"],"gold":["rocket-cdm-config-driven-partner-dags","rocket-cdm-events-api-streaming-pipeline","rocket-cdm-marketing-cost-and-cas"]}
+{"id":"g100","kind":"behavioural","turns":["Tell me about a time he improved a process"],"gold":["cognizant-etrade-first-ci-cd-pipeline-jenkins-docker","rocket-cdm-sentinel-regression-gate","rocket-cdm-config-driven-partner-dags"]}
+{"id":"g101","kind":"behavioural","turns":["Tell me about a time he reduced cost"],"gold":["cognizant-etrade-aws-glue-nyse-run-cost","cognizant-etrade-pyspark-platform-3-hours-to-48-minutes"]}
+{"id":"g102","kind":"behavioural","turns":["Tell me about a time he dealt with an outage"],"gold":["current-role-streaming-consumer-outage-replay","cognizant-etrade-kafka-consumer-lag-schema-change","rocket-cdm-events-api-streaming-pipeline"]}
+{"id":"g103","kind":"behavioural","turns":["Tell me about a time he disagreed or worked with other teams"],"gold":["indiana-university-hubmap-researchers-ambiguous-labels"]}
+{"id":"g104","kind":"topic","turns":["how does he keep dashboards from going stale"],"gold":["current-role-silent-missing-publish-alarm","current-role-data-quality-observability"]}
+{"id":"g105","kind":"topic","turns":["what happens when a vendor sends a bad file"],"gold":["current-role-tpa-schema-rename-decimal-shift","current-role-guarded-merge-stale-tpa-file"]}
+{"id":"g106","kind":"topic","turns":["Has he built anything that catches problems before users notice?"],"gold":["current-role-silent-missing-publish-alarm","current-role-data-quality-observability"]}
+{"id":"g107","kind":"topic","turns":["experience with real-time data?"],"gold":["current-role-streaming-consumer-outage-replay","cognizant-etrade-kafka-streaming-beam-flink-structured-streaming","rocket-cdm-rtp-classification-kafka"]}
+{"id":"g108","kind":"topic","turns":["Does he know AWS?"],"gold":["cognizant-etrade-aws-glue-nyse-run-cost","rocket-cdm-claravine-terraform","rocket-cdm-snowflake-pat-authentication"]}
+{"id":"g109","kind":"abbr","turns":["AWS DMS"],"gold":["current-role-jdbc-to-dms-cdc-migration"]}
+{"id":"g110","kind":"topic","turns":["How does he approach debugging a data issue?"],"gold":["current-role-claims-cdc-join-failure","rocket-cdm-missing-leads-green-dag","rocket-cdm-finance-cost-mismatch-on-call"]}
+{"id":"g111","kind":"behavioural","turns":["Tell me about a time he worked under pressure"],"gold":["current-role-claims-cdc-join-failure","rocket-cdm-finance-cost-mismatch-on-call","current-role-guarded-merge-stale-tpa-file"]}
+{"id":"g112","kind":"topic","turns":["How does he deal with legacy systems?"],"gold":["current-role-sql-server-legacy-book-migration","current-role-jdbc-to-dms-cdc-migration","rocket-cdm-oracle-postgresql-cutover"]}
+{"id":"g113","kind":"topic","turns":["How does he communicate to stakeholders when numbers are wrong?"],"gold":["rocket-cdm-finance-cost-mismatch-on-call","current-role-claims-cdc-join-failure"]}
+{"id":"g114","kind":"topic","turns":["pyspark join skew and out of memory"],"gold":["current-role-claims-cdc-join-failure"]}
+{"id":"g115","kind":"topic","turns":["empty string vs NULL regexp_extract bug"],"gold":["current-role-claims-cdc-join-failure","current-role-regression-release-gates"]}
+{"id":"g116","kind":"topic","turns":["Replayable S3 landing for streaming events"],"gold":["cognizant-etrade-kafka-order-event-staging","rocket-cdm-events-api-streaming-pipeline"]}
+{"id":"g117","kind":"topic","turns":["dead letter or reject backup for failed events"],"gold":["rocket-cdm-events-api-streaming-pipeline"]}
+{"id":"g118","kind":"topic","turns":["parquet partitioning and worker right-sizing"],"gold":["cognizant-etrade-aws-glue-nyse-run-cost"]}
+{"id":"g119","kind":"topic","turns":["What is his strongest project?"],"gold":["cognizant-etrade-batch-snapshot-kafka-reconciliation"]}
+{"id":"g120","kind":"topic","turns":["Which project should I read first?"],"gold":["cognizant-etrade-batch-snapshot-kafka-reconciliation"]}
+{"id":"g121","kind":"topic","turns":["How much does he know about insurance claims data?"],"gold":["current-role-claims-lakehouse-modernization","current-role-premium-conformance-denominator","current-role-reserve-movement-cycle-time"]}
+{"id":"g122","kind":"topic","turns":["Any experience in mortgage or lead data?"],"gold":["rocket-cdm-meta-capi-conversion-redesign","rocket-cdm-rtp-classification-kafka","rocket-cdm-missing-leads-green-dag"]}
+{"id":"g123","kind":"topic","turns":["brokerage or trading data experience"],"gold":["cognizant-etrade-batch-snapshot-kafka-reconciliation","cognizant-etrade-compliance-mart-reversal-matching","cognizant-etrade-aws-glue-nyse-run-cost"]}
+{"id":"g124","kind":"topic","turns":["How did he validate a migration?"],"gold":["rocket-cdm-oracle-postgresql-cutover","current-role-jdbc-to-dms-cdc-migration","current-role-sql-server-legacy-book-migration"]}
+{"id":"g125","kind":"topic","turns":["How are releases controlled for finance data?"],"gold":["current-role-airflow-cicd-release-on-call","current-role-regression-release-gates","current-role-governed-gold-publish-gate"]}
+{"id":"g126","kind":"topic","turns":["assistants that answer operations questions"],"gold":["rocket-cdm-slack-rag-assistant","current-role-llm-incident-triage"]}
+{"id":"g127","kind":"topic","turns":["vector search and embeddings"],"gold":["projects-law-firm-rag-qa","projects-genai-knowledge-extraction","projects-experience-copilot"]}
+{"id":"g128","kind":"topic","turns":["How did he measure the assistant answer accuracy?"],"gold":["rocket-cdm-slack-rag-assistant","projects-experience-copilot"]}
+{"id":"g129","kind":"topic","turns":["Does he know Cassandra?"],"gold":["projects-real-time-fraud-detection"]}
+{"id":"g130","kind":"topic","turns":["OpenSearch facets"],"gold":["indiana-university-hubmap-knowledge-graph-search-handoff"]}
+{"id":"g131","kind":"topic","turns":["Delta Lake experience"],"gold":["current-role-guarded-merge-stale-tpa-file","current-role-claims-lakehouse-modernization","current-role-silver-merge-tuning"]}
+{"id":"g132","kind":"topic","turns":["medallion architecture"],"gold":["current-role-claims-lakehouse-modernization","current-role-sql-server-legacy-book-migration","projects-insurance-lakehouse-reference"]}
+{"id":"g133","kind":"topic","turns":["unit tests for data transformations"],"gold":["current-role-regression-release-gates","rocket-cdm-sentinel-regression-gate"]}
+{"id":"g134","kind":"topic","turns":["What containers and Docker work has he done?"],"gold":["cognizant-etrade-first-ci-cd-pipeline-jenkins-docker","indiana-university-hubmap-research-platform-spark-airflow-ci-cd","rocket-cdm-claravine-terraform"]}
+{"id":"g135","kind":"topic","turns":["Which of his projects are personal and which are employer work?"],"gold":["projects-insurance-lakehouse-reference","projects-hubmap-data-engineering-study","projects-genai-knowledge-extraction"]}
+{"id":"g136","kind":"typo","turns":["snowflak migration work"],"gold":["rocket-cdm-snowflake-pat-authentication","rocket-cdm-oracle-postgresql-cutover","rocket-cdm-sentinel-regression-gate"]}
+{"id":"g137","kind":"typo","turns":["databriks jobs he owns"],"gold":["current-role-airflow-cicd-release-on-call","current-role-claims-cdc-join-failure","current-role-silver-merge-tuning"]}
+{"id":"g138","kind":"typo","turns":["pyspark strucured streaming"],"gold":["cognizant-etrade-kafka-consumer-lag-schema-change","current-role-streaming-consumer-outage-replay"]}
+{"id":"g139","kind":"abbr","turns":["cicd for data pipelines"],"gold":["cognizant-etrade-first-ci-cd-pipeline-jenkins-docker","current-role-airflow-cicd-release-on-call","current-role-regression-release-gates"]}
+{"id":"g140","kind":"typo","turns":["tableu kpi logic"],"gold":["current-role-governed-gold-publish-gate","current-role-claims-lakehouse-modernization","current-role-silent-missing-publish-alarm"]}
+{"id":"g141","kind":"typo","turns":["orcale to postgress"],"gold":["rocket-cdm-oracle-postgresql-cutover"]}
+{"id":"g142","kind":"topic","turns":["kinesis vs kafka"],"gold":["projects-high-volume-event-streaming"]}
+{"id":"g143","kind":"abbr","turns":["alerting and SLAs for pipelines"],"gold":["current-role-silent-missing-publish-alarm","current-role-data-quality-observability"]}
+{"id":"g144","kind":"abbr","turns":["k8s airflow"],"gold":["current-role-airflow-cicd-release-on-call"]}
+{"id":"g145","kind":"abbr","turns":["etl on gcp"],"gold":["rocket-cdm-ga-bigquery-gcp-ingestion","projects-uber-data-pipeline-gcp"]}
+{"id":"g146","kind":"followup","turns":["Tell me about his AI work","how much time did it save?"],"gold":["current-role-llm-incident-triage"]}
+{"id":"g147","kind":"followup","turns":["What did he do at Rocket?","and the streaming part?"],"gold":["rocket-cdm-events-api-streaming-pipeline","rocket-cdm-rtp-classification-kafka"]}
+{"id":"g148","kind":"followup","turns":["Does he know Kafka?","what about at Cognizant?"],"gold":["cognizant-etrade-kafka-consumer-lag-schema-change","cognizant-etrade-kafka-order-event-staging","cognizant-etrade-kafka-streaming-beam-flink-structured-streaming"]}
+{"id":"g149","kind":"followup","turns":["Tell me about his current role","any incidents there?"],"gold":["current-role-claims-cdc-join-failure","current-role-guarded-merge-stale-tpa-file","current-role-silent-missing-publish-alarm"]}
+{"id":"g150","kind":"followup","turns":["Has he used Spark?","how did he tune it?"],"gold":["current-role-silver-merge-tuning","cognizant-etrade-pyspark-platform-3-hours-to-48-minutes","cognizant-etrade-aws-glue-nyse-run-cost"]}
+{"id":"g151","kind":"followup","turns":["Does he know Power BI?","which role was that in?"],"gold":["rocket-cdm-power-bi-reporting","cognizant-etrade-postgresql-kimball-warehouse-power-bi","cognizant-etrade-power-bi-self-service-reporting"]}
+{"id":"g152","kind":"followup","turns":["Does he know Airflow?","how is it deployed?"],"gold":["current-role-airflow-cicd-release-on-call"]}
+{"id":"g153","kind":"followup","turns":["Tell me about the Slack assistant","what share of questions did it resolve?"],"gold":["rocket-cdm-slack-rag-assistant"]}
+{"id":"g154","kind":"followup","turns":["Has he worked with CDC?","how did he roll it out?"],"gold":["current-role-jdbc-to-dms-cdc-migration"]}
+{"id":"g155","kind":"followup","turns":["Tell me about his work at Cognizant","what about testing?"],"gold":["cognizant-etrade-uat-executed-order-null-timestamp","cognizant-etrade-row-count-gates-smoke-test"]}
+{"id":"g156","kind":"typo","turns":["recconciliation of snapshots vs events"],"gold":["cognizant-etrade-batch-snapshot-kafka-reconciliation"]}
+{"id":"g157","kind":"typo","turns":["airflw dags on-call"],"gold":["current-role-airflow-cicd-release-on-call"]}
+{"id":"g158","kind":"typo","turns":["whats his gcp experence"],"gold":["rocket-cdm-ga-bigquery-gcp-ingestion","projects-uber-data-pipeline-gcp"]}
+{"id":"g159","kind":"topic","turns":["any ML or modelling work?"],"gold":["projects-f1-race-prediction-pipeline"]}
+{"id":"g160","kind":"abbr","turns":["has he done CI/CD for data"],"gold":["current-role-airflow-cicd-release-on-call","cognizant-etrade-first-ci-cd-pipeline-jenkins-docker"]}
+{"id":"g161","kind":"topic","turns":["slow queries he fixed"],"gold":["current-role-silver-merge-tuning","cognizant-etrade-pyspark-platform-3-hours-to-48-minutes"]}
+{"id":"g162","kind":"topic","turns":["data contracts or metric definitions"],"gold":["current-role-governed-gold-publish-gate","cognizant-etrade-curated-reporting-tables-power-bi"]}
+{"id":"g163","kind":"topic","turns":["tell me about migrations he led"],"gold":["rocket-cdm-oracle-postgresql-cutover","current-role-jdbc-to-dms-cdc-migration","current-role-sql-server-legacy-book-migration"]}
+{"id":"g164","kind":"topic","turns":["healthcare or biology data"],"gold":["indiana-university-hubmap-asctb-tables-uberon-cl-hgnc","indiana-university-hubmap-crosswalk-exact-narrow-match"]}

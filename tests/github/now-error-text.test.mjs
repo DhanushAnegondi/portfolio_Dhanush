@@ -33,7 +33,7 @@ test('there is at least one scoped no-error-text check, and none reads the whole
 
 test('every getProjects() title and summary passes every scoped no-error-text regex', () => {
   const projects = getProjects();
-  assert.equal(projects.length, 6);
+  assert.equal(projects.length, 7);
   for (const p of projects) {
     for (const text of [p.title, p.summary]) {
       assert.ok(text);

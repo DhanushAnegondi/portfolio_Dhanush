@@ -547,8 +547,9 @@ tree sheet, the flap and every hover transform are removed. The repo tree lives 
 
 Grammar: surface (`--surface`, `--r-4` 16, padding 8). The cover box is the one allowed step back to `--bg`
 (`--r-2` 8 at 8px inset, so 16 = 8 + 8). No shadow, no ring, no blur, no transform.
-- Grid: two columns from 768px (`minmax(0, 1fr)` tracks, 24px gap), one below. Six cards (D53). All cards in
-  a row share the tallest height.
+- Grid: two columns from 768px (`minmax(0, 1fr)` tracks, 24px gap), one below. Seven cards (D53 plus the v4 AI card, owner 2026-12-14). With an odd count the first card spans
+  both columns from 768px (cover left, info right) so no card sits alone on the last row. All cards in a row share
+  the tallest height.
 - Order: the cover; then an info block (padding 16, 12px gap) with title (h3, `--fg`), kind line (small,
   `--fg-muted`: learning or portfolio project, as `content/work/` says), one-line summary (body, `--fg`) and
   the stack as up to four plain words (small, `--fg-muted`, 12px apart, wrapping); then the actions row.

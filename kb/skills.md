@@ -102,6 +102,8 @@ Where cell: the first sentence names the roles and projects. The sentence after 
 | Time-series forecasting and error calibration | learning | weatherwise, f1-prediction-pipeline (deep time-series track). Forecast error scoring and calibration |
 
 ## LLM and agent work
+AI is production in two roles (Current: LLM-assisted incident triage and versioned training datasets; Rocket: a Strands-based Slack RAG assistant and curated training datasets) and also appears in his own projects (rag-learning, weatherwise, streaming-platform). Never say his AI work is personal only.
+
 | Skill | Label | Where |
 |---|---|---|
 | LLMs and RAG | production | Current (LLM-assisted incident triage over logs, alerts and runbooks), Rocket (a Slack assistant using RAG over runbooks and incident tickets; no further detail recorded); rag-learning, weatherwise (also genai-knowledge-extraction, law-firm-rag-qa). LLM-assisted triage and retrieval-grounded answers |

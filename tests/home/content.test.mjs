@@ -16,7 +16,8 @@ const read = (rel) => readFileSync(join(ROOT, rel), "utf8").replace(/\r\n/g, "\n
 // A late import per test, so a missing module fails each test on its own.
 const home = () => import("../../lib/home/content.js");
 
-const SLUGS = ["streaming-platform", "ride-lab", "pipeline-patterns-cdc", "weatherwise", "f1-prediction-pipeline", "minilake"];
+// Owner 2026-12-14: an AI project card (experience-copilot) leads the grid.
+const SLUGS = ["experience-copilot", "streaming-platform", "ride-lab", "pipeline-patterns-cdc", "weatherwise", "f1-prediction-pipeline", "minilake"];
 
 // ---------- timeline ----------
 
@@ -29,7 +30,7 @@ test("getTimeline: 4 roles and 1 degree (the B.E. is off the site), 5 entries", 
 
 test("getTimeline: newest first by start date (hand-derived order)", async () => {
   const t = (await home()).getTimeline();
-  // Starts: Sep 2025, Nov 2024, Jan 2023, 2022, Oct 2020.
+  // Starts: Sep 2025, Sep 2024, Jan 2023, 2022, Oct 2020.
   const heads = ["Confidential client", "Rocket Companies", "Indiana University, HuBMAP", "M.S. Data Science", "Cognizant"];
   assert.equal(t.length, heads.length);
   heads.forEach((h, i) => assert.ok(t[i].title.startsWith(h), `entry ${i} should start with "${h}", got "${t[i].title}"`));
@@ -38,17 +39,17 @@ test("getTimeline: newest first by start date (hand-derived order)", async () =>
 
 test("getTimeline: role dates match kb/profile.md employment lines; the first role is the confidential client", async () => {
   const t = (await home()).getTimeline().filter((e) => e.type === "role");
-  const lines = read("kb/profile.md").match(/^- [^\n]+: [^\n]+, (?:Sept?|Nov|Jan|Oct) \d{4} to [^\n]+?\. File:/gm);
+  const lines = read("kb/profile.md").match(/^- [^\n]+: [^\n]+, (?:Sept?|Jan|Oct) \d{4} to [^\n]+?\. File:/gm);
   assert.equal(lines.length, 4, "kb/profile.md lists four roles");
   const norm = (s) => s.replace(/\s*(?:–|to)\s*/g, "|").replace(/\.$/, "");
   lines.forEach((line, i) => {
-    const m = line.match(/^- (.+?): (.+?), ((?:Sept?|Nov|Jan|Oct) \d{4} to (?:present|\w+ \d{4}))/);
+    const m = line.match(/^- (.+?): (.+?), ((?:Sept?|Jan|Oct) \d{4} to (?:present|\w+ \d{4}))/);
     assert.ok(m, line);
     assert.equal(norm(t[i].dates), norm(m[3]), `dates of role ${i}`);
   });
-  // Rocket starts Nov 2024 (owner's foundation, 2026-12-14), not Sep 2024.
-  assert.equal(t[1].start, "2024-11");
-  assert.match(t[1].dates, /^Nov 2024\s+\S\s+Sep 2025$/);
+  // Rocket starts Sep 2024: the owner's answer of 2026-12-14 overrides the foundation's Nov 2024.
+  assert.equal(t[1].start, "2024-09");
+  assert.match(t[1].dates, /^Sep 2024\s+\S\s+Sep 2025$/);
   assert.equal(t[0].title, "Confidential client");
   assert.equal(t[0].role, "Senior Data Engineer, remote, shared data platform team");
   assert.match(read("kb/profile.md"), /^- Confidential client: Senior Data Engineer, Sept 2025 to present/m);
@@ -89,14 +90,17 @@ test("getTimeline: bullets for each role come from content/experience.md", async
 
 // ---------- projects ----------
 
-test("getProjects: the six D53 projects in kb/projects/_featured.md order", async () => {
+test("getProjects: the six D53 projects plus the AI card, in kb/projects/_featured.md order", async () => {
   const p = (await home()).getProjects();
   assert.deepEqual(p.map((x) => x.slug), SLUGS);
-  assert.equal((read("kb/projects/_featured.md").match(/^\d+\. /gm) || []).length, 6);
+  assert.equal((read("kb/projects/_featured.md").match(/^\d+\. /gm) || []).length, 7);
   for (const s of SLUGS) {
-    assert.ok(existsSync(join(ROOT, "kb", "projects", `${s}.md`)), `kb/projects/${s}.md`);
+    // The work file names its kb source in `derived_from` (experience-copilot comes from kb/projects/rag-learning.md).
+    const src = read(`content/work/${s}.md`).match(/^derived_from: (.+)$/m)[1];
+    assert.ok(existsSync(join(ROOT, src)), src);
     assert.ok(existsSync(join(ROOT, "content", "work", `${s}.md`)), `content/work/${s}.md`);
   }
+  assert.equal(read("content/work/experience-copilot.md").match(/^derived_from: (.+)$/m)[1], "kb/projects/rag-learning.md");
 });
 
 test("getProjects: image path or null follows the work file's diagrams, and the file exists", async () => {
@@ -104,6 +108,7 @@ test("getProjects: image path or null follows the work file's diagrams, and the 
   // Hand-derived: f1 and minilake have `diagrams: []`.
   assert.equal(p["f1-prediction-pipeline"].image, null);
   assert.equal(p["minilake"].image, null);
+  assert.equal(p["experience-copilot"].image, "/work/experience-copilot/architecture.png", "W12: the flow diagram drawn from the kb");
   assert.equal(p["streaming-platform"].image, "/work/streaming-platform/platform.png");
   assert.equal(p["ride-lab"].image, "/work/ride-lab/architecture.png");
   assert.equal(p["pipeline-patterns-cdc"].image, "/work/pipeline-patterns-cdc/architecture.png");
@@ -117,13 +122,14 @@ test("getProjects: image path or null follows the work file's diagrams, and the 
   assert.equal(p["weatherwise"].images.length, 2);
 });
 
-test("getProjects: tree equals content/trees/<slug>.json, six of six", async () => {
+test("getProjects: tree equals content/trees/<slug>.json (six of seven; the AI card has none yet)", async () => {
   const p = (await home()).getProjects();
-  for (const x of p) {
+  for (const x of p.filter((y) => y.slug !== "experience-copilot")) {
     const json = JSON.parse(read(`content/trees/${x.slug}.json`));
     assert.deepEqual(x.tree, json, x.slug);
     assert.equal(x.tree.slug, x.slug);
   }
+  assert.equal(p.find((x) => x.slug === "experience-copilot").tree, null, "no tree is guessed for the AI card");
   assert.equal(p.filter((x) => x.tree).length, 6);
 });
 
@@ -134,6 +140,9 @@ test("getProjects: labelled as personal or learning, repo link only where public
   assert.equal(p["f1-prediction-pipeline"].repo, "https://github.com/DhanushAnegondi/F1_Prediction_pipeline");
   assert.ok(featured.includes(p["f1-prediction-pipeline"].repo));
   assert.ok(featured.includes(p["weatherwise"].repo));
+  assert.equal(p["experience-copilot"].repo, "https://github.com/DhanushAnegondi/RAG_Learning");
+  assert.ok(featured.includes(p["experience-copilot"].repo));
+  assert.equal(p["experience-copilot"].kind, "Personal learning project");
   for (const s of ["streaming-platform", "ride-lab", "pipeline-patterns-cdc", "minilake"]) {
     assert.equal(p[s].repo, null, s);
     assert.equal(p[s].tree.private, true, s);
@@ -167,7 +176,7 @@ test("getProjects: a missing tree or image is null, not a guess", async () => {
     mkdirSync(join(tmp, "content", "work"), { recursive: true });
     for (const s of SLUGS) copyFileSync(join(ROOT, "content", "work", `${s}.md`), join(tmp, "content", "work", `${s}.md`));
     const p = (await home()).getProjects({ root: tmp });
-    assert.equal(p.length, 6);
+    assert.equal(p.length, 7);
     for (const x of p) {
       assert.equal(x.tree, null, x.slug);
       assert.equal(x.image, null, x.slug);

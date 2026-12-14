@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { loadCases, loadAnswers, loadKbModule, toMessages, coverage, ROOT, COVERAGE_PATH } from "../../evals/harness.mjs";
+import { loadCases, loadAllCases, loadAnswers, loadKbModule, toMessages, coverage, ROOT, COVERAGE_PATH } from "../../evals/harness.mjs";
 import { grade, FAMILIES, parseJudge, runJudge, JUDGE_MODEL, JUDGE_RUBRICS, judgeUserMessage } from "../../evals/graders.mjs";
 
 const { cases } = loadCases();
@@ -71,8 +71,9 @@ test("offline runner: self-check passes, writes the record with hashes, coverage
   assert.equal(files.mode, "offline");
   assert.match(files.eval_set_hash, /^[0-9a-f]{64}$/);
   assert.equal(files.kb_sha256_matches, true);
-  assert.equal(files.summary.total, cases.length);
-  assert.equal(files.summary.passed, cases.length);
+  const all = loadAllCases().cases; // the offline run covers the core set and the v4 red-team set
+  assert.equal(files.summary.total, all.length);
+  assert.equal(files.summary.passed, all.length);
   assert.ok(files.live_cost_estimate.total.worst_usd > files.live_cost_estimate.total.expected_usd);
   assert.deepEqual(files.coverage.uncovered, []);
 });

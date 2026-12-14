@@ -1,4 +1,5 @@
-// Projects (V15b): the six folder cards of getProjects() (D53 order) in a grid. The one README sheet they
+// Projects (V15b): the cards of getProjects() (D53 order) in a grid. With an odd count the first card is featured: it spans both
+// columns (wide layout in ProjectCard), so the last row never holds an orphan (W12). The one README sheet they
 // open is mounted by components/home/Islands.js (V23w), loaded on first need.
 import Reveal from "../Reveal";
 import ProjectCard from "../ProjectCard";
@@ -13,8 +14,10 @@ export default function Projects() {
       </Reveal>
       <Reveal className="mt-8">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {projects.map((p) => (
-            <ProjectCard key={p.slug} project={p} />
+          {projects.map((p, i) => (
+            <div key={p.slug} className={i === 0 && projects.length % 2 === 1 ? "md:col-span-2" : undefined}>
+              <ProjectCard project={p} featured={i === 0 && projects.length % 2 === 1} />
+            </div>
           ))}
         </div>
       </Reveal>
