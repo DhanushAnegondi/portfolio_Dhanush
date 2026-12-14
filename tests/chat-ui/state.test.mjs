@@ -206,3 +206,9 @@ test("retry does not leave the restored question sitting in the box", () => {
   const kept = reduce(run(failed, { type: "input", value: "other" }), { type: "retry" });
   assert.equal(kept.input, "other");
 });
+
+test("W8: before the first question the budget caption states the limit in the counter's slot", () => {
+  assert.equal(composerView(initialState()).budget, "5 questions per visit");
+  assert.equal(composerView(reply(sent("a"))).budget, "");
+  assert.equal(composerView(reply(sent("a"))).left, "2 of 5 questions left");
+});

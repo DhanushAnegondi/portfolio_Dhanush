@@ -44,13 +44,13 @@ export function SourceChips({ items, lead }) {
   );
 }
 
-// One row: a check for a finished step, an empty ring for the active one, the same text either way.
+// One row: a check for a finished step, a small arc spinner for the active one (a plain ring under reduced motion), the same text either way.
 function Step({ step, live }) {
   const active = live && step.status === "active";
   return (
     <li className={`${live ? "chat-step " : ""}flex items-start gap-2 text-caption`}>
       <span aria-hidden="true" className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
-        {active ? <span className="size-3.5 rounded-2 border border-border-strong" /> : <Check size={14} className="text-fg-muted" />}
+        {active ? <span data-chat-spinner="" className="chat-spinner size-3.5 rounded-2" /> : <Check size={14} className="text-fg-muted" />}
       </span>
       <span className="flex min-w-0 flex-col gap-2">
         <span className={active ? "chat-active text-fg" : "text-fg-muted"}>{stepLabel(step)}</span>
