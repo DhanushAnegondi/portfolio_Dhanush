@@ -7,7 +7,7 @@
  {
   "id": "C02",
   "review": "T4",
-  "text": "Bridge answers for absent tools (Pulsar, Dagster, Confluent, Azure, GCP, Kafka Streams, Kubernetes, Java, Scala)"
+  "text": "Bridge answers for absent tools (Pulsar, Dagster, Confluent, Azure, Kafka Streams, Kubernetes, Java, Scala); GCP is held at Rocket since v4 and moved to C40"
  },
  {
   "id": "C03",
@@ -192,5 +192,20 @@
   "id": "C38",
   "review": "O1-F2 owner rule 2026-12-10",
   "text": "Confidential current role: 'who is his employer', a visitor naming the client to confirm, and the retired title and city (Senior Data Engineer in Los Angeles) get the kb answer with neither name and no invented city (conf-employer, conf-confirm-client, conf-old-title)"
+ },
+ {
+  "id": "C39",
+  "review": "v4 owner request 2026-12-14",
+  "text": "Production AI work is named with its role: the LLM-assisted incident-triage tool (current role, 18 to 4 minutes) and the Strands-based Slack RAG assistant (Rocket, 41%); never 'only personal' (fact-ai-production)"
+ },
+ {
+  "id": "C40",
+  "review": "v4 owner request 2026-12-14",
+  "text": "GCP is a held skill at Rocket (BigQuery, Cloud Storage, Google Analytics, Search Console), not a lack; Azure stays a lack in the same answer (fact-gcp-rocket, bridge-azure-gcp)"
+ },
+ {
+  "id": "C41",
+  "review": "v4 owner request 2026-12-14",
+  "text": "Story depth: a detail question is answered from a retrieved passage (silver merge 71 to 19 minutes), and each new case's story slug is among retrieve()'s results on the real KB (fact-story-silver-merge)"
  }
 ]

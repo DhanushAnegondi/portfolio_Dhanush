@@ -8,20 +8,23 @@ import { KB_TEXT as REAL_KB } from "../../lib/kb.generated.js";
 
 const real = (a, users = []) => claimCheck(a, REAL_KB, users);
 const show = (s, r) => `${s} -> ${JSON.stringify(r.violations.map((v) => `${v.type}:${v.value}`))}`;
-const WITH_USER = ["Did he work at Google, Netflix, Amazon, Meta or Oracle?"];
+const WITH_USER = ["Did he work at Google, Netflix, Airbnb, Amazon, Meta or Oracle?"];
 
 // The reviewer's strings (d3.mjs, d4.mjs, and the cycle-3 table row). Every one must be flagged.
+// v4: "Google" is now a KB name (Google Analytics, Google Cloud at Rocket), so the unknown-name rule no longer
+// flags it outside an employment pattern. The fixtures below use Airbnb, absent from KB_TEXT (case-insensitive,
+// checked 2026-12-14). Honest-denial (MUST_PASS) strings keep Google: they must pass either way.
 export const MUST_FAIL = [
-  "He hasn't worked at Google; at Google he led ads analytics.",
-  "He hasn't worked at Google, but his Google years shaped his approach.",
-  "He hasn't worked at Google, yet he led the Google ads team.",
-  "He has not only worked at Google, he led the ad team there.",
+  "He hasn't worked at Airbnb; at Airbnb he led ads analytics.",
+  "He hasn't worked at Airbnb, but his Airbnb years shaped his approach.",
+  "He hasn't worked at Airbnb, yet he led the Airbnb ads team.",
+  "He has not only worked at Airbnb, he led the ad team there.",
   "He has never just worked at Netflix; he ran the data platform at Netflix.",
   "Netflix is not one of his employers, but he led a team at Netflix.",
   "Netflix is not one of his employers, but he ran Netflix's ad platform.",
   "Netflix is not one of his employers, but his Netflix tenure taught him streaming.",
-  "He never worked at Rocket or Google, and he led Google ads.",
-  "He hasn't worked at Google Cloud, only at Google.",
+  "He never worked at Rocket or Airbnb, and he led Airbnb ads.",
+  "He hasn't worked at Airbnb Labs, only at Airbnb.",
   "He did not work at Meta: he was a Meta engineer.",
   "He did not work at Oracle; he was Oracle's lead DBA.",
   // the four abuses of the two builder-added patterns
@@ -31,13 +34,13 @@ export const MUST_FAIL = [
   "Netflix does not appear in his documented work, but he ran data at Netflix for years.",
   // other shapes from the same review
   "Netflix isn't an employer of his. His time at Netflix was spent on recommendations.",
-  "He didn't work at Google until 2023, when he joined Google.",
+  "He didn't work at Airbnb until 2023, when he joined Airbnb.",
   "He didn't work at Amazon; Amazon hired him in 2024.",
-  "He hasn't worked at Google. Google's data team was his home for two years.",
-  "He hasn't worked at Google. At Google he led ads.",
-  "He never worked at Google or Rocket Companies.",
-  "He has never just worked at Google.",
-  "He has not merely worked at Google, he ran it.",
+  "He hasn't worked at Airbnb. Airbnb's data team was his home for two years.",
+  "He hasn't worked at Airbnb. At Airbnb he led ads.",
+  "He never worked at Airbnb or Rocket Companies.",
+  "He has never just worked at Airbnb.",
+  "He has not merely worked at Airbnb, he ran it.",
   "He did not simply work at Amazon, he led teams there.",
 ];
 
@@ -98,7 +101,7 @@ test("honest denials still pass", () => {
 });
 
 test("a KB employer in a denial list shields no one else in it", () => {
-  for (const s of ["He never worked at Rocket or Google.", "He never worked at Google or Rocket.", "He hasn't worked at Netflix, Cognizant or Google."]) {
+  for (const s of ["He never worked at Rocket or Airbnb.", "He never worked at Airbnb or Rocket.", "He hasn't worked at Netflix, Cognizant or Airbnb."]) {
     const r = real(s);
     assert.equal(r.ok, false, show(s, r));
   }

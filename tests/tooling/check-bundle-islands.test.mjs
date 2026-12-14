@@ -8,7 +8,7 @@ import { checkIslands } from '../../lib/tooling/island-markers.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const config = {
   routes: ['/a', '/'],
-  markers: { Chat: 'Writing an answer', CommandPalette: 'Turn off / shortcut', ReadmeSheet: 'data-readme-ask' },
+  markers: { Chat: 'Writing the answer', CommandPalette: 'Turn off / shortcut', ReadmeSheet: 'data-readme-ask' },
 };
 const stats = [
   { route: '/a', firstLoadChunkPaths: ['c/a.js', 'c/b.js'] },
@@ -24,7 +24,7 @@ test('clean chunks: ok, no violations, both routes checked', () => {
 });
 
 test('a marker in a first-load chunk names route, chunk and island', () => {
-  const r = checkIslands(stats, config, reader({ 'c/a.js': 'x', 'c/b.js': 'a("Writing an answer")' }));
+  const r = checkIslands(stats, config, reader({ 'c/a.js': 'x', 'c/b.js': 'a("Writing the answer")' }));
   assert.equal(r.ok, false);
   assert.deepEqual(r.violations, [{ route: '/a', chunk: 'c/b.js', island: 'Chat' }]);
 });
@@ -68,7 +68,8 @@ test('the real config markers exist in the island sources and nowhere else in co
   const budget = JSON.parse(readFileSync(path.join(root, 'scripts/budget.json'), 'utf8'));
   assert.deepEqual(budget.islands.routes, ['/']);
   const src = {
-    Chat: 'components/home/ui/ai-conversation.js',
+    // v4: the step caption lives in lib/chat-ui/progress.js (stepLabel), reached only through Chat.js and the chat island
+    Chat: 'lib/chat-ui/progress.js',
     CommandPalette: 'components/home/CommandPalette.js',
     ReadmeSheet: 'components/home/ReadmeSheet.js',
   };

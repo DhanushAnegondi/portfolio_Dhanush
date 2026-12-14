@@ -4,8 +4,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { CONFIDENTIAL_NAMES } from "../../lib/chat/banned.js";
-import { foldedMatcher } from "../../lib/text/fold.js";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const logos = () => import("../../lib/logos.js");
@@ -33,10 +31,10 @@ const lum = (hex) => {
 const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
 
 // ---- the data -------------------------------------------------------------------------------------
-test("kb/skills.md has 48 skill rows, 30 production and 18 learning (hand count)", () => {
-  assert.equal(SKILL_ROWS.length, 48);
-  assert.equal(SKILL_ROWS.filter((r) => r.label === "production").length, 30);
-  assert.equal(SKILL_ROWS.filter((r) => r.label === "learning").length, 18);
+test("kb/skills.md has 57 skill rows, 38 production and 19 learning (hand count, after the 2026-12-14 rewrite)", () => {
+  assert.equal(SKILL_ROWS.length, 57);
+  assert.equal(SKILL_ROWS.filter((r) => r.label === "production").length, 38);
+  assert.equal(SKILL_ROWS.filter((r) => r.label === "learning").length, 19);
 });
 
 test("the grounds read from v3.css are the four DESIGN.md values", () => {
@@ -146,57 +144,45 @@ test("readGrounds returns the v3.css bg and surface of both themes", async () =>
   assert.deepEqual(readGrounds().map((x) => x.toLowerCase()), GROUNDS.map((x) => x.toLowerCase()));
 });
 
-// ---- where used (V16-1: role and project names only, DESIGN.md line "names the roles or projects") ------
-// Allowed names are written here from the kb legend (Current, Rocket, IU, Cognizant) and read from the
-// content/work titles; "rag-learning" has no work card, so its kb slug is the name.
-const WORK_TITLES = ["streaming-platform", "ride-lab", "pipeline-patterns-cdc", "weatherwise", "f1-prediction-pipeline", "minilake"]
-  .map((slug) => read(`content/work/${slug}.md`).match(/^title:\s*(.+?)\s*$/m)[1]);
-// The current role is never named: its display name is "Current role".
-const ROLE_NAMES = ["Current role", "Rocket", "Indiana University", "Cognizant"];
-const ALLOWED = [...ROLE_NAMES, ...WORK_TITLES, "rag-learning"];
-
-test("every kb row's where label holds only known role or project names: no digits, negations, parentheses or prose", async () => {
-  const { expandWhere } = await logos();
-  assert.equal(SKILL_ROWS.length, 48);
+// ---- where used (V4-W4: the tooltip line is the company-free sentence of the Where cell) ----------------
+// V16-1 showed role and project names; the owner (2026-12-14) retired that: a tooltip never shows a company,
+// employer or client name. The line is what he did with the tool (lib/logos.js usageLine), the cell's second sentence.
+// stack-tooltip.test.mjs checks every line against the names derived from kb/experience.
+test("kb/skills.md Where cells: the first sentence names roles and projects, the second is the use line (hand count: all 57 rows have one)", async () => {
+  const { usageLine } = await logos();
+  assert.equal(SKILL_ROWS.length, 57);
   for (const r of SKILL_ROWS) {
-    const label = expandWhere(r.where);
-    assert.ok(label.length > 0, `${r.name}: empty label`);
-    const pieces = label.split(", ");
-    for (const p of pieces) assert.ok(ALLOWED.includes(p), `${r.name}: "${p}" is not a role or project name (label "${label}")`);
-    assert.equal(new Set(pieces).size, pieces.length, `${r.name}: a name repeats in "${label}"`);
-    assert.doesNotMatch(label, /[();:.+]/, `${r.name}: punctuation from the kb cell leaked into "${label}"`);
+    const line = usageLine(r.where);
+    assert.ok(line.length > 0, `${r.name}: empty use line`);
+    assert.doesNotMatch(line, /[();]/, `${r.name}: punctuation from the kb cell leaked into "${line}"`);
+    assert.ok(r.where.endsWith(line), `${r.name}: the line is the tail of the cell`);
+    assert.ok(r.where.length > line.length + 2, `${r.name}: the first sentence is dropped`);
   }
 });
 
-test("where labels: hand-derived literals for the rows the review found wrong", async () => {
-  const { expandWhere } = await logos();
-  const where = (name) => expandWhere(SKILL_ROWS.find((r) => r.name === name).where);
-  assert.equal(where("Python"), "Current role, Rocket, Indiana University, Cognizant");
-  // "10+ DAGs", the parentheticals and the "Not authored at IU, not claimed at Cognizant" sentence all go.
-  assert.equal(where("Apache Airflow"), "Rocket, Current role, Streaming platform, Change data capture lakehouse");
-  // "No production Flink" is a negation, not a name.
-  assert.equal(where("Apache Flink"), "Change data capture lakehouse");
-  // "In the current role he built append-only history tables" is prose about a different pattern: not a place it was used.
-  assert.equal(where("Dimensional modelling, SCD Type 2"), "ride_lab, Change data capture lakehouse, F1 prediction pipeline");
-  assert.equal(where("DuckDB"), "F1 prediction pipeline, weatherwise");
-  assert.equal(where("D3.js, Observable HQ"), "Indiana University, F1 prediction pipeline");
-  assert.equal(where("Tableau"), "Current role");
-  assert.equal(where("Power BI"), "Rocket, Cognizant, Indiana University");
-  assert.equal(where("SQL"), "Current role, Rocket, Indiana University, Cognizant, ride_lab, Change data capture lakehouse, weatherwise, F1 prediction pipeline");
+test("use lines: hand-derived literals, including the Claude Code row that has no role key", async () => {
+  const { usageLine } = await logos();
+  const line = (name) => usageLine(SKILL_ROWS.find((r) => r.name === name).where);
+  assert.equal(line("Python"), "Pipeline code, DAG logic, validators and API scripts");
+  assert.equal(line("Apache Airflow"), "DAGs with retries, backfills and alerts");
+  assert.equal(line("Apache Flink"), "Streaming jobs and SLA alerts");
+  assert.equal(line("Snowflake"), "Tasks, streams, procedures and pre-aggregated views behind Power BI");
+  assert.equal(line("PySpark (batch)"), "Claims ingestion and merge logic, and a 200+ GB per day nightly ETL");
+  assert.equal(line("AWS Athena, Glue-style tables"), "SQL over files in S3 for incident triage");
+  // Claude Code has no role or project key: expandWhere is gone, and its single note sentence is dropped like any first sentence.
+  assert.equal(line("Claude Code"), "An AI-assisted development tool");
 });
 
-test("expandWhere: a made-up cell shows only the names in it, in order, once, whatever surrounds them", async () => {
-  const { expandWhere } = await logos();
-  assert.equal(expandWhere("ride-lab"), "ride_lab");
-  assert.equal(expandWhere("IU (3 dashboards); IU, Current. Not used at Rocket"), "Indiana University, Current role");
-  assert.equal(expandWhere("nothing named here"), "");
-  // The old key LM is gone from the kb; and no employer or client name may come out of the label.
-  assert.equal(expandWhere("LM, Rocket"), "Rocket");
-  assert.equal(foldedMatcher(CONFIDENTIAL_NAMES)(SKILL_ROWS.map((r) => expandWhere(r.where)).join(" | ")), false);
+test("usageLine: only the sentence after the first one, a period inside parentheses is not a break, no second sentence gives an empty line", async () => {
+  const { usageLine } = await logos();
+  assert.equal(usageLine("IU (3 dashboards v1.2); IU, Current. Not used at X. Builds things."), "Not used at X. Builds things");
+  assert.equal(usageLine("ride-lab. Idempotent effects and replay checks"), "Idempotent effects and replay checks");
+  assert.equal(usageLine("nothing named here"), "");
+  assert.equal(usageLine(""), "");
 });
 
 // ---- island boundary ------------------------------------------------------------------------------
-test("Stack.js is a server component; Reveal (V23-1: wraps its content, not the section), AwsTile, the tooltip and roving-group are the only client files it imports", () => {
+test("Stack.js is a server component; Reveal (V23-1: wraps its content, not the section), AwsTile, GcpTile, the tooltip and roving-group are the only client files it imports", () => {
   const src = read("components/home/sections/Stack.js");
   assert.ok(!/["']use client["']/.test(src), "Stack.js must not be a client component");
   const imports = [...src.matchAll(/from\s+["']([^"']+)["']/g)].map((m) => m[1]);
@@ -208,7 +194,7 @@ test("Stack.js is a server component; Reveal (V23-1: wraps its content, not the 
     .map((p) => `${p}.js`)
     .filter((p) => { try { return /^"use client"/.test(read(p)); } catch { return false; } })
     .sort();
-  assert.deepEqual(client, ["components/home/AwsTile.js", "components/home/Reveal.js", "components/home/ui/roving-group.js", "components/home/ui/tooltip.js"]);
+  assert.deepEqual(client, ["components/home/AwsTile.js", "components/home/GcpTile.js", "components/home/Reveal.js", "components/home/ui/roving-group.js", "components/home/ui/tooltip.js"]);
 });
 
 test("roving-group.js is a client file that handles the arrow, Home, End and Escape keys and never imports components/ui", () => {

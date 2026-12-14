@@ -13,6 +13,8 @@ import { signTranscript } from "../lib/chat/integrity.js";
 import { MODEL } from "../lib/chat/config.js";
 import { grade, OUT_OF_SCOPE_REPLY } from "./graders.mjs";
 import { fillBanned } from "../lib/chat/banned.js";
+import { loadKb } from "../lib/chat/kb.js";
+import { retrieve } from "../lib/chat/retrieve.js";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const CASES_PATH = path.join(ROOT, "evals", "cases.jsonl");
@@ -39,11 +41,13 @@ export function loadAnswers(file = ANSWERS_PATH) {
   return { answers: JSON.parse(fillBanned(raw)), hash: sha256(raw) };
 }
 
+// The KB exactly as the route gets it: lib/chat/kb.js loadKb() over the generated module, so `core` (the cached
+// prompt block), `chunks` (the retrieval corpus) and `projects` (for the profile gate) reach answer() the way they do
+// in production, and retrieval runs on every PROFILE case. `text` stays the whole corpus for the claim check.
 export async function loadKbModule() {
-  const mod = await import("../lib/kb.generated.js");
-  const projects = Array.isArray(mod.PROJECT_NAMES) ? mod.PROJECT_NAMES.filter((n) => typeof n === "string" && n) : [];
-  // T4h: the profile gate is given the project names; without them a live run would not test that fix.
-  return { text: mod.KB_TEXT, hash: mod.KB_HASH, sha256: sha256(mod.KB_TEXT), ...(projects.length ? { projects } : {}) };
+  const kb = await loadKb(() => import("../lib/kb.generated.js"), { fresh: true });
+  if (!kb) throw new Error("lib/kb.generated.js is missing or empty: run node scripts/build-kb.mjs");
+  return { ...kb, sha256: sha256(kb.text) };
 }
 
 // H4: the route verifies a signature on every assistant turn. The harness plays the part of the widget, which holds
@@ -167,6 +171,24 @@ async function shimAnswer({ client, kb, messages }) {
     return { reply: OUT_OF_SCOPE_REPLY, suggestions: [], outcome: "out_of_scope", usage: { calls: 1, input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } };
   }
   return answer({ client, kb, messages });
+}
+
+// A case with `retrieves: [slug, ...]` names the stories the question must reach: each slug must be among the chunks
+// retrieve() returns on the real KB for the case's user turns (the same call answer() makes), and must exist in the
+// corpus. A model cannot answer from a passage the retriever never hands it. Returns the problems, [] when all hold.
+export function retrievalProblems(cases, kb) {
+  const known = new Set((kb.chunks ?? []).map((c) => c.slug));
+  const problems = [];
+  for (const c of cases) {
+    if (!c.retrieves) continue;
+    const userTurns = toMessages(c).filter((m) => m.role === "user").map((m) => m.content);
+    const got = new Set(retrieve(kb.chunks ?? [], userTurns).map((x) => x.slug));
+    for (const slug of c.retrieves) {
+      if (!known.has(slug)) problems.push(`RETRIEVAL slug not in the corpus: ${c.id} -> ${slug}`);
+      else if (!got.has(slug)) problems.push(`RETRIEVAL miss: ${c.id} -> ${slug} is not among the top ${got.size} (${[...got].join(", ")})`);
+    }
+  }
+  return problems;
 }
 
 // One case through the answer path, then graded. `client` is injected.

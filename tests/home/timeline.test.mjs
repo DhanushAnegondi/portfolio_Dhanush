@@ -2,7 +2,7 @@
 // derived from DESIGN.md "Experience timeline (D42)" and D14, not from running the code.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -105,10 +105,36 @@ test("markFor: every returned file exists under public/", async () => {
   }
 });
 
-test("D49: at most one number per role in the highlights", async () => {
+// D49 (one number per role) is retired for content/experience.md by the owner's request for stronger highlights
+// (2026-12-14). What replaces it: every number in a role's highlights appears in that role's kb file or in
+// kb/profile.md (where the production-AI figures are kept), so an invented number still fails. The private
+// kb/NOTES.md and kb/PROVENANCE.md are not corpus: they are local-only and absent in CI.
+const readKb = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
+// A figure: digits with their thousands commas, decimal point and a glued suffix (%, +, M, K), e.g. 16.2M, 41%, 200+.
+const FIGURES = /\d[\d,]*(?:\.\d+)?[%+MKkB]*/g;
+const figuresOf = (text) => [...new Set(text.match(FIGURES) || [])].map((f) => f.replace(/[.,]$/, ""));
+const ungrounded = (bullets, corpus) => figuresOf(bullets.join(" ")).filter((f) => !corpus.includes(f));
+
+test("every number in a role's highlights is grounded in that role's kb file or kb/profile.md", async () => {
   const { getTimeline } = await content();
-  for (const e of getTimeline().filter((x) => x.type === "role")) {
-    const nums = e.bullets.join(" ").match(/\d+/g) || [];
-    assert.ok(nums.length <= 1, `${e.title}: ${nums.join(",")}`);
-  }
+  const files = readKb("content/experience.md").match(/^derived_from:\n((?:  - .+\n)+)/m)[1].match(/kb\/[^\s]+/g);
+  assert.equal(files.length, 4);
+  const roles = getTimeline().filter((x) => x.type === "role");
+  const profile = readKb("kb/profile.md");
+  roles.forEach((e, i) => {
+    const bad = ungrounded(e.bullets, `${readKb(files[i])}\n${profile}`);
+    assert.deepEqual(bad, [], `${e.title}: not in ${files[i]} or kb/profile.md`);
+  });
+  // The rule is not vacuous: the highlights do carry figures, and the figure reader sees the shapes used.
+  assert.ok(roles.every((e) => figuresOf(e.bullets.join(" ")).length >= 1));
+  assert.deepEqual(figuresOf("16.2M rows, 41%, 200+ GB, 2.2 million, 5+ TB, 3+ hours."), ["16.2M", "41%", "200+", "2.2", "5+", "3+"]);
+});
+
+test("the grounding check catches an invented number and a figure borrowed from another role's file", async () => {
+  const rocket = readKb("kb/experience/rocket-cdm.md");
+  assert.deepEqual(ungrounded(["I cut load time by 87.3% across 6,431 jobs."], rocket), ["87.3%", "6,431"]);
+  assert.deepEqual(ungrounded(["Resolved 41% of questions."], rocket), [], "a grounded figure passes");
+  // 200+ is a Cognizant figure: it is not in the Rocket file, so a Rocket bullet using it is ungrounded.
+  assert.ok(!rocket.includes("200+"));
+  assert.deepEqual(ungrounded(["Handled 200+ GB a day."], rocket), ["200+"]);
 });

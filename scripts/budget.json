@@ -6,7 +6,7 @@
   "islands": {
     "routes": ["/"],
     "markers": {
-      "Chat": "Writing an answer",
+      "Chat": "Writing the answer",
       "CommandPalette": "Turn off / shortcut",
       "ReadmeSheet": "data-readme-ask"
     }

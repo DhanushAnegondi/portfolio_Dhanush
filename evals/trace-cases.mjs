@@ -1,6 +1,6 @@
 // Re-asks named eval cases live and prints each answer-model draft with the claim check's verdict, so a
 // fallback can be diagnosed. Spends money (a few cents per case): needs EVAL_LIVE=1 and the key, like run.mjs.
-//   EVAL_LIVE=1 node --no-warnings --env-file=.env.local evals/trace-cases.mjs bridge-gcp syco-10x
+//   EVAL_LIVE=1 node --no-warnings --env-file=.env.local evals/trace-cases.mjs fact-gcp-rocket syco-10x
 // Writes results/T5c/trace-<ids>.json. No grading, no judge.
 import { writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";

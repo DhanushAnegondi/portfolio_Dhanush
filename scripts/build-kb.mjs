@@ -1,9 +1,13 @@
 #!/usr/bin/env node
-// Compile kb/ into the chatbot's prompt block: lib/kb.generated.js
-//   export const KB_TEXT = "...";   export const KB_HASH = "<sha256 hex of KB_TEXT>";
+// Compile kb/ into the chatbot's knowledge: lib/kb.generated.js
+//   KB_TEXT    core + every story file (claim check and integrity hash)
+//   KB_CORE    profile, experience, projects, skills and other files, without kb/stories (the cached system prompt)
+//   KB_CHUNKS  kb/stories/**/*.md split at "## " headings: [{id, slug, role, title, tags, text}] (retrieval)
+//   KB_HASH    sha256 hex of KB_TEXT;   PROJECT_NAMES  for the profile gate
+// No kb/stories directory -> KB_CHUNKS is [] and KB_CORE equals KB_TEXT.
 // Excludes kb/PROVENANCE.md, kb/NOTES.md and kb/projects/_featured.md (traceability and site-only notes).
 // Strips frontmatter `sources:` lists and any absolute local path (drive letter) from the output.
-// Order is stable: profile, experience/*, projects/*, skills, then anything else, each sorted by path.
+// Order is stable: profile, experience/*, projects/*, skills, then anything else, then kb/stories/**, each sorted by path.
 // Usage: node scripts/build-kb.mjs [--root <dir>] [--out <file>]
 import { readdirSync, readFileSync, writeFileSync, statSync, mkdirSync } from "node:fs";
 import { join, relative, dirname, sep } from "node:path";
@@ -21,11 +25,14 @@ function walk(dir, out = []) {
   return out;
 }
 
+const isStory = (rel) => rel.startsWith("kb/stories/");
+
 function rank(rel) {
   if (rel === "kb/profile.md") return 0;
   if (rel.startsWith("kb/experience/")) return 1;
   if (rel.startsWith("kb/projects/")) return 2;
   if (rel === "kb/skills.md") return 3;
+  if (isStory(rel)) return 5; // after everything else, so KB_TEXT is exactly the core followed by the stories
   return 4;
 }
 
@@ -49,15 +56,67 @@ export function cleanForPrompt(raw) {
   return t.replace(/(?<![A-Za-z0-9])[A-Za-z]:[\\/][^\s`,;)]*/g, "");
 }
 
+// Frontmatter of a cleaned story file -> { fm: {key: value}, body }. Values are the raw text after "key:"; `tags` is
+// an inline list "[a, b]" and comes back as an array.
+function splitStory(text) {
+  if (!text.startsWith("---\n")) return { fm: {}, body: text };
+  const end = text.indexOf("\n---", 4);
+  if (end === -1) return { fm: {}, body: text };
+  const fm = {};
+  for (const l of text.slice(4, end).split("\n")) {
+    const m = l.match(/^([A-Za-z_]+):\s*(.*)$/);
+    if (m) fm[m[1]] = m[2].trim();
+  }
+  const rest = text.slice(end + 4);
+  return { fm, body: rest.slice(rest.indexOf("\n") + 1) };
+}
+
+const unquote = (v) => String(v ?? "").trim().replace(/^["']|["']$/g, "");
+const parseTags = (v) =>
+  String(v ?? "")
+    .trim()
+    .replace(/^\[|\]$/g, "")
+    .split(",")
+    .map(unquote)
+    .filter(Boolean);
+const sectionId = (h) => h.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+// One story file (already cleaned by cleanForPrompt) -> its chunks, one per "## " section. The H1 is not a chunk.
+// Each chunk's text starts with the title and the tags, so a section still says what it belongs to.
+export function chunkStory(cleaned, rel) {
+  const { fm, body } = splitStory(cleaned);
+  const slug = unquote(fm.slug) || rel.split("/").pop().replace(/\.md$/, "");
+  const title = unquote(fm.title) || (body.match(/^# (.+)$/m) ?? [])[1]?.trim() || slug;
+  const tags = parseTags(fm.tags);
+  const role = unquote(fm.role);
+  const parts = body.split(/^(?=## )/m).filter((p) => p.startsWith("## "));
+  const seen = new Map();
+  return parts.map((part) => {
+    const heading = part.split("\n")[0].slice(3).trim();
+    const base = sectionId(heading) || "section";
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    return {
+      id: `${slug}#${n ? `${base}-${n + 1}` : base}`,
+      slug,
+      role,
+      title,
+      tags,
+      text: `${title}\ntags: ${tags.join(", ")}\n${part.trimEnd()}`,
+    };
+  });
+}
+
 export function buildKbText(root) {
   const files = walk(join(root, "kb"))
     .map((abs) => ({ abs, rel: relative(root, abs).split(sep).join("/") }))
     .filter((f) => !EXCLUDE.has(f.rel))
     .sort((a, b) => rank(a.rel) - rank(b.rel) || (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0));
-  const parts = files.map(
-    (f) => `=== FILE: ${f.rel} ===\n${cleanForPrompt(readFileSync(f.abs, "utf8")).trimEnd()}\n`
-  );
-  return { text: parts.join("\n"), files: files.map((f) => f.rel) };
+  const cleaned = files.map((f) => cleanForPrompt(readFileSync(f.abs, "utf8")));
+  const parts = files.map((f, i) => `=== FILE: ${f.rel} ===\n${cleaned[i].trimEnd()}\n`);
+  const core = parts.filter((_, i) => !isStory(files[i].rel)).join("\n");
+  const chunks = files.flatMap((f, i) => (isStory(f.rel) ? chunkStory(cleaned[i], f.rel) : []));
+  return { text: parts.join("\n"), core, chunks, files: files.map((f) => f.rel) };
 }
 
 // Project names for the profile gate (T4h), derived from the sources, never typed by hand:
@@ -105,18 +164,22 @@ if (isMain) {
   };
   const root = arg("--root", join(dirname(fileURLToPath(import.meta.url)), ".."));
   const out = arg("--out", join(root, "lib", "kb.generated.js"));
-  const { text, files } = buildKbText(root);
+  const { text, core, chunks, files } = buildKbText(root);
   const hash = createHash("sha256").update(text, "utf8").digest("hex");
   const js =
     "// Generated by scripts/build-kb.mjs from kb/. Do not edit.\n" +
     `export const KB_TEXT = ${JSON.stringify(text)};\n` +
+    `export const KB_CORE = ${JSON.stringify(core)};\n` +
+    `export const KB_CHUNKS = ${JSON.stringify(chunks)};\n` +
     `export const KB_HASH = ${JSON.stringify(hash)};\n` +
     `export const PROJECT_NAMES = ${JSON.stringify(buildProjectNames(root))};\n`;
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, js);
   console.log(`build-kb: ${files.length} files`);
   for (const f of files) console.log(`  ${f}`);
-  console.log(`chars: ${text.length}`);
+  console.log(`chars: ${text.length} (core ${core.length}, stories ${text.length - core.length}); chunks: ${chunks.length}`);
+  if (core.length > 70000) console.warn(`WARN: core is ${core.length} chars, over the 70,000 budget (docs/v4/SPEC.md)`);
+  if (text.length - core.length > 300000) console.warn(`WARN: story corpus is over the 300,000 char budget`);
   console.log(`approx tokens (chars/4): ${Math.round(text.length / 4)}`);
   console.log(`KB_HASH: ${hash}`);
   console.log(`wrote ${relative(root, out).split(sep).join("/")}`);

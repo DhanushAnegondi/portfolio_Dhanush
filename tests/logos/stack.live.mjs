@@ -55,9 +55,11 @@ async function common(page, label) {
   const bad = items.filter((i) => i.h < 39.5 || i.h > 51);
   check(`${label} item-height-40-to-50-two-lines`, bad.length === 0, bad.map((b) => `${b.name.slice(0, 20)}=${b.h}`).join("; ") || `min ${Math.min(...items.map((i) => i.h))} max ${Math.max(...items.map((i) => i.h))}`);
   check(`${label} name-clamped-2`, items.every((i) => i.clamp === "2"));
-  const tips = await page.$$eval("#stack [role=tooltip]:not([data-aws-card])", (els) => els.map((e) => (e.querySelector("[data-tip-where]") || e).textContent));
-  const leaked = tips.filter((t) => /[();:.+]/.test(t) || /\bnot?\b/i.test(t) || /\d/.test(t.replaceAll("F1 prediction pipeline", "")));
-  check(`${label} tooltip-text-names-only`, tips.length === N - 1 && leaked.length === 0, leaked.slice(0, 3).join(" | ") || `${tips.length} tooltips`);
+  const tips = await page.$$eval("#stack [role=tooltip]:not([data-aws-card]):not([data-gcp-card])", (els) => els.map((e) => (e.querySelector("[data-tip-where]") || e).textContent));
+  // V4-W4: the line is what he did with the tool, never a company, employer, client or role name (the offline
+  // stack-tooltip test derives the names from kb/experience; here the four role keys are checked in the live DOM).
+  const leaked = tips.filter((t) => !t.trim() || /[();]/.test(t) || /\b(Current role|Rocket|Cognizant|Indiana University|E\*Trade|HuBMAP)\b/i.test(t));
+  check(`${label} tooltip-text-use-line-only`, tips.length === N - 2 && leaked.length === 0, leaked.slice(0, 3).join(" | ") || `${tips.length} tooltips`);
   const sw = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check(`${label} no-h-scroll`, sw <= 0, `${sw}`);
 }
@@ -114,7 +116,7 @@ async function fullNames(page, label) {
   check(`${label} clamped-name-in-full-on-hover`, missHover.length === 0, `${idx.length - missHover.length}/${idx.length} show it; missing: ${missHover.join(" | ")}`);
   // The repeated name line is on for exactly the clamped items (display, not the hidden attribute alone).
   const wrong = await page.evaluate((on) => [...document.querySelectorAll("#stack [data-stack-item]")]
-    .filter((b) => !b.hasAttribute("data-aws"))
+    .filter((b) => !b.hasAttribute("data-aws") && !b.hasAttribute("data-gcp"))
     .map((b) => ({ b, i: [...document.querySelectorAll("#stack [data-stack-item]")].indexOf(b) }))
     .map(({ b, i }) => ({ name: b.textContent.trim(), shown: getComputedStyle(b.parentElement.querySelector("[data-tip-name]")).display !== "none", want: on.includes(i) }))
     .filter((x) => x.shown !== x.want).map((x) => x.name), idx);
@@ -216,7 +218,7 @@ async function touch(page) {
 
   await tap(0);
   let l = await line();
-  check("touch tap-opens-one-line", l.length === 1 && /Used in: Current role, Rocket, Indiana University, Cognizant/.test(l[0].text), JSON.stringify(l));
+  check("touch tap-opens-one-line", l.length === 1 && /Used in: Pipeline code, DAG logic, validators and API scripts/.test(l[0].text), JSON.stringify(l));
   check("touch line-inside-viewport", l.length === 1 && l[0].left >= 0 && l[0].right <= 390, JSON.stringify(l));
   const open = await state(page);
   check("touch shared-tooltip-stays-shut", open.open.length === 0, JSON.stringify(open));

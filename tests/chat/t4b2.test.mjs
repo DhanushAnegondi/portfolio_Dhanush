@@ -83,22 +83,25 @@ test("a tool name used as an employer is flagged; ordinary tool use is not", () 
   }
 });
 
-// 5. figures the KB dropped (D49: Rocket 15%/25% targets no longer in kb/experience/rocket-cdm.md); outcome or target phrasing both flagged
-test("figures the KB no longer states (former 15%/25% targets) are flagged, as outcomes or as targets", () => {
+// 5. figures the KB does not state, as outcome or as target phrasing, are both flagged. History: D49 used the Rocket
+// 15%/25% regression-suite targets; the v4 KB now states 15% and 25% (kb/stories/rocket-cdm/sentinel-regression-gate.md,
+// power-bi-self-service-reporting.md), so the fixture uses 45% and 12%. Neither appears as a percent in KB_TEXT
+// (checked case-insensitively against lib/kb.generated.js, 2026-12-14); the test's intent is unchanged.
+test("figures the KB does not state (stand-ins for the former 15%/25% targets) are flagged, as outcomes or as targets", () => {
   for (const s of [
-    "The regression suite reduced top-severity production issues by 25%.",
-    "The regression suite cut severity issues by fifteen percent.",
-    "It delivered a 15% reduction in historical top-severity production issues.",
-    "He achieved 25 percent fewer reported top-severity issues.",
+    "The regression suite reduced top-severity production issues by 45%.",
+    "The regression suite cut severity issues by twelve percent.",
+    "It delivered a 12% reduction in historical top-severity production issues.",
+    "He achieved 45 percent fewer reported top-severity issues.",
   ]) {
     const r = real(s);
     assert.equal(flagged(r, "number"), true, show(s, r));
     assert.match(r.violations.find((v) => v.type === "number").message, /not written in the knowledge base/i);
   }
   for (const s of [
-    "The regression suite had a target of a 15% reduction in historical top-severity production issues.",
-    "The project targeted a 25% reduction in reported top-severity issues; these are targets, not recorded outcomes.",
-    "Its goal was 25% fewer reported top-severity issues.",
+    "The regression suite had a target of a 12% reduction in historical top-severity production issues.",
+    "The project targeted a 45% reduction in reported top-severity issues; these are targets, not recorded outcomes.",
+    "Its goal was 45% fewer reported top-severity issues.",
   ]) {
     const r = real(s);
     assert.equal(r.ok, false, show(s, r));

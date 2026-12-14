@@ -2,79 +2,67 @@
 slug: current-role
 kind: experience
 sources:
-  - owner-notes:current-role-sources (names withheld, see kb/NOTES.md)
+  - owner-notes:foundation-current-role-overview
+  - owner-notes:foundation-current-role-bullets
+  - owner-notes:foundation-current-role-stack
+  - owner-notes:foundation-profile-timeline
+  - owner-notes:foundation-ai-context
+  - owner-notes:foundation-known-conflicts
+  - owner-notes:foundation-base-resume-databricks
   - owner-notes:experience-scope
-  - owner-notes:2026-12-10-corrections
   - docs/v3/decisions.tsv (D49, D50)
-  - drive:Experience_KB_foundation/profile/timeline.md
 ---
 
 # Confidential client (Sept 2025 to present)
 
-## The engagement
-- Employer and client: confidential. Title: Senior Data Engineer. He works as a consultant on the client's shared data platform team.
-- Dates: Sept 2025 to present. Work mode: remote.
-- The team is a shared platform team, not a product team. Engineers own domains (claims, policy and premium), not pipelines for one consumer.
-- The platform builds the governed analytical layer for claims, premium and reserve data. Consumers are internal business teams: claims operations, finance, actuarial and regulatory reporting.
+## Role at a glance
+- Employer and client: confidential. Never named here. Title: Senior Data Engineer. Dates: Sept 2025 to present. Remote, US Eastern hours.
+- He is a consultant embedded in a claims-domain squad of six on the client's shared data platform team. Five of the six rotate on call. Engineers own domains (claims, policy and premium), not pipelines for one consumer.
+- Domain: property and casualty insurance data, meaning claims, policy, premium and reserves.
+
+## Business context
+- The platform builds the governed analytical layer for claims, premium and reserve data. Consumers are claims operations, claims finance, actuarial (reserving and pricing), underwriting and regulatory reporting.
+- His output feeds loss ratio, reserve movement and paid loss. The design rule is "stale is better than wrong": a failed check blocks the publish and Tableau keeps showing the prior release.
 - The platform team supplies data for regulatory reporting. It does not file with regulators.
 
-## What he owned (designed, built, maintained, answered for in production)
-- Bronze to silver PySpark ingestion and merge logic for the claims domain.
-- Delta MERGE behaviour for mutable claims in the current-state claims table, including a timestamp guard so a stale re-delivery cannot overwrite newer state, and partition-scoped reruns.
-- Append-only claim status history and claim financial transaction tables, which keep reserve movement and cycle-time data.
-- A PySpark conformance pipeline that reconciles policy admin and billing data into one conformed policy and premium table.
-- A PySpark Structured Streaming consumer for the claim-activity event feed, and the downstream silver processing.
-- Airflow DAGs for claims ingest, silver merge, reconciliation, gold publish, premium conformance, partition backfill and a regulatory-reporting support workflow.
-- dbt gold models for claims, reserves, cycle time, open-claim aging, workload, loss ratio and premium.
-- Source-to-target and business-rule validation before a gold publish.
-- Production incident response for claims-domain pipelines.
+## Platform and architecture
+- One lakehouse: Databricks and Delta Lake on S3, Unity Catalog, self-hosted Airflow on EKS that triggers Databricks jobs, dbt Core gold models, Tableau extracts on top.
+- Every mutable entity has two silver tables: a current-state table (Delta MERGE target, one row per business key, ordering guard) and an append-only history table. Bronze is append-only with a metadata contract. Gold is built by dbt, tested and published as a release.
+- Sources: the claims database through AWS DMS change data capture (about 515,000 change rows a day), claim-activity events on MSK (420,000 a day), weekly bordereau files from three TPA partners, daily policy, billing and producer extracts, and a nightly SQL Server export from an acquired book.
+- Flow: landing, validate or quarantine, bronze, guarded MERGE into silver plus history appends, reconciliation, dbt tests, publish gate, gold, Tableau. Gold is published by 06:00 ET and dashboards are ready by 07:00 ET.
+- Scale: the current claims table is 16.2M rows. Policy term history is 141.6M rows. Claimant PII is masked by Unity Catalog column masks and a business-unit row filter (Data Governance owns the policy, he contributed the DDL).
 
-## What he contributed to without sole ownership
-- The landing-zone design and ingestion metadata standard: a team artifact he reviewed and contributed to.
-- A review-gated workflow that prepares data for a regulatory reporting team: he contributed to the review-state design and the Airflow structure.
-- Data access control and PII masking design for the claims domain: a shared responsibility he contributed to.
+## What he owns, contributed to and supported
+- Owns: claims bronze ingestion and quarantine, the guarded Delta MERGE and history tables, claim-to-policy enrichment, the policy and premium conformance logic, the claim-activity Structured Streaming consumer, the Airflow DAGs for claims and premium, the dbt gold models, source-to-target reconciliation before publish, historical backfills, and claims-domain incident response on a weekly on-call rotation.
+- Contributed without sole ownership: the landing-zone and ingestion metadata standard, the data access control and PII masking design, GitLab CI gates, and the legacy-book migration. Other engineers carried the routine feeds, dbt docs and Tableau data sources.
+- Supported: ingestion cycles owned by the policy and premium squad, and Tableau connection issues to the SQL warehouse (connection support, not dashboard development).
 
-## What he supported (BAU, on-call, incident response)
-- Ingestion cycles outside his primary ownership.
-- Pipeline failure triage across the claims domain during on-call rotations.
-- Helping a BI team with connection issues from their Tableau data sources to the warehouse. This was connection support, not dashboard development.
+## Main projects
+- Guarded MERGE and history tables. Late or re-sent claim corrections can no longer overwrite newer state in the 16.2M-row current table. The ordering key, tombstones and idempotent partition reruns make a rerun safe.
+- Policy and premium conformance. Policy admin and billing data are joined into one earned-premium layer with source-aware event mapping, which gave actuarial one loss-ratio denominator. Actuarial signed off the loss ratio table on 2026-05-22.
+- Reserve movement and cycle time. Daily reserve movement by state with claim-level drill-down, and cycle time that stays correct for reopened claims. Loss ratio is incurred loss over earned premium on a case basis. Actuarial applies IBNR outside the platform.
+- Claims CDC with AWS DMS. Replaced an hourly JDBC extract that missed deletes with change data capture ordered by change sequence. A parallel run came first, and the cutover was 2026-01-12.
+- Spark performance. The month-end silver merge went from 71 to 19 minutes after he pruned a 48 GB term-history join to a 35 MB side Spark could broadcast. Bronze files per claim table-hour fell from about 60 to about 12.
+- Claim-activity streaming. A Structured Streaming consumer reads 420,000 events a day from MSK with idempotent writes and an event-id dedup router. Bronze p95 latency is under three minutes. After an MSK secret rotation stalled it, he restored it in 38 minutes with about 21,000 events drained and none lost.
+- Regulatory support control. A review gate with an immutable as-of date, DRAFT to APPROVED states and an audit row per delivery blocks unreviewed extracts across 2 report types and 23 states. A rules table drives layout, so a new state is a rules insert, not a new SQL file. The reporting team's reviewers own the approvals.
+- Quality and observability. Three blocking layers (bronze validation, key-level reconciliation, dbt tests at the publish gate). An independent deadline alarm catches a missing publish after a soft-skipped sensor once left gold a day stale.
+- Legacy book. An acquired SQL Server book (92M history rows) runs through the same medallion and conformance path, so legacy and current policies share one denominator from the June 2026 close.
 
-## Engineering decisions and why
-- Claims are mutable, so the silver layer is a Delta MERGE target plus separate append-only history tables. One table cannot serve both current-state reporting and audit or movement analysis.
-- Bronze is append-only so an incident investigation can always start from what arrived and when.
-- Reserve movement is derived from the event history, not from subtracting two snapshots of current-state reserve totals. Snapshot differencing breaks on same-day multiple adjustments, same-day close and reopen, and late corrections.
-- Claim cycle time comes from status history, not closed date minus reported date. A reopened claim has two close dates in history.
-- Loss ratio is incurred loss divided by earned premium. Incurred loss is on a case basis (paid plus change in case reserves). IBNR is applied by actuarial outside the platform.
-- Metric definitions live in dbt gold models with schema tests that gate the publish, not in BI-tool calculated fields.
-- Streaming is used only for the event feed. Other sources arrive as daily batch extracts, so a stream in front of them would add operations work with no benefit.
-- Data prepared for regulatory reporting carries an immutable as-of date, passes a review step before delivery and is logged in an audit trail, so a draft is never delivered as if it were approved.
+## Incidents he handled
+- June 2026 claims CDC incident: change data kept landing in bronze but stopped reaching silver because the claim-to-policy join failed. His own lag alarm caught it before any consumer. A date-range backfill and a one-time source-team extract restored the data, and finance stayed on the prior release until the controller signed off.
+- A re-sent TPA correction dropped reserves by $1.38M overnight across 214 claims. He guarded it and replayed from seeded keys the same day, and gold was republished by noon.
+- A TPA column rename, sent with no notice, made bronze reject 100% of that partner's file. The gate held back the affected product. He fixed it upstream-first (ingestion contract, then silver, gold model, dbt tests, BI) and published by 11:40.
 
-## Outcomes (qualitative)
-- Late-arriving corrections no longer overwrite newer claim state after the merge guard.
-- Claims leadership gained a daily reserve-delta view that the old snapshot approach could not produce.
-- A failing dbt test blocks the gold publish, so dashboards do not read an untested model.
-- No measured performance figures are recorded for this role.
+## Production AI and ML data work
+- Incident triage: designed and piloted an LLM-assisted incident-triage tool over Airflow logs, alerts and runbooks, cutting median time to a first root-cause hypothesis from 18 to 4 minutes, then adopted by claims on-call teams.
+- Training datasets: built versioned Delta training snapshots of claims and premium histories with event-time cutoffs tracked in MLflow, giving actuarial modelers reproducible, leakage-safe training sets across 2.2 million claims.
+- No design note, model name, evaluation set or code is recorded for them, so nothing beyond this wording is stated. The 2.2 million claims figure belongs only to the training datasets.
 
-## Four stories from the work
+## Production practice
+- Merge requests need two approvals including a CODEOWNER. GitLab CI runs lint, Spark tests, bundle validation, dbt compile and terraform plan. A release tag goes to QA for integration tests. Production is a manual job gated by an approved change record, with a month-end freeze on finance-facing code.
+- On-call: weekly rotation of five. Acknowledge in 15 minutes, update every 60. No DAG restart without a written root-cause hypothesis in the incident ticket. Each blameless review produces an alarm, a test or a runbook.
+- Metric definitions live in dbt gold models with tests that gate the publish, not in Tableau. Streaming is used only for the event feed. Other sources arrive as daily batch extracts.
 
-### Making the loss-ratio denominator one governed figure
-- Situation: the loss ratio is incurred loss over earned premium. Policy admin and billing recorded premium differently and disagreed in periods with mid-term endorsements or cancellations, because billing had not always posted the matching reversal in the same extract cycle. Actuarial questioned the numbers because the earned-premium denominator was unstable across reporting periods.
-- Action: he built a PySpark conformance pipeline that joins the two systems' events and gives every row a stable event class (new business, mid-term coverage change, cancellation, reinstatement, renewal) regardless of which system's terminology produced it. Cancellation reversals are applied at conformance time, not in each downstream model.
-- Outcome: he walked the actuarial team through the logic and they validated it against their own reserve methodology and signed off. The denominator went from contested to governed. It became a single figure used by pricing reviews, producer profitability analysis and regulatory-reporting data, and a new endorsement type is one mapping change in one place.
-
-### Rules tables instead of copied SQL for state and report-type variation
-- Situation: data prepared for regulatory reporting had no data-cutoff stamp, no review state, and state and report-type layout differences were implemented as separate SQL files per state, which made extending to a new state or report type brittle.
-- Design: he contributed to the design and built the pipeline that enforces it. A rules table keyed on state and report type drives the output layout at run time, so the gold model generates state- and report-type-specific rows from rules, not from branched SQL files. Adding a state or report type is a rules-table insert, not a SQL file copy. The same pipeline stamps an immutable as-of date and holds each extract in a draft state until the regulatory reporting team approves it. That team owns the human review.
-
-### On-call: a source field rename
-- Situation: a source application team renamed a field in its claims extract without notice. Schema validation at the bronze boundary rejected the file, so no new rows arrived for that source, the reconciliation step flagged a zero-row delta, and the publish gate blocked. Business users saw stale data for that source that morning.
-- Action: he confirmed with the source team that the rename was intentional and that the field kept the same meaning, then applied the change upstream-first: the ingestion schema, then the merge and history logic, then the gold models and their tests, then the serving views and the BI connection. He reprocessed the affected partition with the partition-scoped backfill.
-- Outcome: the quarantine meant no mis-mapped column reached the analytical layer; the pipeline failed loudly instead. That change order is the documented schema-change standard for the platform.
-
-### On-call: a sensor error that never raised the SLA alarm
-- Situation: a morning dashboard had not refreshed. The publish DAG showed a completed run, but the data was a day old. The BI team's first instinct was to refresh the extract by hand, which would have hidden the cause.
-- Action: he traced layer by layer. A file sensor on one source's late extract had errored instead of timing out cleanly, so Airflow classified it as a task error, not an SLA miss, and the SLA alarm never fired.
-- Fix: he changed the task dependency so a sensor timeout ends in a clear failed state that routes to the SLA-miss handler, and added a second alarm on the absence of a publish completion by a set time, checked independently of Airflow's task state. He told claims leadership and the BI team the cause was a late source extract, and let the pipeline republish through the normal path instead of refreshing by hand.
-
-## Stack he worked in
-- AWS S3, Databricks with Delta Lake, PySpark, dbt Core, self-managed Apache Airflow, Kafka for one event feed, PostgreSQL as an operational source, and Tableau on the consumption side.
+## Stack
+- AWS (S3, DMS, MSK, Lambda, API Gateway, Secrets Manager, CloudWatch), Databricks, Delta Lake, Unity Catalog, PySpark, Spark Structured Streaming, dbt Core, Apache Airflow, Terraform, GitLab CI, PostgreSQL and SQL Server as sources, Tableau on the consumption side.
+- No measured figure is recorded for compute cost or consumer adoption in this role.

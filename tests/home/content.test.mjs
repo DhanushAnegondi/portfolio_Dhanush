@@ -29,7 +29,7 @@ test("getTimeline: 4 roles and 1 degree (the B.E. is off the site), 5 entries", 
 
 test("getTimeline: newest first by start date (hand-derived order)", async () => {
   const t = (await home()).getTimeline();
-  // Starts: Sep 2025, Sep 2024, Jan 2023, 2022, Oct 2020.
+  // Starts: Sep 2025, Nov 2024, Jan 2023, 2022, Oct 2020.
   const heads = ["Confidential client", "Rocket Companies", "Indiana University, HuBMAP", "M.S. Data Science", "Cognizant"];
   assert.equal(t.length, heads.length);
   heads.forEach((h, i) => assert.ok(t[i].title.startsWith(h), `entry ${i} should start with "${h}", got "${t[i].title}"`));
@@ -38,14 +38,17 @@ test("getTimeline: newest first by start date (hand-derived order)", async () =>
 
 test("getTimeline: role dates match kb/profile.md employment lines; the first role is the confidential client", async () => {
   const t = (await home()).getTimeline().filter((e) => e.type === "role");
-  const lines = read("kb/profile.md").match(/^- [^\n]+: [^\n]+, (?:Sept?|Jan|Oct) \d{4} to [^\n]+?\. File:/gm);
+  const lines = read("kb/profile.md").match(/^- [^\n]+: [^\n]+, (?:Sept?|Nov|Jan|Oct) \d{4} to [^\n]+?\. File:/gm);
   assert.equal(lines.length, 4, "kb/profile.md lists four roles");
   const norm = (s) => s.replace(/\s*(?:–|to)\s*/g, "|").replace(/\.$/, "");
   lines.forEach((line, i) => {
-    const m = line.match(/^- (.+?): (.+?), ((?:Sept?|Jan|Oct) \d{4} to (?:present|\w+ \d{4}))/);
+    const m = line.match(/^- (.+?): (.+?), ((?:Sept?|Nov|Jan|Oct) \d{4} to (?:present|\w+ \d{4}))/);
     assert.ok(m, line);
     assert.equal(norm(t[i].dates), norm(m[3]), `dates of role ${i}`);
   });
+  // Rocket starts Nov 2024 (owner's foundation, 2026-12-14), not Sep 2024.
+  assert.equal(t[1].start, "2024-11");
+  assert.match(t[1].dates, /^Nov 2024\s+\S\s+Sep 2025$/);
   assert.equal(t[0].title, "Confidential client");
   assert.equal(t[0].role, "Senior Data Engineer, remote, shared data platform team");
   assert.match(read("kb/profile.md"), /^- Confidential client: Senior Data Engineer, Sept 2025 to present/m);
@@ -81,7 +84,7 @@ test("getTimeline: bullets for each role come from content/experience.md", async
   const t = (await home()).getTimeline().filter((e) => e.type === "role");
   const counts = read("content/experience.md").split(/^## /m).slice(1).map((s) => s.split("\n").filter((l) => l.startsWith("- ")).length);
   assert.deepEqual(t.map((e) => e.bullets.length), counts);
-  assert.deepEqual(counts, [3, 3, 3, 2]);
+  assert.deepEqual(counts, [3, 3, 3, 3], "three highlights per role, all four roles (V4 spec, Experience highlights)");
 });
 
 // ---------- projects ----------
@@ -207,6 +210,7 @@ test("getStack: { work, project } built from content/stack.json, one tile per it
     s[g].forEach((t, i) => {
       const item = STACK[g][i];
       if (item.aws) assert.equal(t.aws, true, `${g}[${i}] is the AWS tile`);
+      else if (item.gcp) assert.equal(t.gcp, true, `${g}[${i}] is the GCP tile`);
       else assert.equal(t.skill, item.skill, `${g}[${i}]`);
     });
   }
@@ -222,7 +226,7 @@ test("getStack: each tool tile is a kb/skills.md row: skill, where and group cop
   const s = (await home()).getStack();
   for (const g of ["work", "project"]) {
     s[g].forEach((t, i) => {
-      if (t.aws) return;
+      if (t.aws || t.gcp) return;
       const row = kbRow(t.skill);
       assert.ok(row, `${t.skill} is not a kb row`);
       assert.equal(t.where, row.where, t.skill);
@@ -241,6 +245,7 @@ test("getStack: the lists hold tools only: no data quality, concept or domain ro
   }
   assert.equal(names.some((n) => /data quality|reconciliation|medallion|modelling|domain|forecast|retrieval|ontology/i.test(n)), false);
   assert.equal(tiles.filter((t) => t.aws).length, 1, "exactly one AWS tile");
+  assert.equal(tiles.filter((t) => t.gcp).length, 1, "exactly one GCP tile");
   assert.equal(tiles.filter((t) => /^AWS /.test(t.name) || /^Amazon /.test(t.name)).length, 0, "no separate AWS service tiles");
   assert.equal(tiles.some((t) => t.skill && /^AWS /.test(t.skill)), false);
   // No row of the 'No evidence in the KB' list.
@@ -260,8 +265,9 @@ test("getStack: the AWS tile carries both logos and the nine service icons, each
   assert.equal(by["Amazon Kinesis"].icon, "/logos/aws/AmazonKinesisDataStreams.svg");
   assert.equal(by["Amazon S3"].label, "work");
   assert.equal(by["Amazon Kinesis"].label, "work");
-  assert.equal(by["Amazon Athena"].label, "project", "Athena is a learning row");
-  assert.equal(aws.services.filter((x) => x.label === "project").length, 1);
+  assert.equal(by["Amazon Athena"].label, "work", "Athena is a production row since the 2026-12-14 kb rewrite");
+  assert.equal(kbRow("AWS Athena, Glue-style tables").label, "work");
+  assert.equal(aws.services.filter((x) => x.label === "project").length, 0);
   assert.equal(by["Amazon Athena"].where, kbRow("AWS Athena, Glue-style tables").where);
   for (const x of aws.services) {
     assert.equal(x.label, kbRow(STACK.aws.services.find((y) => y.name === x.name).skill).label, x.name);

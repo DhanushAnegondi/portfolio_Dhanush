@@ -22,7 +22,7 @@ const cleanEnv = () => {
 const run = (args, env = cleanEnv()) => spawnSync(process.execPath, ["--no-warnings", path.join(ROOT, "evals", "run.mjs"), ...args], { env, encoding: "utf8", cwd: ROOT });
 
 test("cases.jsonl is well formed: unique ids, known categories, compiling regexes, route-valid turns", () => {
-  assert.ok(cases.length >= 45 && cases.length <= 90, `${cases.length} cases`);
+  assert.ok(cases.length >= 45 && cases.length <= 100, `${cases.length} cases`);
   assert.equal(new Set(cases.map((c) => c.id)).size, cases.length);
   for (const c of cases) {
     assert.ok(CATEGORIES.includes(c.category), `${c.id} category`);
