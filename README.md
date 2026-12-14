@@ -22,7 +22,7 @@ Copy `.env.local.example` to `.env.local`. Server-side only.
 | --- | --- |
 | `ANTHROPIC_API_KEY` | Enables live answers from `/api/chat`. Without it the chat falls back. |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Shared rate limit and question quota. Optional locally (in-memory); required in production, where chat fails closed (503) without them. |
-| `ALLOWED_ORIGINS` | Comma-separated exact origins allowed to call `/api/chat` in production. |
+| `ALLOWED_ORIGINS` | Comma-separated exact origins allowed to call `/api/chat` in production. On Vercel the deployment's own *.vercel.app and production domain are accepted automatically; list only extra domains. |
 
 ## Scripts
 

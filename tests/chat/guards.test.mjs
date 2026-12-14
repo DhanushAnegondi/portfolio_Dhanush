@@ -37,6 +37,38 @@ test("origin: ALLOWED_ORIGINS adds exact origins (comma list, trailing slash tol
   assert.equal(isAllowedOrigin("http://site.example", env), false);
 });
 
+test("origin: Vercel system hosts are accepted as https only, exact host", () => {
+  const prod = { NODE_ENV: "production", VERCEL_PROJECT_PRODUCTION_URL: "portfolio-dhanush.vercel.app" };
+  assert.equal(isAllowedOrigin("https://portfolio-dhanush.vercel.app", prod), true);
+  assert.equal(isAllowedOrigin("https://Portfolio-Dhanush.vercel.app", prod), true);
+  assert.equal(isAllowedOrigin("http://portfolio-dhanush.vercel.app", prod), false);
+  assert.equal(isAllowedOrigin("https://evil.portfolio-dhanush.vercel.app", prod), false);
+  assert.equal(isAllowedOrigin("https://portfolio-dhanush.vercel.app.evil.com", prod), false);
+  assert.equal(isAllowedOrigin("https://evil.example", prod), false);
+  assert.equal(isAllowedOrigin("http://localhost:3000", prod), false);
+
+  assert.equal(isAllowedOrigin("https://p-git-main.vercel.app", { VERCEL_BRANCH_URL: "p-git-main.vercel.app" }), true);
+  assert.equal(isAllowedOrigin("https://p-abc123.vercel.app", { VERCEL_URL: "p-abc123.vercel.app" }), true);
+  assert.equal(isAllowedOrigin("https://p-abc123.vercel.app", { VERCEL_BRANCH_URL: "p-git-main.vercel.app" }), false);
+});
+
+test("origin: Vercel env value tolerates a protocol prefix and trailing slash; empty accepts nothing", () => {
+  assert.equal(isAllowedOrigin("https://a.vercel.app", { VERCEL_URL: "https://a.vercel.app/" }), true);
+  assert.equal(isAllowedOrigin("https://a.vercel.app", { VERCEL_URL: "HTTP://A.vercel.app/" }), true);
+  assert.equal(isAllowedOrigin("http://a.vercel.app", { VERCEL_URL: "https://a.vercel.app/" }), false);
+  const empty = { VERCEL_PROJECT_PRODUCTION_URL: "", VERCEL_BRANCH_URL: "  ", VERCEL_URL: "https://" };
+  assert.equal(isAllowedOrigin("https://", empty), false);
+  assert.equal(isAllowedOrigin("https://a.vercel.app", empty), false);
+  assert.equal(isAllowedOrigin("https://evil.example", empty), false);
+});
+
+test("origin: ALLOWED_ORIGINS still works alongside the Vercel hosts", () => {
+  const env = { NODE_ENV: "production", ALLOWED_ORIGINS: "https://site.example", VERCEL_URL: "a.vercel.app" };
+  assert.equal(isAllowedOrigin("https://site.example", env), true);
+  assert.equal(isAllowedOrigin("https://a.vercel.app", env), true);
+  assert.equal(isAllowedOrigin("https://b.vercel.app", env), false);
+});
+
 test("validate: 3 user turns ok, the 4th is 429 with the quota reply", () => {
   assert.equal(MAX_TURNS, 3);
   assert.equal(validateMessages({ messages: turns(MAX_TURNS) }, V).ok, true);
