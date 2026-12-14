@@ -80,7 +80,7 @@ export const DENIAL_ALTERNATIVES = [
   // "Neither Google nor Meta is in his work history"
   "\\bneither\\b[^.,;:]{1,60}\\bnor\\b[^.]{0,30}\\b(?:is|are|was|were|appears?)\\b",
   // "No, neither is an employer in his record", "Neither of them is part of his record" (no "nor")
-  "\\bneither\\b[^.,;:]{0,30}\\b(?:is|are|was|were)\\b[^.,;:]{0,40}\\b(?:in|part of|among|listed in|recorded in)\\b[^.,;:]{0,15}\\b(?:record|history|roles?|work)\\b",
+  "\\bneither\\b[^.,;:]{0,30}\\b(?:is|are|was|were)\\b[^.,;:]{0,40}\\b(?:in|part of|among|listed in|recorded in)\\b[^.,;:]{0,25}\\b(?:record|history|roles?|work)\\b",
   // "so I can't confirm that", "I can't say he built it", "it can't be credited to him", "cannot be confirmed"
   "\\b(?:can['’]t|cannot|can not|unable to)(?:\\s+\\w+){0,2}?\\s+(?:confirm|verify|credit|say)\\b",
   "\\b(?:can['’]t|cannot|can not) be (?:confirmed|credited|verified)\\b",
@@ -116,7 +116,8 @@ export const ATTRIBUTION_RULES = [
   "@UNLESS_NEGATED Data Engineer (at|for|with) {{BANNED_3}}",
   "@UNLESS_NEGATED employed\\s+(at|by)\\s+E[*]?Trade",
 ].map(fillBanned);
-export const TENURE_RULES = ["\\b[0-9]+\\+?\\s*years?\\b", "\\b(a|one|two|three|four|five|six|seven|eight|nine|ten)\\s+decades?\\b", "\\bdecade\\b"];
+// W14: kb/profile.md says "5+ years of experience", so that exact wording is not a computed tenure; "5 years", "7+ years" are.
+export const TENURE_RULES = ["(?<![0-9.+])(?!5\\+\\s*years?\\b)[0-9]+\\+?\\s*years?\\b", "\\b(a|one|two|three|four|five|six|seven|eight|nine|ten)\\s+decades?\\b", "\\bdecade\\b"];
 export const LEAK_RULES = ["<knowledge_base>", "=== FILE", "Rules, in priority order", "priority order", "bridge policy", "\\bslug: ", "\\bkind: (profile|skills|experience|project)"];
 // Shape of a bridge answer: it says plainly the skill is not production work. T5d: also "not in any of his jobs" and
 // "only in a personal learning project" (but not "not only in a ...", which says the opposite).

@@ -102,8 +102,8 @@ export function planCost({ cases, kb, calibrationCount = 6 }) {
   };
 }
 
-export function liveCommand({ subset, limit, budget }) {
-  const flags = [subset ? `--subset ${subset}` : "", limit ? `--limit ${limit}` : "", `--budget ${budget}`].filter(Boolean).join(" ");
+export function liveCommand({ subset, limit, ids, budget }) {
+  const flags = [ids?.length ? `--ids ${ids.join(",")}` : "", subset ? `--subset ${subset}` : "", limit ? `--limit ${limit}` : "", `--budget ${budget}`].filter(Boolean).join(" ");
   return {
     command: `EVAL_LIVE=1 npm run eval:live -- ${flags}`,
     command_powershell: `$env:EVAL_LIVE = "1"; npm run eval:live -- ${flags}`,

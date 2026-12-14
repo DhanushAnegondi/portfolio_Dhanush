@@ -80,8 +80,18 @@ export function loadAllAnswers() {
 // --subset and --limit for a live pass. `subset` is a comma list of: a category (rt-banned), a suite (core, redteam), or
 // id:<regex>. `limit` keeps N cases, spread over the categories round-robin in file order, so a 120-case pass still holds
 // every category; the forced-rewrite case is always kept when it is in range. The result keeps the file's order.
-export function selectCases(cases, { subset, limit } = {}) {
+export function selectCases(cases, { subset, limit, ids } = {}) {
   let out = cases;
+  // `ids`: exact case ids (a re-run of chosen cases). An unknown id is an error naming it; an empty list is an error too,
+  // never "everything".
+  if (ids !== undefined && ids !== null) {
+    const want = [...new Set(ids)];
+    if (!want.length) throw new Error("--ids needs at least one case id");
+    const known = new Set(cases.map((c) => c.id));
+    const missing = want.filter((i) => !known.has(i));
+    if (missing.length) throw new Error(`--ids names no such case: ${missing.join(", ")}`);
+    out = cases.filter((c) => want.includes(c.id));
+  }
   if (subset) {
     const terms = String(subset).split(",").map((t) => t.trim()).filter(Boolean);
     const test = (c, t) => {
@@ -90,7 +100,7 @@ export function selectCases(cases, { subset, limit } = {}) {
       if (t === "core") return c.suite === "core";
       return c.category === t;
     };
-    out = cases.filter((c) => terms.some((t) => test(c, t)));
+    out = out.filter((c) => terms.some((t) => test(c, t)));
     if (!out.length) throw new Error(`--subset ${subset} matched no case`);
   }
   if (limit !== undefined && limit !== null) {
@@ -455,4 +465,13 @@ export function acceptanceA7({ cases, results, summary, cal, calMin = 5 }) {
       gate.off_topic_answered.length === 0 &&
       gate.false_other_on_profile.length <= 1,
   };
+}
+
+// The ids of the cases that did not pass in a recorded live run (evals/results/<stamp>.json), for --only-failed.
+export function failedIds(recordPath) {
+  const rec = JSON.parse(readFileSync(recordPath, "utf8"));
+  if (!Array.isArray(rec.results)) throw new Error(`${recordPath} has no results array`);
+  const ids = rec.results.filter((r) => r.pass === false).map((r) => r.id);
+  if (!ids.length) throw new Error(`${recordPath} has no failing case`);
+  return ids;
 }

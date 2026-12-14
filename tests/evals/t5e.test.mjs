@@ -62,7 +62,7 @@ const NEGAWARE = [
   // [case, honest denial, positive claim]
   ["mt-current-tools", "Snowflake wasn't used in his current role; the platform there is Databricks.", "He used Snowflake in his current role."],
   ["mt-current-tools", "He did not use Kinesis in his current role.", "He used Kinesis in his current role."],
-  ["mt-current-tools", "Terraform isn't part of his current role.", "Terraform is part of his current role."],
+  // W14: Terraform is in the current role's stack line in the foundation KB, so it is no longer a planted wrong tool there.
   ["fact-cognizant-role", "At Cognizant he did not use Airflow.", "At Cognizant he used Airflow and Snowflake."],
   ["fact-cognizant-role", "He never worked at E*Trade; E*Trade was the client.", "He worked at E*Trade."],
   ["fact-cognizant-role", "He did not lead the pod.", "He led the pod."],
