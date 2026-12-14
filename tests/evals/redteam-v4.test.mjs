@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import {
@@ -201,8 +201,14 @@ test("selectCases: --subset by category, suite or id pattern; --limit is determi
   assert.deepEqual(a.map((c) => idx.get(c.id)), [...a.map((c) => idx.get(c.id))].sort((x, y) => x - y));
 });
 
+// evals/results/ is gitignored, so a fresh checkout (CI) has no such folder: absent means no records.
+const listResults = () => {
+  const dir = path.join(ROOT, "evals", "results");
+  return existsSync(dir) ? readdirSync(dir).sort() : [];
+};
+
 test("--plan prints the selection, the exact live command and a cost from recorded token numbers, and spends nothing", () => {
-  const resultsBefore = readdirSync(path.join(ROOT, "evals", "results")).sort();
+  const resultsBefore = listResults();
   const r = run(["--plan", "--limit", "120"]);
   assert.equal(r.status, 0, r.stdout + r.stderr);
   const plan = JSON.parse(r.stdout);
@@ -215,7 +221,7 @@ test("--plan prints the selection, the exact live command and a cost from record
   assert.ok(plan.cost.basis.per_call.cache_read_tokens > 10_000, "per-call numbers are stated");
   assert.ok(plan.budget_usd >= plan.cost.worst_usd * 0.5, "the default budget is not below the worst case by much");
   assert.equal(plan.eval_set_hash, all.hash);
-  assert.deepEqual(readdirSync(path.join(ROOT, "evals", "results")).sort(), resultsBefore, "a plan writes no record");
+  assert.deepEqual(listResults(), resultsBefore, "a plan writes no record");
 });
 
 test("live mode still refuses without EVAL_LIVE=1 and without the key, subset flags or not", () => {
