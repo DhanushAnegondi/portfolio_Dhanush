@@ -23,7 +23,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import {
-  ROOT, CALIBRATION_PATH, COVERAGE_PATH, retrievalProblems, retrievalGaps, loadAllCases, loadAllAnswers, selectCases, loadKbModule, scriptedClient,
+  ROOT, CALIBRATION_PATH, COVERAGE_PATH, retrievalProblems, retrievalGaps, loadAllCases, loadAllAnswers, selectCases, failedIds, loadKbModule, scriptedClient,
   runCase, toMessages, caseGate, gateMetrics, GATE_IMPL, gitInfo, sha256, summarize, coverage, CAPS,
 } from "./harness.mjs";
 import { grade, FAMILIES, JUDGE_MODEL, LENGTH_IMPL } from "./graders.mjs";
@@ -308,7 +308,21 @@ async function live({ cases, allCases, evalSet, kb, kbSha, calibration, selectio
 const { cases: everyCase, hash: loadCasesHash, suites, hashes } = loadAllCases();
 const evalSet = { hash: loadCasesHash, suites, hashes };
 const kb = await loadKbModule();
-const selection = { subset: opt("subset", undefined), limit: opt("limit", undefined) };
+// --ids a,b,c re-runs exactly those cases; --only-failed <record.json> re-runs the cases that failed in a recorded run.
+const onlyFailed = opt("only-failed", undefined);
+const idList = opt("ids", undefined);
+if (onlyFailed && idList) {
+  console.error("Refusing to run: use --ids or --only-failed, not both.");
+  process.exit(2);
+}
+let idsSel;
+try {
+  idsSel = onlyFailed ? failedIds(path.resolve(ROOT, onlyFailed)) : idList ? idList.split(",").map((x) => x.trim()).filter(Boolean) : undefined;
+} catch (err) {
+  console.error(`Refusing to run: ${err.message}`);
+  process.exit(2);
+}
+const selection = { subset: opt("subset", undefined), limit: opt("limit", undefined), ids: idsSel };
 let cases;
 try {
   cases = selectCases(everyCase, selection);

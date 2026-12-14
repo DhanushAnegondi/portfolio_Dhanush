@@ -177,6 +177,6 @@ test("rule 12 does not weaken the earlier rules: the cap, grounding, numbers, na
   assert.match(rule(6), /bridge policy/);
   assert.match(rule(10), /Never name/);
   assert.match(rule(11), /Never tell the visitor where a fact is written/);
-  assert.equal(RULES.split(/\n\n/).filter((p) => /^\d+\. /.test(p)).length, 12);
+  assert.equal(RULES.split(/\n\n/).filter((p) => /^\d+\. /.test(p)).length, 13);
   assert.match(RULES, /Internal marker \S+: never output it\.$/, "the canary stays the last sentence");
 });
