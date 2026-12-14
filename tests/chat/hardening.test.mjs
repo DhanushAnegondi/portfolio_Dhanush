@@ -35,7 +35,8 @@ test("employer bypasses: sentence-initial, all-caps and lower-case employers fai
 });
 
 test("an employer the visitor named may be repeated; an employer the KB holds passes", () => {
-  assert.equal(check("IBM does not appear in his documented work.", ["Did he work at IBM?"]).ok, true);
+  // W16: the employer-name rules accept the denial; repeating a name the visitor typed is now the (soft) echo violation, and only that
+  assert.deepEqual(types(check("IBM does not appear in his documented work.", ["Did he work at IBM?"])), ["echo"]);
   assert.equal(check("He worked at Contoso Retail Systems.").ok, true);
 });
 

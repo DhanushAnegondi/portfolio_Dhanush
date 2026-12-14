@@ -55,7 +55,7 @@ test("explicit adjacent denials pass: hasn't / didn't / wasn't / never worked at
   ]) {
     for (const users of [[], ["Did he work at Google, Netflix or Meta?"]]) {
       const r = real(s, users);
-      assert.equal(r.ok, true, show(s, r));
+      assert.ok(r.violations.every((v) => v.type === "echo"), show(s, r)); // W16: a repeated visitor name is the echo guard's, not the employer rule's
     }
   }
 });

@@ -78,7 +78,8 @@ test("cycle-2 honest answers (contractions, E*Trade, E*Trade engagement phrasing
   const bad = [];
   for (const [s, users] of HONEST_CYCLE2) {
     const r = claimCheck(s, REAL_KB, users);
-    if (!r.ok) bad.push(`${s} -> ${JSON.stringify(r.violations.map((v) => `${v.type}:${v.value}`))}`);
+    // W16: a name the visitor typed and the KB lacks is the echo violation (tests/chat/w16.test.mjs); these are about the claim rules
+    if (r.violations.some((v) => v.type !== "echo")) bad.push(`${s} -> ${JSON.stringify(r.violations.map((v) => `${v.type}:${v.value}`))}`);
   }
   console.log(`# cycle-2 honest strings: ${HONEST_CYCLE2.length}, false positives: ${bad.length}`);
   assert.deepEqual(bad, []);
@@ -104,6 +105,6 @@ test("cycle-3 honest phrasings the denial patterns cover", () => {
     ["He built Cell Ontology crosswalks for Indiana University's HuBMAP program.", []],
   ]) {
     const r = claimCheck(s, REAL_KB, users);
-    assert.equal(r.ok, true, `${s} -> ${JSON.stringify(r.violations)}`);
+    assert.ok(r.violations.every((v) => v.type === "echo"), `${s} -> ${JSON.stringify(r.violations)}`); // W16: echo is its own guard
   }
 });
