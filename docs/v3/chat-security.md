@@ -27,7 +27,7 @@ Out of scope: Vercel platform compromise, owner account takeover, distributed bo
 
 Every request passes these steps in order. A step that refuses ends the request; nothing after it runs.
 
-1. Origin allowlist -> 403 (existing).
+1. Origin allowlist -> 403 (existing). Accepted origins: `ALLOWED_ORIGINS` (exact), localhost outside production, and on Vercel the deployment's own hosts from the system env vars `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_BRANCH_URL`, `VERCEL_URL` (https only, exact host; request headers are never trusted for this).
 2. `content-type` must start with `application/json` -> 415 `code: content_type`.
 3. Body <= `MAX_BODY_BYTES` 16384 -> 413.
 4. JSON parse -> 400.
