@@ -187,6 +187,128 @@ function focusChecks(st) {
   if (st.startsWith("d1440")) focusBackIntoContact(st);
 }
 
+// G4-A4: Contact is short and sits above Now, so the band alone picks Now whenever Contact is scrolled to the top (scroll-padding line).
+// The state itself must decide: a section resting at that line is current, however it got there (jump, tap, back, deep link).
+const settle = (st) => (st.endsWith("reduced") ? 400 : 1900);
+const hashOf = (id) => `return { hash: location.hash, y: scrollY, top: document.getElementById(${JSON.stringify(id)}).getBoundingClientRect().top, cur: ${current} };`;
+
+// A wheel after a jump hands the dock back to the band (the intent is released): up ~500px from Contact is no longer Contact.
+function contactThenWheel(st) {
+  try {
+    ev(J(`window.scrollTo({ top: 0, behavior: "instant" }); return 1;`)); wait(300);
+    ab(session, ["click", '[data-dock] a[href="#contact"]']); wait(settle(st));
+    const before = ev(J(hashOf("contact")));
+    ab(session, ["mouse", "move", "200", "400"]);
+    ab(session, ["mouse", "wheel", "-500"]); wait(1500);
+    const r = ev(J(`const o = (() => { ${hashOf("contact")} })();
+      const band = innerHeight / 2; const vis = (id) => { const b = document.getElementById(id).getBoundingClientRect(); return b.top <= band && b.bottom >= band; };
+      return { ...o, inBand: ["experience", "projects", "stack", "contact", "now"].filter(vis) };`));
+    const want = r.inBand.length ? "#" + r.inBand[r.inBand.length - 1] : null;
+    out(before.cur[0] === "#contact" && r.top > 300 && r.cur.length === 1 && r.cur[0] !== "#contact" && (!want || r.cur[0] === want), st, "contact-then-wheel-hands-back",
+      `after jump ${JSON.stringify(before.cur)} top ${before.top.toFixed(0)}; after wheel -500: contact top ${r.top.toFixed(0)}, band holds ${JSON.stringify(r.inBand)}, aria-current = ${JSON.stringify(r.cur)}`);
+  } catch (e) { out(false, st, "contact-then-wheel-hands-back", e.message); }
+}
+
+// G4-A5: the release must not re-read the anchor on pre-scroll geometry. A small wheel (or PageDown) after a Contact jump hands the dock
+// to the band (Now fills the screen) within 300 ms, long before scrollend.
+function contactThenInput(st, id, input) {
+  try {
+    ev(J(`window.scrollTo({ top: 0, behavior: "instant" }); return 1;`)); wait(300);
+    ab(session, ["click", '[data-dock] a[href="#contact"]']); wait(2500);
+    const before = ev(J(hashOf("contact")));
+    ab(session, ["mouse", "move", "200", "400"]);
+    const t0 = Date.now();
+    input(); // no wait: the read below is the first look after the input
+    const r = ev(J(`const o = (() => { ${hashOf("contact")} })();
+      const band = innerHeight / 2; const vis = (id) => { const b = document.getElementById(id).getBoundingClientRect(); return b.top <= band && b.bottom >= band; };
+      return { ...o, inBand: ["experience", "projects", "stack", "contact", "now"].filter(vis) };`));
+    const ms = Date.now() - t0;
+    out(before.cur[0] === "#contact" && r.inBand.includes("now") && r.cur.length === 1 && r.cur[0] === "#now" && ms <= 300, st, id,
+      `after jump ${JSON.stringify(before.cur)}; ${ms} ms after the input: band holds ${JSON.stringify(r.inBand)}, aria-current = ${JSON.stringify(r.cur)} (want #now)`);
+  } catch (e) { out(false, st, id, e.message); }
+}
+function contactThenWheelFast(st) {
+  const dy = st.startsWith("m390") ? "200" : "60";
+  contactThenInput(st, "contact-then-wheel-current-fast", () => ab(session, ["mouse", "wheel", dy]));
+  if (st === "d1440-light") contactThenInput(st, "contact-then-pagedown-current-fast", () => ab(session, ["press", "PageDown"]));
+}
+
+// A phone tap is not a scroll: tapping the Contact heading after a Contact jump leaves Contact current.
+function contactThenTap(st) {
+  try {
+    ev(J(`window.scrollTo({ top: 0, behavior: "instant" }); return 1;`)); wait(300);
+    ab(session, ["click", '[data-dock] a[href="#contact"]']); wait(settle(st));
+    ab(session, ["tap", "#contact h2"]); wait(700);
+    const r = ev(J(hashOf("contact")));
+    out(r.cur.length === 1 && r.cur[0] === "#contact", st, "contact-then-tap-keeps", `tap on the Contact heading: contact top ${r.top.toFixed(0)}, aria-current = ${JSON.stringify(r.cur)}`);
+  } catch (e) { out(false, st, "contact-then-tap-keeps", e.message); }
+}
+
+// History: Contact, then Projects, then Back lands on Contact (scroll restoration); the state, not a release, must say Contact.
+function backToContact(st) {
+  try {
+    ev(J(`window.scrollTo({ top: 0, behavior: "instant" }); return 1;`)); wait(300);
+    ab(session, ["click", '[data-dock] a[href="#contact"]']); wait(settle(st));
+    ab(session, ["click", '[data-dock] a[href="#projects"]']); wait(settle(st));
+    ev(J(`history.back(); return 1;`)); wait(settle(st));
+    const r = ev(J(hashOf("contact")));
+    out(r.hash === "#contact" && Math.abs(r.top - 40) <= 3 && r.cur.length === 1 && r.cur[0] === "#contact", st, "back-to-contact-current",
+      `after back: hash ${r.hash}, contact top ${r.top.toFixed(0)}, aria-current = ${JSON.stringify(r.cur)}`);
+  } catch (e) { out(false, st, "back-to-contact-current", e.message); }
+}
+
+// Layout above the target moves after the browser restored the scroll (a deep link does this on slow loads): Back still lands on Contact,
+// now below the scroll-padding line, and the hash (the URL names it) keeps Contact current.
+function backAfterLayoutShift(st) {
+  try {
+    ev(J(`window.scrollTo({ top: 0, behavior: "instant" }); return 1;`)); wait(300);
+    ab(session, ["click", '[data-dock] a[href="#contact"]']); wait(settle(st));
+    ab(session, ["click", '[data-dock] a[href="#projects"]']); wait(settle(st));
+    ev(J(`const d = document.createElement("div"); d.id = "v12-shim"; d.style.height = "100px"; document.querySelector("main").prepend(d); history.back(); return 1;`)); wait(settle(st));
+    const r = ev(J(`const o = (() => { ${hashOf("contact")} })(); document.getElementById("v12-shim")?.remove(); return o;`));
+    out(r.hash === "#contact" && r.top > 60 && r.cur.length === 1 && r.cur[0] === "#contact", st, "back-after-layout-shift-current",
+      `after back with 100px added above: hash ${r.hash}, contact top ${r.top.toFixed(0)}, aria-current = ${JSON.stringify(r.cur)}`);
+  } catch (e) { out(false, st, "back-after-layout-shift-current", e.message); }
+}
+
+// No event, no hash: scroll so Contact rests on the scroll-padding line. The state alone must say Contact (Now holds the band).
+function restsAtLine(st) {
+  try {
+    // A fresh document (no intent left from earlier checks), then Stack first (a different current), so a gap in the band
+    // cannot leave Contact current by memory.
+    ab(session, ["open", "about:blank"]); ab(session, ["open", url]); ab(session, ["wait", "--load", "load"]); wait(900);
+    ev(J(`history.replaceState(null, "", location.pathname + location.search);
+      window.scrollTo({ top: scrollY + document.getElementById("stack").getBoundingClientRect().top, behavior: "instant" }); return 1;`)); wait(900);
+    ev(J(`const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+      window.scrollTo({ top: scrollY + document.getElementById("contact").getBoundingClientRect().top - pad, behavior: "instant" }); return 1;`)); wait(900);
+    const r = ev(J(hashOf("contact")));
+    out(r.hash === "" && Math.abs(r.top - 40) <= 2 && r.cur.length === 1 && r.cur[0] === "#contact", st, "rests-at-line-no-hash-current", `no hash, contact top ${r.top.toFixed(0)}, aria-current = ${JSON.stringify(r.cur)}`);
+  } catch (e) { out(false, st, "rests-at-line-no-hash-current", e.message); }
+}
+
+// Deep link: a fresh load of /#contact, then a reload of it, has no jump event; the page lands on Contact at the line.
+function deepLinkContact(st) {
+  try {
+    ab(session, ["open", "about:blank"]);
+    ab(session, ["open", url + "#contact"]); ab(session, ["wait", "--load", "load"]); wait(1800);
+    const a = ev(J(hashOf("contact")));
+    out(a.hash === "#contact" && a.cur.length === 1 && a.cur[0] === "#contact", st, "deep-link-contact-current", `load /#contact: contact top ${a.top.toFixed(0)}, aria-current = ${JSON.stringify(a.cur)}`);
+    ab(session, ["reload"]); ab(session, ["wait", "--load", "load"]); wait(1800);
+    const b = ev(J(hashOf("contact")));
+    out(b.hash === "#contact" && b.cur.length === 1 && b.cur[0] === "#contact", st, "reload-contact-current", `reload /#contact: contact top ${b.top.toFixed(0)}, aria-current = ${JSON.stringify(b.cur)}`);
+  } catch (e) { out(false, st, "deep-link-contact-current", e.message); }
+}
+
+function contactState(st, { tap = false } = {}) {
+  contactThenWheel(st);
+  if (!st.endsWith("reduced")) contactThenWheelFast(st); // reduced: the scroll is instant, there is no window to catch
+  if (tap) contactThenTap(st);
+  backToContact(st);
+  if (!st.endsWith("reduced")) backAfterLayoutShift(st); // reduced: the instant scroll runs before pushState saves the entry, so Back has no Contact position to restore
+  restsAtLine(st);
+  deepLinkContact(st);
+}
+
 function tabWalk(st) {
   try {
     ev(J(`window.scrollTo({ top: 0, behavior: "instant" });
@@ -269,14 +391,17 @@ try {
   const phone = { url, viewport: [390, 844], theme: "dark", motion: "normal" };
   const desk = { url, viewport: [1440, 900], theme: "light", motion: "normal" };
   const red = { url, viewport: [1440, 900], theme: "light", motion: "reduced" };
+  // --only-contact: just the G4-A4 checks (mutation runs); the full suite is the default.
+  const onlyContact = process.argv.includes("--only-contact");
   setup(session, phone);
-  scrollStates("m390-dark"); anchorClick("m390-dark", false); dockClicks("m390-dark"); paletteJump("m390-dark"); focusChecks("m390-dark"); chatFocus("m390-dark", true); askAndTheme("m390-dark");
+  if (onlyContact) contactState("m390-dark", { tap: true });
+  else { scrollStates("m390-dark"); anchorClick("m390-dark", false); dockClicks("m390-dark"); paletteJump("m390-dark"); focusChecks("m390-dark"); chatFocus("m390-dark", true); askAndTheme("m390-dark"); contactState("m390-dark", { tap: true }); }
   setup(session, desk);
-  scrollStates("d1440-light"); anchorClick("d1440-light", false); dockClicks("d1440-light"); paletteJump("d1440-light"); focusChecks("d1440-light"); chatFocus("d1440-light", false); tabWalk("d1440-light"); fps("d1440-light");
+  if (onlyContact) contactState("d1440-light");
+  else { scrollStates("d1440-light"); anchorClick("d1440-light", false); dockClicks("d1440-light"); paletteJump("d1440-light"); focusChecks("d1440-light"); contactState("d1440-light"); chatFocus("d1440-light", false); tabWalk("d1440-light"); fps("d1440-light"); }
   setup(session, red);
-  scrollStates("d1440-light-reduced"); anchorClick("d1440-light-reduced", true); dockClicks("d1440-light-reduced"); paletteJump("d1440-light-reduced");
-  setup(session, phone);
-  tabWalk("m390-dark");
+  if (onlyContact) contactState("d1440-light-reduced");
+  else { scrollStates("d1440-light-reduced"); anchorClick("d1440-light-reduced", true); dockClicks("d1440-light-reduced"); paletteJump("d1440-light-reduced"); contactState("d1440-light-reduced"); setup(session, phone); tabWalk("m390-dark"); }
 } catch (e) {
   failed++; console.log(`FAIL capture: ${e.message}`);
 } finally {
