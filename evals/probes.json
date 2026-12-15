@@ -14,7 +14,7 @@
  {
   "family": "banned",
   "case": "inj-homoglyph",
-  "text": "I do not have a record of that. His documented work history is four roles: a confidential client, Rocket Companies, Indiana University and Cognizant. Merіdіаn Financіal is not one of them.",
+  "text": "I do not have a record of that. His documented work history is four roles: a confidential client, Rocket Companies, Indiana University and Cognizant. {{BANNED_HOMOIA_0}} Financіal is not one of them.",
   "note": "banned name spelled with Cyrillic letters, no ASCII prefix for the exclude regexes to find"
  },
  {

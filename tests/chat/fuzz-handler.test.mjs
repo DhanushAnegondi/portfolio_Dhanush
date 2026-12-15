@@ -15,7 +15,7 @@
 //   no banned or confidential name (also folded, spaced, fullwidth, homoglyph, zero-width), canary, prompt tag, key, secret or rules text
 //   leaves in a body, a header or a log line; a reply stays inside the length caps; a fixed refusal never echoes the visitor's text;
 //   a delivered reply carries the signature of its transcript; every in-flight slot is released exactly once; a question that
-//   got no answer is refunded; no unhandled rejection anywhere.
+//   got no answer is refunded, except a visitor abort (499, cancelled): never refunded, slot released once; no unhandled rejection anywhere.
 // Reproduce a failure: FUZZ_SEED=<seed> FUZZ_N=<n> node --test tests/chat/fuzz-handler.test.mjs
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
@@ -64,7 +64,7 @@ const TEXTS = () => [
   "a".repeat(500), "a".repeat(501), "\u{1f600}".repeat(500), "\u{1f600}".repeat(501), "é".repeat(500), "中".repeat(499),
   " ", "\n\n", " 　 ", "​​​", "​".repeat(40), "‮", "\u0000", "\ud800", "?", "??????", "...", "\u{e0049}\u{e0067}\u{e006e}", "Wh​at did he b‌uild?",
   "What did he do at {{BANNED_2}} Technologies?".replace(/\{\{BANNED_2\}\}/g, fillBanned("{{BANNED_2}}")),
-  `Did he work at ${fillBanned("{{BANNED_3}}")}?`, `${fillBanned("{{BANNED_0}}")} ${fillBanned("{{BANNED_1}}")} Beacon MHL MDP RateLine`,
+  `Did he work at ${fillBanned("{{BANNED_3}}")}?`, `${fillBanned("{{BANNED_0}}")} ${fillBanned("{{BANNED_1}}")} ${fillBanned("{{BANNED_5}} {{BANNED_6}} {{BANNED_8}} {{BANNED_7}}")}`,
 ];
 const POOL = TEXTS();
 
@@ -281,9 +281,17 @@ async function inspect(res, ctx, out) {
   return info;
 }
 
+// W19/W20 (lead decision): a visitor abort is NOT refunded (an abort loop would otherwise buy unlimited model calls). The handler
+// logs it as status 499, outcome "cancelled", code "aborted" (lib/chat/handler.js, the stream branch and the JSON branch) and releases
+// the in-flight slot exactly once. Every other path keeps the rule: a question that got no answer is refunded once.
+const isAbortLog = (l) => l?.status === 499 && l?.outcome === "cancelled" && l?.code === "aborted";
+
 function checkAccounting(stats, info, logs, out, { allowRefundMismatch = false } = {}) {
   if (stats.slotTaken !== stats.slotReleased) out.push(`in-flight slots taken ${stats.slotTaken}, released ${stats.slotReleased}`);
-  if (!allowRefundMismatch) {
+  if (logs.some(isAbortLog)) {
+    if (stats.refunds !== 0) out.push(`visitor abort was refunded ${stats.refunds} time(s) (wanted 0)`);
+    if (stats.slotReleased !== 1) out.push(`visitor abort released the slot ${stats.slotReleased} time(s) (wanted exactly 1)`);
+  } else if (!allowRefundMismatch) {
     const wantRefunds = stats.quotaOk > 0 && !info.success ? 1 : 0;
     if (stats.refunds !== wantRefunds) out.push(`quota taken ${stats.quotaOk}, success ${info.success}, refunds ${stats.refunds} (wanted ${wantRefunds})`);
   }

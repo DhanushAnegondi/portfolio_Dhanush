@@ -68,7 +68,7 @@ test("a planted banned name in kb/ fails and is named", () => {
 });
 
 test("every banned name is caught, in kb/ and in content/", () => {
-  for (const name of [B0, "Beacon", "MHL", "RateLine", "MDP", `${B0} Money`, "Beacon Home Loans"]) {
+  for (const name of [B0, ...BANNED_TOKENS.slice(5, 9), `${B0} Money`, BANNED_TOKENS[4]]) {
     withFixture({ "content/work/a.md": `Worked on ${name} once.\n` }, (root) => {
       const r = run(root);
       assert.equal(r.code, 1, `${name}: ${r.out}`);

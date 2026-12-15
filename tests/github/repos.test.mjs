@@ -105,9 +105,16 @@ test('every banned name is dropped in plain, lower, upper, space, underscore, hy
 });
 
 test('look-alikes of banned names are kept (one letter short, one letter inserted)', () => {
-  for (const n of BANNED_TOKENS) { // atomic names only: a compound contains its own token
+  // atomic names only (W20): a compound name minus one letter still contains its banned short form as a whole word,
+  // so tokens that contain another BANNED_TOKENS entry as a whole word are left out of this loop.
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const atomic = BANNED_TOKENS.filter((n) => !BANNED_TOKENS.some((o) => o !== n && new RegExp(`\\b${esc(o)}\\b`, 'i').test(n)));
+  assert.ok(atomic.length >= 4 && atomic.length < BANNED_TOKENS.length, 'the atomic filter keeps most tokens and drops the compound');
+  for (const n of atomic) {
     const short = n.slice(0, -1);
-    const inserted = n.slice(0, 3) + 'q' + n.slice(3);
+    // a 3-letter acronym with a letter appended at index 3 still contains the acronym, so the insertion point stays inside the token
+    const at = Math.min(3, n.length - 1);
+    const inserted = n.slice(0, at) + 'q' + n.slice(at);
     for (const v of [short, inserted, short.toLowerCase(), inserted.replace(/ /g, '-')]) {
       assert.equal(isBannedText(v), false, `look-alike kept: ${v.length} chars`);
     }
