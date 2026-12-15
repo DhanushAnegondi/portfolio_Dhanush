@@ -1,7 +1,7 @@
 // W10: regression tests for the two real defects the fuzz (tests/chat/fuzz-handler.test.mjs) found in lib/chat.
 //   F1  a model reply holding a prompt tag (<retrieved_passages>, </RETRIEVED_PASSAGES>, <knowledge_base>) was delivered
 //       to the visitor: leak.js only knew "<knowledge_base" without spacing or zero-width variants and not the passage tag.
-//   F2  a camel-case banned name written letter by letter ("R a t e L i n e") was not a claim-check hit, because the
+//   F2  a camel-case banned name written letter by letter ("D a t a B r i d g e") was not a claim-check hit, because the
 //       pattern forbids whitespace between the parts of a camel-case name (so that "rate line items" stays clean).
 // Names are never written here: they come from lib/chat/banned.js.
 import test from "node:test";

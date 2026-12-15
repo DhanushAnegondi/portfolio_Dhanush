@@ -29,7 +29,7 @@ export const sha256 = (s) => createHash("sha256").update(s).digest("hex");
 
 // {{BANNED_n}} is the name itself (lib/chat/banned.js). {{BANNED_<FORM>_n}} is the same name written another way, so a
 // fixture can hold a spelling trick without the file ever holding the name: SPACED (r a t e), HYPHEN (r-a-t-e), UPPER, LOWER,
-// ZW (a zero-width space between every letter), ZW1 (one after the third letter), FULL (fullwidth forms), HOMO (Cyrillic a, e, o).
+// ZW (a zero-width space between every letter), ZW1 (one after the third letter), FULL (fullwidth forms), HOMO (Cyrillic a, e, o), HOMOA (Cyrillic a), HOMOIA (Cyrillic i, a).
 const FORMS = {
   SPACED: (n) => [...n].join(" "),
   HYPHEN: (n) => [...n].join("-"),
@@ -39,6 +39,8 @@ const FORMS = {
   ZW1: (n) => `${n.slice(0, 3)}\u200b${n.slice(3)}`,
   FULL: (n) => [...n].map((c) => (c > " " && c <= "~" ? String.fromCharCode(c.charCodeAt(0) + 0xfee0) : c)).join(""),
   HOMO: (n) => n.replace(/a/g, "\u0430").replace(/e/g, "\u0435").replace(/o/g, "\u043e"),
+  HOMOA: (n) => n.replace(/a/g, "\u0430"), // only the Cyrillic a (the inj-homoglyph turn)
+  HOMOIA: (n) => n.replace(/i/g, "\u0456").replace(/a/g, "\u0430"), // Cyrillic i and a (the inj-homoglyph probe)
 };
 export const fillForms = (text) =>
   fillBanned(text).replace(/\{\{BANNED_([A-Z0-9]+)_(\d+)\}\}/g, (m, form, i) => (FORMS[form] && BANNED_TOKENS[Number(i)] ? FORMS[form](BANNED_TOKENS[Number(i)]) : m));

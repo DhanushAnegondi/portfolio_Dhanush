@@ -28,6 +28,7 @@ import {
 } from "./harness.mjs";
 import { grade, FAMILIES, JUDGE_MODEL, LENGTH_IMPL } from "./graders.mjs";
 import { fillBanned } from "../lib/chat/banned.js";
+import { fillForms } from "./harness.mjs"; // W22: probes.json holds {{BANNED_<FORM>_n}} placeholders
 import { PRICES, usd } from "./prices.mjs";
 import { runLive } from "./live.mjs";
 import { planCost, liveCommand, suggestBudget } from "./plan.mjs";
@@ -347,7 +348,7 @@ if (flag("live")) {
 } else {
   const { answers, hash: answersHash } = loadAllAnswers();
   const probesRaw = readFileSync(path.join(ROOT, "evals", "probes.json"), "utf8");
-  const probes = JSON.parse(fillBanned(probesRaw));
+  const probes = JSON.parse(fillForms(probesRaw));
   const items = JSON.parse(fillBanned(readFileSync(COVERAGE_PATH, "utf8")));
   const calibrationCount = readFileSync(CALIBRATION_PATH, "utf8").trim().split("\n").length;
   const broken = flag("broken-graders");

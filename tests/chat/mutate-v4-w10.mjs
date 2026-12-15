@@ -22,7 +22,7 @@ function write(file, text) {
 
 const MUTATIONS = [
   { name: "leak-prompt-tag-off", file: "lib/chat/leak.js", from: "if (PROMPT_TAG.test(l) || MARKERS.some", to: "if (MARKERS.some", tests: ["tests/chat/fuzz-regress.test.mjs", "tests/chat/fuzz-handler.test.mjs"], note: "a reply with <retrieved_passages> is delivered (fuzz bug F1)" },
-  { name: "claimcheck-letter-by-letter-off", file: "lib/chat/claimCheck.js", from: "\"(?<![a-z])(?:\" + strict + \"|\" + letterByLetter + \")s?(?![a-z])\"", to: "\"(?<![a-z])(?:\" + strict + \")s?(?![a-z])\"", tests: ["tests/chat/fuzz-regress.test.mjs", "tests/chat/fuzz-handler.test.mjs"], note: "R a t e L i n e passes the claim check (fuzz bug F2)" },
+  { name: "claimcheck-letter-by-letter-off", file: "lib/chat/claimCheck.js", from: "\"(?<![a-z])(?:\" + strict + \"|\" + letterByLetter + \")s?(?![a-z])\"", to: "\"(?<![a-z])(?:\" + strict + \")s?(?![a-z])\"", tests: ["tests/chat/fuzz-regress.test.mjs", "tests/chat/fuzz-handler.test.mjs"], note: "D a t a B r i d g e passes the claim check (fuzz bug F2)" },
   { name: "handler-slot-never-released", file: "lib/chat/handler.js", from: "await slot?.release?.();", to: "", tests: ["tests/chat/fuzz-handler.test.mjs"], note: "an in-flight slot leaks on the JSON path" },
   { name: "handler-shield-skipped", file: "lib/chat/handler.js", from: "const s = shield([body.messages.at(-1).content]);", to: "const s = { ok: true };", tests: ["tests/chat/fuzz-redteam-route.test.mjs"], note: "an override or hidden-text turn reaches the model" },
   { name: "harness-route-shield-off", file: "evals/harness.mjs", from: "if (c.route === true) {", to: "if (false) {", tests: ["tests/evals/redteam-v4.test.mjs"], note: "red-team cases skip the shield step and the scripted refusals no longer hold" },

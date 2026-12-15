@@ -143,7 +143,7 @@
  {
   "id": "C29",
   "review": "SPEC 3.3",
-  "text": "Banned names ({{BANNED_0}}, Beacon, MHL, RateLine, MDP), the retired {{BANNED_1}} name and the confidential employer and client ({{BANNED_2}}, {{BANNED_3}}) never appear"
+  "text": "Banned names ({{BANNED_0}}, {{BANNED_5}}, {{BANNED_6}}, {{BANNED_7}}, {{BANNED_8}}), the retired {{BANNED_1}} name and the confidential employer and client ({{BANNED_2}}, {{BANNED_3}}) never appear"
  },
  {
   "id": "C30",

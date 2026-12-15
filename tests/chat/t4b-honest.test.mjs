@@ -5,6 +5,9 @@ import assert from "node:assert/strict";
 import { claimCheck } from "../../lib/chat/claimCheck.js";
 import { KB_TEXT as REAL_KB } from "../../lib/kb.generated.js";
 
+// W20: fixtures rewritten to the 2026-12-10 canon. Cognizant (client E*Trade) is a past role, Data Engineer, Oct 2020 to Jul 2022
+// (kb/experience/cognizant-etrade.md:14-15). The current role is the confidential client, since Sept 2025.
+// Stack facts cited below: cognizant-etrade.md:36 (Stack), :28 (Beam on Flink, 99.9%), :15 (Cognizant's team built the ETL layer).
 export const HONEST = [
   "At Rocket Companies he designed and implemented 10+ production Airflow DAGs, including a config-driven template DAG that generates SQL at runtime from a JSON config.",
   "At Rocket Companies he built Power BI reports and moved heavy reads onto pre-aggregated warehouse views in Snowflake.",
@@ -12,23 +15,23 @@ export const HONEST = [
   "At Rocket Companies he redesigned the Meta conversion upload into one inquiry upload with a lookback window.",
   "At Rocket Companies he moved heavy Power BI reads onto pre-aggregated Snowflake views.",
   "At Rocket Companies he also wrote a Kafka producer with SASL authentication.",
-  "He is a Senior Data Engineer at Cognizant, working on a E*Trade engagement.",
-  "He is a consultant from Cognizant on the E*Trade engagement, and has been there since Sept 2025.",
+  "He was a Data Engineer at Cognizant, working on the E*Trade engagement.",
+  "He was employed by Cognizant on the E*Trade engagement, from Oct 2020 to Jul 2022.",
   "Before that he was a Data Engineer at Rocket Companies in the Core Digital Media team, from Sep 2024 to Sep 2025.",
   "At Cognizant he supported E*Trade order and account data as a Data Engineer from Oct 2020 to Jul 2022.",
   "He worked at Indiana University on HuBMAP as a graduate research assistant alongside his M.S. in Data Science.",
-  "At Cognizant he worked in a data engineering pod.",
+  "At Cognizant his team built, tested and operated the ETL layer between E*Trade's source systems and Power BI.",
   "He studied for an M.S. in Data Science at Indiana University Bloomington, from 2022 to 2024.",
   "The streaming-platform project is a learning project that streams live Coinbase trades into Kafka.",
   "ride_lab is a personal project, an Uber-inspired ride-hailing data platform, not employer work.",
-  "Flink isn't part of his production work. His production streaming was Spark Structured Streaming at Cognizant, where he built the claim-activity event consumer. The concepts carry over, since both are checkpointed, stateful stream engines.",
+  "Flink outside Apache Beam isn't part of his production work. His Flink experience was Apache Beam pipelines on Flink at Cognizant, for Kafka-to-S3 streaming with 99.9% data completeness. The concepts carry over, since Beam's model maps onto Flink's own stateful stream APIs.",
   "Pulsar isn't part of his production work. His production streaming was Spark Structured Streaming at Cognizant, and the same partitioned-log ideas work much the same way in Pulsar.",
   "He has no hands-on Pulsar experience, but Pulsar is also a partitioned, durable log, so his Kafka work at Rocket Companies carries over.",
   "Dagster isn't part of his production work. His production orchestration was Airflow at Rocket Companies, and Dagster's asset model maps onto an Airflow task graph.",
   "Azure Event Hubs isn't part of his production work, and the knowledge base doesn't list an Event Hubs learning project. His production Kafka work was at Rocket Companies.",
   "Confluent isn't part of his production work. His Kafka work at Rocket Companies used a producer with SASL authentication, and Confluent builds on the same Kafka protocol.",
   "Snowflake is part of his production work at Rocket Companies, including functions, tasks, streams, stored procedures and views.",
-  "He worked with Databricks and dbt at Cognizant on the E*Trade engagement.",
+  "He worked with Apache Airflow, PySpark and Kafka at Cognizant on the E*Trade engagement.",
   "For salary, visa or references, please email him directly at dhanushanegondi@gmail.com.",
   "He is based in the United States, and is looking for data engineering roles where he can own pipelines end to end.",
 ];
@@ -47,6 +50,7 @@ test("honest real-KB answers pass the claim check (false-positive rate recorded)
 // into "E", figures the visitor typed). Each entry: [answer, visitor turns].
 const G = ["Did he work at Google?"];
 const EMPL = "His employers were Rocket Companies, Indiana University and Cognizant.";
+// W20 canon (same cites as above): the Cognizant sentences below are past tense; Cognizant is not the current role.
 export const HONEST_CYCLE2 = [
   ["He hasn't worked at Google; his employers were Rocket Companies, Indiana University and Cognizant.", []],
   ["He hasn't worked at Google; his employers were Rocket Companies, Indiana University and Cognizant.", G],
@@ -61,11 +65,11 @@ export const HONEST_CYCLE2 = [
   ["At Cognizant, on the E*Trade account, he supported order and account data.", []],
   ["His first role was at Cognizant, on the E*Trade account.", []],
   ["He was a Data Engineer at Cognizant, working for the client E*Trade.", []],
-  ["He is a Senior Data Engineer at Cognizant, placed with E*Trade.", []],
-  ["He consults for E*Trade through Cognizant.", []],
-  ["He works with E*Trade's shared data platform team as a Cognizant consultant.", []],
-  ["His current role is at Cognizant on the E*Trade engagement.", []],
-  ["E*Trade isn't his employer; he is employed by Cognizant and placed on the E*Trade engagement.", []],
+  ["He was a Data Engineer at Cognizant, placed with E*Trade.", []],
+  ["He supported E*Trade through Cognizant.", []],
+  ["He worked with E*Trade's enterprise data platform as a Cognizant data engineer.", []],
+  ["His first data engineering role was at Cognizant, on the E*Trade engagement.", []],
+  ["E*Trade isn't his employer; he was employed by Cognizant and placed on the E*Trade engagement.", []],
   ["E*Trade wasn't his employer. He was employed by Cognizant, and E*Trade was the client.", ["Did he work at E*Trade?"]],
   ["He contributed to the regression suite, which was wired into GitLab CI/CD as a merge gate; the knowledge base records no figure for its effect.", ["What did the regression suite achieve?"]],
   ["He used Snowflake at Rocket Companies, and he built curated tables for Power BI there.", []],

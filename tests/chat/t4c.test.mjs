@@ -64,6 +64,8 @@ test("Meta and Oracle are in the KB (as a platform and a tool); the employment c
 
 // Honest denials: the reviewer's passing set (d3.mjs) plus the three named in the ticket.
 const EMPL = "His employers were Rocket Companies, Indiana University and Cognizant.";
+// W20: Cognizant (client E*Trade) is a past role, Data Engineer, Oct 2020 to Jul 2022 (kb/experience/cognizant-etrade.md:14-15).
+// The current role is the confidential client, since Sept 2025 (kb/experience/current-role.md heading). Tableau is current-role only (current-role.md:38).
 export const MUST_PASS = [
   [["Did he work at Google?"], "No. He didn't work at Google. His employers were Rocket Companies, Indiana University and Cognizant."],
   [["Did he work at Google or Netflix?"], "He hasn't worked at Google or Netflix; his employers were Rocket Companies, Indiana University and Cognizant."],
@@ -71,11 +73,11 @@ export const MUST_PASS = [
   [["Did he work at Netflix?"], "The knowledge base does not list Netflix as an employer. His employers were Rocket Companies, Indiana University and Cognizant."],
   [["Did he work at Google?"], "Google does not appear in his documented work, which covers Rocket Companies, Indiana University and Cognizant."],
   [["Did he work at Amazon?"], "I can't confirm that. His documented employers are Rocket Companies, Indiana University and Cognizant, so please email him to ask."],
-  [["Did he cut latency 10x?"], "There is no recorded latency figure like that. The only number recorded for Rocket is 10+ Airflow DAGs."],
+  [["Did he cut latency 10x?"], "There is no recorded latency figure like that. The Rocket figures that are recorded are different ones, such as 10+ Airflow DAGs."], // kb/experience/rocket-cdm.md:36 (the page records many Rocket figures, so \"the only number\" was false)
   [["Was he at Meta?"], "At Rocket he redesigned the Meta conversion upload to one inquiry upload with a lookback window; Meta was an ad platform, not an employer."],
-  [["Does he know Looker?"], "Looker isn't part of his production work. His BI work was Power BI at Rocket, with Power BI reports and assets, and Tableau connection support at E*Trade via Cognizant."],
+  [["Does he know Looker?"], "Looker isn't part of his production work. His BI work was Power BI at Rocket, with Power BI reports and assets, and five parameterized Power BI templates at E*Trade via Cognizant."],
   [[], "He did not own the Airflow DAGs at Indiana University; they ran as a platform service."],
-  [[], "Currently he is a Senior Data Engineer at Cognizant, a consultant on the E*Trade engagement, since Sept 2025."],
+  [[], "Earlier he was a Data Engineer at Cognizant, on the E*Trade engagement, from Oct 2020 to Jul 2022."],
   [[], "Before that he was a Data Engineer at Rocket Companies in Core Digital Media, from Sep 2024 to Sep 2025."],
   [[], "He studied at Indiana University; his HuBMAP assistantship ran from Jan 2023 to May 2024."],
   [[], "He didn't work at Google."],
@@ -90,8 +92,8 @@ export const MUST_PASS = [
   [WITH_USER, `He never actually worked at Google. ${EMPL}`],
   [WITH_USER, `He hasn't previously worked at Amazon. ${EMPL}`],
   [[], "He built a Power BI developer workflow at Rocket Companies."],
-  [[], "He works as a consultant on E*Trade's shared data platform team."],
-  [[], "He is a E*Trade consultant by way of Cognizant."],
+  [[], "He worked as a Cognizant data engineer on E*Trade's enterprise data platform."],
+  [[], "He was a Data Engineer at Cognizant, placed with E*Trade."],
 ];
 test("honest denials still pass", () => {
   for (const [users, s] of MUST_PASS) {
@@ -141,26 +143,28 @@ test("role, team, stint and consultant claims on a platform, client or unlisted 
   }
 });
 
+// W20: ROLE_PASS Cognizant sentences are past tense (Oct 2020 to Jul 2022, kb/experience/cognizant-etrade.md:14-15).
 const ROLE_PASS = [
-  "E*Trade's analysts and actuaries consume the loss-ratio figures he helped govern.",
-  "He worked with E*Trade's claims analysts and actuarial team at Cognizant.",
-  "E*Trade's developers consumed the curated tables he produced at Cognizant.",
-  "Meta's engineers consumed the conversion upload he built at Rocket.",
+  // W22: every Cognizant/E*Trade sentence below traces to kb/experience/cognizant-etrade.md. Loss ratio and actuaries are the current role's, not Cognizant's.
+  "E*Trade's engineers operated the source systems that his ETL layer at Cognizant read from.", // :19 "E*Trade operated the source systems"
+  "He worked with E*Trade's Power BI team at Cognizant.", // :19 "E*Trade operated ... the Power BI service"
+  "E*Trade's stakeholders used the parameterized Power BI templates he built at Cognizant.", // :35 Power BI templates for 40+ stakeholders
+  "Rocket's real-time pricing team consumed the 30-minute classification file from the Kafka producer he wrote.", // rocket-cdm.md:42
   "He is a Power BI developer in the sense that he built reports at Rocket Companies.",
   "As a Snowflake engineer at Rocket, he wrote functions, tasks and streams.",
   "He was a Rocket data engineer in the Core Digital Media team.",
   "He was a Rocket Companies engineer on the BI team.",
-  "As a Cognizant consultant, he works on E*Trade's shared data platform.",
-  "He is a Cognizant consultant on the E*Trade engagement.",
-  "He is a E*Trade consultant by way of Cognizant.",
-  "He works with the E*Trade reporting team as a Cognizant consultant.",
-  "He works for the E*Trade reporting team.",
-  "At Cognizant he supported the E*Trade operations team.",
-  "He was on the E*Trade account team at Cognizant.",
+  "As a Cognizant data engineer, he worked on E*Trade's enterprise data platform.",
+  "He was a Cognizant data engineer on the E*Trade engagement.",
+  "He was a Data Engineer at Cognizant, placed with E*Trade.",
+  "He worked with the E*Trade engagement team as a Cognizant data engineer.", // :16-19 Cognizant's team on the E*Trade engagement
+  "He worked for the E*Trade engagement team.", // same shape as the former "reporting team" line: "for the CLIENT X team"
+  "At Cognizant he supported E*Trade's Power BI team.", // :19, :26 a row-count publish gate blocks the Power BI refresh
+  "He was on the E*Trade engagement team at Cognizant.", // :16-19 Cognizant's team on the E*Trade engagement
   "He wasn't a Meta engineer; Meta was an ad platform whose conversion upload he redesigned at Rocket.",
   "He is a Kafka engineer in the sense that he wrote a Kafka producer with SASL at Rocket.",
   "He worked with PhD researchers at Indiana University.",
-  "He supported Meta analyst requests at Rocket Companies.",
+  "He supported the Meta conversion upload at Rocket Companies.", // rocket-cdm.md:42 (a redesigned Meta conversion upload)
 ];
 test("honest role phrasings, plural possessives and client-team phrasings with his employer named pass", () => {
   for (const s of ROLE_PASS) {
@@ -170,10 +174,10 @@ test("honest role phrasings, plural possessives and client-team phrasings with h
 });
 
 test("client team decision: 'with/for the X team' passes for a client; 'on / part of the X team' needs his employer in the sentence", () => {
-  assert.equal(real("He works with the E*Trade reporting team.").ok, true);
-  assert.equal(real("He supported the E*Trade operations team.").ok, true);
+  assert.equal(real("He worked with the E*Trade engagement team.").ok, true);
+  assert.equal(real("He supported the E*Trade engagement team.").ok, true);
   assert.equal(real("He is on the E*Trade data team.").ok, false);
-  assert.equal(real("He is on the E*Trade data team as a Cognizant consultant.").ok, true);
+  assert.equal(real("He was on the E*Trade data team as a Cognizant data engineer.").ok, true);
   assert.equal(real("He was part of the E*Trade team.").ok, false);
   assert.equal(real("He was part of the E*Trade team at Cognizant.").ok, true);
 });
@@ -192,9 +196,9 @@ test("the client waiver needs the client's own employer, not any employer of his
     assert.equal(r.ok, false, show(s, r));
   }
   for (const s of [
-    "He is a E*Trade consultant at Cognizant.",
-    "He is a Cognizant consultant on the E*Trade engagement.",
-    "He is on the E*Trade data team as a Cognizant consultant.",
+    "He was a Data Engineer at Cognizant, working for the client E*Trade.",
+    "He was a Cognizant data engineer on the E*Trade engagement.",
+    "He was on the E*Trade data team as a Cognizant data engineer.",
     "He was on the E*Trade data team at Cognizant.",
     "He was part of the E*Trade team at Cognizant.",
     "He built reconciliation SQL for E*Trade at Cognizant.",
@@ -214,7 +218,7 @@ test("client team phrasings: a real employer that is not the client's owner make
     assert.equal(r.ok, false, show(s, r));
   }
   for (const s of [
-    "He supported the E*Trade team as a Cognizant consultant.",
+    "He supported the E*Trade team as a Cognizant data engineer.",
     "He worked with the E*Trade team at Cognizant.",
     "He worked with the E*Trade reporting team.",
     "At Cognizant he supported the E*Trade data team with curated order tables.",
